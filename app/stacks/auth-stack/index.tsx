@@ -78,7 +78,12 @@ export default function AuthStack() {
       <Stack.Screen
         name="LoginOTP"
         component={LoginOTP}
-        options={{ headerShown: false, headerBackVisible: false }}
+        options={{
+          headerShown: true,
+          headerBackVisible: true,
+          headerBackTitle: "العودة",
+          title: "اعادة تعيين كلمة المرور",
+        }}
       />
       <Stack.Screen
         name="CompleteProfile"

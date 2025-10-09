@@ -8,16 +8,15 @@ import { vars } from "nativewind";
 import { useEffect } from "react";
 import { I18nManager, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+
 import "../global.css";
 
 export default function RootLayout() {
+  // usePreventScreenCapture();
   const { setDeviceId, deviceId, setUser, setProfile, setIsVerified, setIsCompleteProfile, setIsTester } = useStore();
-  // Subscribe to theme so layout re-renders and picks updated colors
   useStore(state => state.theme);
-  // Subscribe to font size preset so layout re-renders and updates CSS variables
   useStore(state => state.fontSizePreset);
 
-  // Force LTR layout regardless of device locale
   useEffect(() => {
     try {
       I18nManager.allowRTL(false);
@@ -34,12 +33,10 @@ export default function RootLayout() {
       setDeviceId(deviceRandomId);
     }
 
-    // Check for existing Supabase session on app start
     const checkSession = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
         if (session?.user) {
-          // If there's an active session, fetch profile data
           const { data: profileData, error: profileError } = await supabase
             .from('profiles')
             .select('*')

@@ -4,26 +4,27 @@ import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
+import * as Haptics from "expo-haptics";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import {
-    AlertTriangle,
-    ArrowLeft,
-    AtSignIcon,
-    Camera,
-    CheckCircle,
-    Phone,
+  AlertTriangle,
+  ArrowLeft,
+  AtSignIcon,
+  Camera,
+  CheckCircle,
+  Phone,
 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    Image,
-    Keyboard,
-    Text,
-    TouchableOpacity,
-    TouchableWithoutFeedback,
-    View,
+  ActivityIndicator,
+  Alert,
+  Image,
+  Keyboard,
+  Text,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -31,345 +32,6 @@ type NavigationProp = {
   navigate: (screen: string, params?: any) => void;
 };
 
-// export default function CompleteProfile({ navigation }: { navigation?: NavigationProp }) {
-//     const [username, setUsername] = useState("");
-//     const [phone, setPhone] = useState("");
-//     const [image, setImage] = useState<string | null>(null);
-//     const [loading, setLoading] = useState(false);
-//     const [imageProcessing, setImageProcessing] = useState(false);
-//     const { user, deviceId } = useStore();
-
-//     const normalizeUsername = (name: string) => name.trim().toLowerCase();
-
-//     const getLocalizedError = (error: any) => {
-//         const errorMap: Record<string, string> = {
-//             'Username already exists': 'اسم المستخدم موجود بالفعل',
-//             'Invalid username': 'اسم المستخدم غير صحيح',
-//             'Username too short': 'اسم المستخدم قصير جداً',
-//             'Username too long': 'اسم المستخدم طويل جداً',
-//             'Invalid phone number': 'رقم الهاتف غير صحيح',
-//             'Storage error': 'خطأ في رفع الصورة',
-//             'Network error': 'خطأ في الاتصال',
-//             'Permission denied': 'لا توجد صلاحية للوصول'
-//         };
-//         return errorMap[error.message] || 'حدث خطأ غير متوقع';
-//     };
-
-//     const validateForm = () => {
-//         if (!username.trim()) {
-//             Alert.alert("خطأ", "اسم المستخدم مطلوب");
-//             return false;
-//         }
-
-//         if (username.trim().length < 3) {
-//             Alert.alert("خطأ", "اسم المستخدم يجب أن يحتوي على 3 أحرف على الأقل");
-//             return false;
-//         }
-
-//         if (username.trim().length > 20) {
-//             Alert.alert("خطأ", "اسم المستخدم يجب أن يكون أقل من 20 حرف");
-//             return false;
-//         }
-
-//         if (!/^[a-zA-Z0-9_\u0600-\u06FF]+$/.test(username.trim())) {
-//             Alert.alert("خطأ", "اسم المستخدم يجب أن يحتوي على حروف وأرقام فقط");
-//             return false;
-//         }
-
-//         if (phone.trim()) {
-//             if (!/^07\d{9}$/.test(phone.trim())) {
-//                 Alert.alert("خطأ", "رقم الهاتف يجب أن يبدأ بـ 07 ويحتوي على 11 رقم");
-//                 return false;
-//             }
-//         }
-
-//         return true;
-//     };
-
-//     const compressImage = async (uri: string, quality: number = 0.7): Promise<string> => {
-//         try {
-//             const manipulatedImage = await manipulateAsync(
-//                 uri,
-//                 [
-//                     { resize: { width: 800, height: 800 } },
-//                 ],
-//                 {
-//                     compress: quality,
-//                     format: SaveFormat.JPEG,
-//                 }
-//             );
-
-//             return manipulatedImage.uri;
-//         } catch (error) {
-//             console.error("Image compression error:", error);
-//             throw error;
-//         }
-//     };
-
-//     const checkImageSize = async (uri: string): Promise<number> => {
-//         try {
-//             const response = await fetch(uri);
-//             const blob = await response.blob();
-//             return blob.size;
-//         } catch (error) {
-//             console.error("Error checking image size:", error);
-//             return 0;
-//         }
-//     };
-
-//     const pickImage = async () => {
-//         try {
-//             const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-//             if (permissionResult.granted === false) {
-//                 Alert.alert("خطأ", "يرجى السماح بالوصول إلى معرض الصور");
-//                 return;
-//             }
-
-//             const result = await ImagePicker.launchImageLibraryAsync({
-//                 mediaTypes: ImagePicker.MediaTypeOptions.Images,
-//                 allowsEditing: true,
-//                 aspect: [1, 1],
-//                 quality: 1,
-//             });
-
-//             if (!result.canceled && result.assets[0]) {
-//                 setImageProcessing(true);
-
-//                 try {
-//                     const selectedImageUri = result.assets[0].uri;
-
-//                     let compressedUri = await compressImage(selectedImageUri, 0.7);
-//                     let imageSize = await checkImageSize(compressedUri);
-
-//                     if (imageSize > 5 * 1024 * 1024) {
-//                         compressedUri = await compressImage(selectedImageUri, 0.5);
-//                         imageSize = await checkImageSize(compressedUri);
-//                     }
-
-//                     if (imageSize > 5 * 1024 * 1024) {
-//                         compressedUri = await compressImage(selectedImageUri, 0.3);
-//                         imageSize = await checkImageSize(compressedUri);
-//                     }
-
-//                     if (imageSize > 5 * 1024 * 1024) {
-//                         compressedUri = await compressImage(selectedImageUri, 0.15);
-//                         imageSize = await checkImageSize(compressedUri);
-//                     }
-
-//                     if (imageSize > 5 * 1024 * 1024) {
-//                         Alert.alert("خطأ", "الصورة كبيرة جداً حتى بعد الضغط. يرجى اختيار صورة أصغر");
-//                         return;
-//                     }
-
-//                     setImage(compressedUri);
-//                 } catch (compressionError) {
-//                     console.error("Image compression error:", compressionError);
-//                     Alert.alert("خطأ", "حدث خطأ في معالجة الصورة");
-//                 } finally {
-//                     setImageProcessing(false);
-//                 }
-//             }
-//         } catch (error) {
-//             console.error("Image picker error:", error);
-//             Alert.alert("خطأ", "حدث خطأ في اختيار الصورة");
-//             setImageProcessing(false);
-//         }
-//     };
-
-//     const completeProfile = async () => {
-//         if (!validateForm()) return;
-
-//         try {
-//             setLoading(true);
-
-//             const normalized = normalizeUsername(username);
-
-//             let avatarUrl = null;
-
-//             if (image) {
-//                 try {
-//                     const fileExt = image.split('.').pop()?.toLowerCase() || 'jpg';
-//                     const fileName = `${user.id}-${Date.now()}.${fileExt}`;
-
-//                     const allowedFormats = ['jpg', 'jpeg', 'png', 'webp'];
-//                     if (!allowedFormats.includes(fileExt)) {
-//                         Alert.alert("خطأ", "نوع الصورة غير مدعوم. يرجى استخدام JPG، PNG، أو WebP");
-//                         return;
-//                     }
-
-//                     const response = await fetch(image);
-//                     if (!response.ok) {
-//                         throw new Error('Failed to fetch image');
-//                     }
-
-//                     const arrayBuffer = await response.arrayBuffer();
-
-//                     const mimeType = fileExt === 'jpg' ? 'image/jpeg' : `image/${fileExt}`;
-//                     const { error: errorImage } = await supabase.storage
-//                         .from('avatars')
-//                         .upload(fileName, arrayBuffer, {
-//                             contentType: mimeType,
-//                             upsert: false
-//                         });
-
-//                     if (errorImage) {
-//                         console.error("Image upload error:", errorImage);
-//                         Alert.alert("خطأ", "فشل في رفع الصورة. يرجى المحاولة مرة أخرى");
-//                         return;
-//                     }
-
-//                     const { data } = supabase.storage
-//                         .from('avatars')
-//                         .getPublicUrl(fileName);
-
-//                     avatarUrl = data.publicUrl;
-//                 } catch (imageError) {
-//                     console.error("Image processing error:", imageError);
-//                     Alert.alert("خطأ", "حدث خطأ في معالجة الصورة");
-//                     return;
-//                 }
-//             }
-
-//             const { error } = await supabase
-//                 .from('profiles')
-//                 .upsert({
-//                     id: user.id,
-//                     username: normalized,
-//                     avatar_url: avatarUrl,
-//                     device_id: deviceId,
-//                     updated_at: new Date().toISOString(),
-//                 }, {
-//                     onConflict: 'id'
-//                 });
-
-//             if (error) {
-//                 const isDuplicate = (error as any)?.code === '23505' ||
-//                     (typeof error.message === 'string' && error.message.toLowerCase().includes('duplicate key'));
-//                 if (isDuplicate) {
-//                     Alert.alert("خطأ", "اسم المستخدم مستخدم بالفعل");
-//                     return;
-//                 }
-//                 console.error("Profile update error:", error);
-//                 throw error;
-//             }
-
-//             const metadata: Record<string, any> = { profile_completed: true };
-//             if (phone?.trim()) {
-//                 metadata.phone = phone.trim();
-//             }
-//             const { error: errorUser } = await supabase.auth.updateUser({ data: metadata });
-//             if (errorUser) {
-//                 console.error("User metadata update error:", errorUser);
-//             }
-
-//             Alert.alert("نجح", "تم إكمال الملف الشخصي بنجاح");
-//             useStore.setState({ isCompleteProfile: true });
-
-//             if (navigation) {
-//                 navigation.navigate("stacks/main-stack/index");
-//             }
-
-//         } catch (error) {
-//             console.error("Complete profile error:", error);
-//             Alert.alert("خطأ", getLocalizedError(error));
-//         } finally {
-//             setLoading(false);
-//         }
-//     }
-
-//     return (
-//         <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-//             <View className="flex-1 items-center justify-center gap-md p-4 min-h-screen">
-//                 <Text className="text-text-primary text-2xl font-bold mb-6">إكمال الملف الشخصي</Text>
-
-//                 <View className="items-center mb-sm">
-//                     {imageProcessing ? (
-//                         <View className="w-32 h-32 rounded-full bg-gray-700 items-center justify-center border-2 border-primary-600">
-//                             <Text className="text-primary-600 text-xs text-center">جاري المعالجة...</Text>
-//                         </View>
-//                     ) : image ? (
-//                         <TouchableOpacity onPress={pickImage} disabled={loading || imageProcessing}>
-//                             <Image source={{ uri: image }} className="w-32 h-32 rounded-full border-2 border-primary-600" />
-//                             <View className="absolute bottom-0 right-0 bg-primary-600 rounded-full p-2">
-//                                 <Camera size={16} color={getThemeColors().white} />
-//                             </View>
-//                         </TouchableOpacity>
-//                     ) : (
-//                         <TouchableOpacity onPress={pickImage} disabled={loading || imageProcessing}>
-//                             <View className="w-32 h-32 rounded-full bg-gray-700 items-center justify-center border-2 border-gray-500">
-//                                 <Camera size={32} color={getThemeColors().white} />
-//                             </View>
-//                         </TouchableOpacity>
-//                     )}
-//                     <Text className="text-text-secondary text-sm mt-sm text-center">
-//                         {imageProcessing ? "جاري ضغط الصورة..." : "اضغط لإضافة صورة شخصية (اختياري)"}
-//                     </Text>
-//                 </View>
-
-//                 <Input
-//                     rightIcon={<AtSign size={24} color={getThemeColors().text.primary} />}
-//                     placeholder="اسم المستخدم (مطلوب)"
-//                     value={username}
-//                     onChangeText={(text) => {
-//                         const filtered = text.replace(/[^a-zA-Z0-9_\u0600-\u06FF]/g, "").slice(0, 20);
-//                         setUsername(filtered);
-//                     }}
-//                     inputMode="text"
-//                     maxLength={20}
-//                     editable={!loading}
-//                 />
-
-//                 <View className="flex-row gap-sm mb-md ml-auto mr-sm">
-//                     <Text className="text-text-secondary flex-1 text-sm text-right">
-//                         اسم المستخدم يساعد الآخرين في التعرف عليك. استخدم حروف وأرقام فقط (3-20 حرف)
-//                     </Text>
-//                     <CircleQuestionMark size={16} color={getThemeColors().text.secondary} />
-//                 </View>
-
-//                 <Input
-//                     rightIcon={<PhoneIcon size={24} color={getThemeColors().text.primary} />}
-//                     leftIcon={
-//                         <Text className="text-text-secondary bg-gray-200 px-sm py-1 rounded-lg font-bold text-xs">
-//                             +964 | العراق
-//                         </Text>
-//                     }
-//                     placeholder="07xxxxxxxx (اختياري)"
-//                     value={phone}
-//                     onChangeText={(text) => {
-//                         const filtered = text.replace(/[^0-9]/g, "").slice(0, 11);
-//                         setPhone(filtered);
-//                     }}
-//                     inputMode="tel"
-//                     keyboardType="phone-pad"
-//                     maxLength={11}
-//                     editable={!loading}
-//                 />
-
-//                 <View className="flex-row gap-sm mb-md ml-auto mr-sm">
-//                     <Text className="text-text-secondary flex-1 text-sm text-right">
-//                         رقم الهاتف اختياري ولكن يساعد في استرداد الحساب. يجب أن يبدأ بـ 07
-//                     </Text>
-//                     <CircleQuestionMark size={16} color={getThemeColors().text.secondary} />
-//                 </View>
-
-//                 <View className="w-full">
-//                     <Button
-//                         title={
-//                             loading ? "جاري الحفظ..." :
-//                             imageProcessing ? "جاري معالجة الصورة..." :
-//                             "إكمال الملف الشخصي"
-//                         }
-//                         disabled={loading || imageProcessing || !username.trim() || username.trim().length < 3}
-//                         onPress={completeProfile}
-//                         color={getThemeColors().primary[500]}
-//                         contentColor={getThemeColors().white}
-//                     />
-//                 </View>
-//             </View>
-//         </ScrollView>
-//     );
-// }
 export default function CompleteProfile({
   navigation,
 }: {
@@ -460,6 +122,7 @@ export default function CompleteProfile({
   };
 
   const pickImage = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     try {
       const permission =
         await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -511,6 +174,7 @@ export default function CompleteProfile({
   }, [profile]);
 
   const checkUsername = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (
       !username ||
       username.trim().length < 3 ||
@@ -541,6 +205,7 @@ export default function CompleteProfile({
   };
 
   const SubmitPhone = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (phone === "" || !/^07\d{9}$/.test(phone)) {
       navigation?.navigate?.("stacks/main-stack/index" as never);
       return;
@@ -571,7 +236,10 @@ export default function CompleteProfile({
       content: (
         <View className="px-lg py-md flex-1 items-center justify-between">
           <View className="items-center mb-md flex-1 justify-center">
-            <TouchableOpacity onPress={pickImage} disabled={uploading}>
+            <TouchableOpacity onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              pickImage()
+            }} disabled={uploading}>
               {avatarUri ? (
                 <Image
                   source={{ uri: avatarUri }}
@@ -600,9 +268,10 @@ export default function CompleteProfile({
           </View>
           <Button
             title="التالي"
-            onPress={() =>
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               setCurrentStep((s) => Math.min(s + 1, steps.length - 1))
-            }
+            }}
             leftIcon={<ArrowLeft size={24} color={getThemeColors().white} />}
             disabled={uploading || !uploadedUrl}
             color={getThemeColors().primary[800]}
@@ -664,11 +333,12 @@ export default function CompleteProfile({
           </View>
           <Button
             title={usernameStatus === "available" ? "التالي" : "تحقق"}
-            onPress={() =>
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               usernameStatus === "available"
                 ? setCurrentStep(2)
                 : checkUsername()
-            }
+            }}
             leftIcon={
               usernameStatus === "available" ? (
                 <ArrowLeft size={24} color={getThemeColors().white} />
@@ -708,7 +378,10 @@ export default function CompleteProfile({
           </View>
           <Button
             title="انهاء"
-            onPress={() => SubmitPhone()}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              SubmitPhone()
+            }}
             leftIcon={<ArrowLeft size={24} color={getThemeColors().white} />}
             color={getThemeColors().primary[800]}
             contentColor="#ffffff"

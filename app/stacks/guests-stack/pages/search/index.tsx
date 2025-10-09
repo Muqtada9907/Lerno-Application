@@ -3,84 +3,54 @@ import Empty from "@/components/Empty";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
 import { getThemeColors } from "@/theme";
-import { SearchIcon, SlidersHorizontal } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { Book, Brain, SearchIcon } from "lucide-react-native";
+import { useState } from "react";
 import {
   ActivityIndicator,
+  Keyboard,
   Pressable,
-  RefreshControl,
   ScrollView,
   Text,
+  TouchableWithoutFeedback,
   View,
 } from "react-native";
-import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Search() {
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [searchType, setSearchType] = useState("الكل");
   const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [filterOn, setFilterOn] = useState(true);
-  const [filters, setFilters] = useState<{ type: string; category: string }>({
-    type: "الكل",
-    category: "الكل",
-  });
-  const types = ["الكل", "أكاديمي", "مهارات"];
-  const [categories, setCategories] = useState<string[]>(["الكل"]);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        setLoading(true);
+  const handleSearch = async () => {
+    setLoading(true);
+    try {
+      if (search === "") {
+        setSearchResults([]);
+        return;
+      }
+      if (searchType === "الكل") {
         const { data, error } = await supabase
           .from("courses")
-          .select("category");
-        if (error) {
-          console.error(error);
-        } else {
-          setCategories([
-            "الكل",
-            ...Array.from(
-              new Set(data.map((category: any) => category.category))
-            ).filter((cat) => cat !== "الكل"),
-          ]);
-        }
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchCategories();
-  }, []);
-
-  const handleSearch = async (text: string) => {
-    setSearch(text);
-    try {
-      setLoading(true);
-      setFilterOn(false);
-
-      let query = supabase.from("courses").select("*");
-
-      // Filter by search text
-      if (text && text.trim() !== "") {
-        query = query.ilike("title", `%${search}%`);
-      }
-
-      // Filter by type if not "الكل"
-      if (filters.type && filters.type !== "الكل") {
-        query = query.eq("type", filters.type);
-      }
-
-      // Filter by category if not "الكل"
-      if (filters.category && filters.category !== "الكل") {
-        query = query.eq("category", filters.category);
-      }
-
-      const { data, error } = await query;
-
-      if (error) {
-        console.error(error);
-      } else {
+          .select("*")
+          .ilike("title", `%${search}%`);
+        if (error) throw error;
+        setSearchResults(data);
+      } else if (searchType === "المهارات") {
+        const { data, error } = await supabase
+          .from("courses")
+          .select("*")
+          .ilike("title", `%${search}%`)
+          .eq("type", "مهارات");
+        if (error) throw error;
+        setSearchResults(data);
+      } else if (searchType === "آكاديمي") {
+        const { data, error } = await supabase
+          .from("courses")
+          .select("*")
+          .ilike("title", `%${search}%`)
+          .eq("type", "آكاديمي");
+        if (error) throw error;
         setSearchResults(data);
       }
     } catch (error) {
@@ -91,113 +61,69 @@ export default function Search() {
   };
 
   return (
-    <RNSafeAreaView>
-      <Input
-        placeholder="بحث..."
-        rightIcon={
-          <SlidersHorizontal
-            size={20}
-            color={
-              filterOn
-                ? getThemeColors().primary[800]
-                : getThemeColors().text.primary
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <SafeAreaView edges={["top"]} className="flex-1">
+        <Text className="text-text-primary text-2xl text-right mx-xl mt-lg mb-sm font-bold">
+          البحث
+        </Text>
+        <View className="mx-md">
+          <Input
+            placeholder="ابحث عن الكورس..."
+            rightIcon={
+              <SearchIcon size={24} color={getThemeColors().text.primary} />
             }
-            onPress={() => {
-              setFilterOn(!filterOn);
-            }}
+            onChangeText={setSearch}
+            onSubmitEditing={handleSearch}
           />
-        }
-        leftIcon={
-          <SearchIcon
-            onPress={(e) => {
-              handleSearch(search);
-            }}
-            size={24}
-            color={getThemeColors().text.primary}
-          />
-        }
-        onSubmitEditing={(e) => handleSearch(e.nativeEvent.text)}
-      />
-      <ScrollView
-        refreshControl={
-          <RefreshControl refreshing={loading} onRefresh={() => handleSearch(search)} />
-        }
-      >
-        {loading && (
-          <View className="py-sm items-center">
+        </View>
+        <View className="flex-row-reverse gap-sm m-md">
+          <Pressable
+          onPress={() => setSearchType("الكل")}
+          className={`bg-background-secondary flex-1 rounded-lg p-md items-center justify-center
+          ${searchType === "الكل" ? "bg-secondary" : "bg-background-secondary"}`}>
+            <Text className="text-text-primary text-center text-lg">الكل</Text>
+          </Pressable>
+          <Pressable
+          onPress={() => setSearchType("المهارات")}
+          className={`bg-background-secondary flex-1 rounded-lg p-md items-center justify-center gap-sm
+          ${searchType === "المهارات" ? "bg-secondary" : "bg-background-secondary"}`}>
+            <Brain size={24} color={getThemeColors().text.primary} />
+            <Text className="text-text-primary text-center text-lg">
+              المهارات
+            </Text>
+          </Pressable>
+          <Pressable
+          onPress={() => setSearchType("آكاديمي")}
+          className={`bg-background-secondary flex-1 rounded-lg p-md items-center justify-center gap-sm
+          ${searchType === "آكاديمي" ? "bg-secondary" : "bg-background-secondary"}`}>
+            <Book size={24} color={getThemeColors().text.primary} />
+            <Text className="text-text-primary text-center text-lg">
+              آكاديمي
+            </Text>
+          </Pressable>
+        </View>
+        <ScrollView>
+          {loading ? (
             <ActivityIndicator
-              size="small"
+              size="large"
               color={getThemeColors().primary[500]}
             />
-          </View>
-        )}
-        {filterOn ? (
-          <View className="mx-sm">
-            <Text className="text-text-primary text-right text-lg">
-              حدد النوع
-            </Text>
-            <View className="flex-row-reverse gap-sm my-sm">
-              {types.map((type) => (
-                <Pressable
-                  key={type}
-                  className={`rounded-lg p-4 ${filters.type === type ? "bg-secondary" : "bg-background-secondary"}`}
-                  onPress={() => setFilters({ ...filters, type: type })}
-                >
-                  <Text
-                    className={
-                      filters.type === type
-                        ? "text-text-dark"
-                        : "text-text-primary"
-                    }
-                  >
-                    {type}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-            <Text className="text-text-primary text-right text-lg">
-              حدد الفئة
-            </Text>
-            <View className="flex-row-reverse flex-wrap gap-sm my-sm justify-start">
-              {categories.map((category) => (
-                <Pressable
-                  key={category}
-                  className={`rounded-lg p-4 ${filters.category === category ? "bg-secondary" : "bg-background-secondary"}`}
-                  onPress={() => setFilters({ ...filters, category: category })}
-                >
-                  <Text
-                    className={
-                      filters.category === category
-                        ? "text-text-dark"
-                        : "text-text-primary"
-                    }
-                  >
-                    {category}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-        ) : searchResults.length > 0 ? (
-          <View>
-            <Text className="text-text-primary text-right text-lg">
-              النتائج البحث عن &quot;{search}&quot;
-            </Text>
-            {searchResults.map((item: any) => (
+          ) : (
+            searchResults.map((result) => (
               <Card
-                key={item.id}
-                id={item.id}
-                image={item.thumbnail}
-                title={item.title}
-                category={item.category}
-                guest
+                key={result.id}
+                id={result.id}
+                image={result.thumbnail}
+                title={result.title}
+                category={result.category}
               />
-            ))}
-          </View>
-        ) : (
-          <Empty message="لا يوجد نتائج" />
-        )}
-      </ScrollView>
-    </RNSafeAreaView>
+            ))
+          )}
+          {searchResults.length === 0 && (
+            <Empty message="لا يوجد نتائج" />
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    </TouchableWithoutFeedback>
   );
 }

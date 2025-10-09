@@ -15,6 +15,7 @@ import {
   Meh,
   MessageCircleQuestion,
   Play,
+  RefreshCcw,
   Smile,
   Target,
   Trophy,
@@ -26,13 +27,18 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function MCQPage() {
   const route = useRoute();
-  const { user } = useStore();
-  const { MCQ, MCQs, step } = route.params as { MCQ: any; MCQs: any; step?: number };
+  const { user, profile, setProfile } = useStore();
+  const { MCQ, MCQs, step } = route.params as {
+    MCQ: any;
+    MCQs: any;
+    step?: number;
+  };
   const [status, setStatus] = useState<"intro" | "answer" | "results">("intro");
   const [currentStep, setCurrentStep] = useState(step || 0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [results, setResults] = useState<any[]>([]);
   const [currentResult, setCurrentResult] = useState<any>(null);
+  const [replaying, setReplaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigation = useNavigation();
 
@@ -83,6 +89,7 @@ export default function MCQPage() {
       question: MCQs[currentStep].question,
       answer_index: answer,
       correct_answer_index: MCQs[currentStep].correct_choice_index,
+      points: MCQs[currentStep].points,
     };
     setCurrentResult(newResult);
     setResults([...results, newResult]);
@@ -108,6 +115,9 @@ export default function MCQPage() {
 
   const insertAnswer = async () => {
     try {
+      if (replaying) {
+        return;
+      }
       setLoading(true);
       const answers = results.map((r) => r.answer_index);
       const totalPoints = results
@@ -123,12 +133,27 @@ export default function MCQPage() {
         },
       ]);
 
+      const { data, error: updateError } = await supabase
+        .from("profiles")
+        .update({
+          points: profile.points + totalPoints,
+        })
+        .eq("id", user.id)
+        .select("*")
+        .single()
+
       if (error) {
         console.error(
           "Error inserting MCQ answer:",
           error.message,
           error.details
         );
+      }
+      if (updateError) {
+        console.error("Error updating profile points:", updateError);
+      }
+      if (data) {
+        setProfile(data);
       }
     } catch (err) {
       console.error("Unexpected error inserting MCQ answer:", err);
@@ -138,7 +163,7 @@ export default function MCQPage() {
   };
 
   return (
-    <SafeAreaView edges={["bottom"]} className="flex-1">
+    <SafeAreaView edges={["bottom", "top"]} className="flex-1">
       <View className="h-1 w-12 bg-background-primary rounded-full mx-auto my-4" />
       {status === "intro" && loading && (
         <View className="flex-1 items-center justify-center">
@@ -208,7 +233,10 @@ export default function MCQPage() {
           </View>
           <Button
             title="بدء الاختبار"
-            onPress={() => setStatus("answer")}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+              setStatus("answer");
+            }}
             color={getThemeColors().primary[500]}
             className="mx-xl mb-sm"
             contentColor={getThemeColors().white}
@@ -222,7 +250,12 @@ export default function MCQPage() {
             color={getThemeColors().background.secondary}
             className="mx-xl"
             contentColor={getThemeColors().text.primary}
-            leftIcon={<ChevronLeftIcon size={20} color={getThemeColors().text.primary} />}
+            leftIcon={
+              <ChevronLeftIcon
+                size={20}
+                color={getThemeColors().text.primary}
+              />
+            }
           />
         </View>
       )}
@@ -269,14 +302,12 @@ export default function MCQPage() {
                 : "التالي"
             }
             leftIcon={
-              <ChevronLeftIcon
-                size={24}
-                color={getThemeColors().text.primary}
-              />
+              <ChevronLeftIcon size={24} color={getThemeColors().white} />
             }
             onPress={handleNext}
             className="m-xl"
             color={getThemeColors().primary[500]}
+            contentColor={getThemeColors().white}
             disabled={currentResult === null && selectedAnswer === null}
           />
         </View>
@@ -393,7 +424,26 @@ export default function MCQPage() {
             title="اغلاق"
             onPress={() => navigation.goBack()}
             color={getThemeColors().primary[500]}
-            className="m-xl"
+            contentColor={getThemeColors().white}
+            className="mx-xl"
+          />
+          <Button
+            title="اعادة الاختبار"
+            onPress={() => {
+              setStatus("intro");
+              setCurrentStep(0);
+              setSelectedAnswer(null);
+              setCurrentResult(null);
+              setResults([]);
+              setReplaying(true);
+            }}
+            variant="outlined"
+            color={getThemeColors().primary[500]}
+            className="mx-xl mt-sm"
+            contentColor={getThemeColors().primary[500]}
+            leftIcon={
+              <RefreshCcw size={20} color={getThemeColors().primary[500]} />
+            }
           />
         </View>
       )}

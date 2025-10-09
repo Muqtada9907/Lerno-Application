@@ -4,9 +4,24 @@ import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
-import { LockIcon, LogIn, MailIcon, UserIcon } from "lucide-react-native";
+import {
+  ChevronLeft,
+  LockIcon,
+  LogIn,
+  MailIcon,
+  UserIcon,
+} from "lucide-react-native";
 import { useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Keyboard,
+  KeyboardAvoidingView,
+  Linking,
+  Text,
+  TouchableWithoutFeedback,
+  View,
+} from "react-native";
 
 type NavigationProp = {
   navigate: (screen: string, params?: any) => void;
@@ -24,8 +39,6 @@ export default function SignUpPage({
   const [loading, setLoading] = useState(false);
 
   const { setUser } = useStore();
-  // Intentionally do not persist user on sign-up; wait until verification/login
-
   const getLocalizedError = (error: any) => {
     const errorMap: Record<string, string> = {
       "User already registered": "هذا البريد الإلكتروني مسجل بالفعل",
@@ -73,7 +86,6 @@ export default function SignUpPage({
       return false;
     }
 
-    // Enhanced password validation
     if (!/(?=.*[a-zA-Z])/.test(password)) {
       Alert.alert("خطأ", "كلمة المرور يجب أن تحتوي على حرف واحد على الأقل");
       return false;
@@ -101,7 +113,6 @@ export default function SignUpPage({
     setLoading(true);
 
     try {
-      // Ensure no existing session or stale store state is active before attempting sign-up
       setUser(null);
       try {
         await supabase.auth.signOut();
@@ -124,15 +135,16 @@ export default function SignUpPage({
             "هذا البريد الإلكتروني مسجل بالفعل. هل تريد الانتقال لتسجيل الدخول؟",
             [
               { text: "إلغاء", style: "cancel" },
-              { text: "تسجيل الدخول", onPress: () => navigation.navigate("Login") },
+              {
+                text: "تسجيل الدخول",
+                onPress: () => navigation.navigate("Login"),
+              },
             ]
           );
         } else {
           Alert.alert("خطأ في التسجيل", getLocalizedError(error));
         }
       } else if (data?.user) {
-        // Supabase behavior: if trying to sign up an existing user, "user" may be returned
-        // but identities is an empty array. Use that to detect existing accounts without Edge Functions.
         const identities = (data.user as any)?.identities as any[] | undefined;
         if (Array.isArray(identities) && identities.length === 0) {
           Alert.alert(
@@ -140,14 +152,16 @@ export default function SignUpPage({
             "هذا البريد الإلكتروني مسجل بالفعل. هل تريد الانتقال لتسجيل الدخول؟",
             [
               { text: "إلغاء", style: "cancel" },
-              { text: "تسجيل الدخول", onPress: () => navigation.navigate("Login") },
+              {
+                text: "تسجيل الدخول",
+                onPress: () => navigation.navigate("Login"),
+              },
             ]
           );
           setLoading(false);
           return;
         }
 
-        // New user path → proceed to OTP
         navigation.navigate("SignUpOTP", { email: email.trim().toLowerCase() });
       }
     } catch (error) {
@@ -159,84 +173,104 @@ export default function SignUpPage({
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={{ flex: 1 }}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
-    >
-      <ScrollView
-        contentContainerStyle={{ flexGrow: 1 }}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View className="flex-1 items-center justify-center gap-md p-4 min-h-screen">
-        <Logo color={getThemeColors().primary[800]} />
-        <Text className="text-primary-800 text-2xl font-bold mb-6">ليرنو</Text>
+    <KeyboardAvoidingView behavior="padding" className="flex-1">
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <View className="items-center mx-lg gap-sm flex-1">
+          <View className="flex-row flex-1 items-center gap-sm m-lg">
+            <Text className="text-primary-800 text-2xl font-bold">ليرنو</Text>
+            <Logo size={40} color={getThemeColors().primary[800]} />
+          </View>
 
-        <Input
-          rightIcon={
-            <UserIcon size={24} color={getThemeColors().text.primary} />
-          }
-          placeholder="اسم المستخدم"
-          value={displayName}
-          onChangeText={setDisplayName}
-          inputMode="text"
-          editable={!loading}
-        />
+          <Text className="text-primary-500 text-center mx-2xl text-lg font-light">انضم لتجربتنا المميزة واستكشف عالم مليء بمتعة المعرفة.</Text>
 
-        <Input
-          rightIcon={
-            <MailIcon size={24} color={getThemeColors().text.primary} />
-          }
-          placeholder="البريد الإلكتروني"
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          inputMode="email"
-          keyboardType="email-address"
-          editable={!loading}
-        />
+          <Input
+            rightIcon={
+              <UserIcon size={24} color={getThemeColors().text.primary} />
+            }
+            placeholder="اسم المستخدم"
+            value={displayName}
+            onChangeText={setDisplayName}
+            inputMode="text"
+            editable={!loading}
+          />
 
-        <Input
-          rightIcon={
-            <LockIcon size={24} color={getThemeColors().text.primary} />
-          }
-          isPassword={true}
-          placeholder="كلمة المرور"
-          value={password}
-          onChangeText={setPassword}
-          autoCapitalize="none"
-          inputMode="text"
-          editable={!loading}
-        />
+          <Input
+            rightIcon={
+              <MailIcon size={24} color={getThemeColors().text.primary} />
+            }
+            placeholder="البريد الإلكتروني"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            inputMode="email"
+            keyboardType="email-address"
+            editable={!loading}
+          />
 
-        <Input
-          rightIcon={
-            <LockIcon size={24} color={getThemeColors().text.primary} />
-          }
-          isPassword={true}
-          placeholder="تأكيد كلمة المرور"
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-          autoCapitalize="none"
-          inputMode="text"
-          editable={!loading}
-        />
+          <Input
+            rightIcon={
+              <LockIcon size={24} color={getThemeColors().text.primary} />
+            }
+            isPassword={true}
+            placeholder="كلمة المرور"
+            value={password}
+            onChangeText={setPassword}
+            autoCapitalize="none"
+            inputMode="text"
+            editable={!loading}
+          />
 
-        <Button
-          title={loading ? "جاري التسجيل..." : "التسجيل"}
-          disabled={loading}
-          onPress={signUp}
-          color={getThemeColors().primary[800]}
-          className="w-full"
-          rightIcon={loading ? (
-            <ActivityIndicator size="small" color={getThemeColors().text.primary} />
-          ) : (
-            <LogIn size={24} color={getThemeColors().white} />
-          )}
-          contentColor={getThemeColors().white}
-        />
+          <Input
+            rightIcon={
+              <LockIcon size={24} color={getThemeColors().text.primary} />
+            }
+            isPassword={true}
+            placeholder="تأكيد كلمة المرور"
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            autoCapitalize="none"
+            inputMode="text"
+            editable={!loading}
+          />
+          <View className="w-full items-end gap-sm">
+            <Text className="text-text-primary text-right text-sm">
+              عند تسجيلك فانت توافق على:
+            </Text>
+            <Button
+              title="سياسة الخصوصية وشروط الاستخدام"
+              leftIcon={
+                <ChevronLeft size={24} color={getThemeColors().tertiary} />
+              }
+              contentColor={getThemeColors().tertiary}
+              onPress={() => {
+                Linking.openURL("https://lerno.academy/privacy");
+              }}
+              variant="text"
+              size="small"
+            />
+          </View>
+          <View className="w-full my-2xl">
+            <Button
+              title={loading ? "جاري التسجيل..." : "التسجيل"}
+              disabled={loading}
+              onPress={signUp}
+              color={getThemeColors().primary[800]}
+              className="w-full"
+              rightIcon={
+                loading ? (
+                  <ActivityIndicator
+                    size="small"
+                    color={getThemeColors().text.primary}
+                  />
+                ) : (
+                  <LogIn size={24} color={getThemeColors().white} />
+                )
+              }
+              contentColor={getThemeColors().white}
+            />
+          </View>
         </View>
-      </ScrollView>
+      </TouchableWithoutFeedback>
     </KeyboardAvoidingView>
   );
 }

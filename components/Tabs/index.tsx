@@ -1,9 +1,11 @@
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { getThemeColors } from "@/theme";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
 interface TabsProps {
     tabs: {
         label: string;
         icon: React.ReactNode;
+        loading?: boolean;
         content: React.ReactNode;
     }[];
     activeTab: number;
@@ -29,7 +31,13 @@ export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
                     </Pressable>
                 ))}
             </ScrollView>
-            {tabs[activeTab].content}
+            {tabs[activeTab].loading ? (
+                <View className="py-2xl items-center justify-center">
+                    <ActivityIndicator size="small" color={getThemeColors().primary[500]} />
+                </View>
+            ) : (
+                tabs[activeTab].content
+            )}
         </View>
     );
 }

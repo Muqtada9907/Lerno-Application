@@ -4,25 +4,26 @@ import LayoutList from "@/components/LayoutList";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
 import { getThemeColors } from "@/theme";
+import * as Haptics from "expo-haptics";
 import {
-    Book,
-    BookOpen,
-    Brain,
-    MessageCircleQuestion,
-    SearchIcon,
-    Shuffle,
-    SlidersHorizontal,
+  Book,
+  BookOpen,
+  Brain,
+  MessageCircleQuestion,
+  SearchIcon,
+  Shuffle,
+  SlidersHorizontal,
 } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    LayoutAnimation,
-    Platform,
-    RefreshControl,
-    ScrollView,
-    Text,
-    UIManager,
-    View,
+  ActivityIndicator,
+  LayoutAnimation,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  Text,
+  UIManager,
+  View,
 } from "react-native";
 
 function MCQBankPage() {
@@ -147,6 +148,7 @@ function MCQBankPage() {
                   : getThemeColors().secondary
               }
               onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 animateLayout();
                 setShowFilters(!showFilters);
               }}
@@ -166,6 +168,7 @@ function MCQBankPage() {
                 className={`rounded-lg gap-sm py-md flex-1 flex-col items-center justify-center ${type === "الكل" ? "bg-secondary" : "bg-background-secondary"}`}
                 style={{ minHeight: 40 }}
                 onTouchEnd={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   animateLayout();
                   setType("الكل");
                 }}
@@ -189,6 +192,7 @@ function MCQBankPage() {
                 className={`rounded-lg gap-sm py-md flex-1 flex-col items-center justify-center ${type === "أكاديمي" ? "bg-secondary" : "bg-background-secondary"}`}
                 style={{ minHeight: 40 }}
                 onTouchEnd={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   animateLayout();
                   setType("أكاديمي");
                 }}
@@ -212,6 +216,7 @@ function MCQBankPage() {
                 className={`rounded-lg gap-sm py-md flex-1 flex-col items-center justify-center ${type === "مهارات" ? "bg-secondary" : "bg-background-secondary"}`}
                 style={{ minHeight: 40 }}
                 onTouchEnd={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   animateLayout();
                   setType("مهارات");
                 }}
@@ -244,7 +249,14 @@ function MCQBankPage() {
         )}
         {!loading &&
           coursesToRender.length > 0 &&
-          coursesToRender.map((course: any) => {
+          coursesToRender
+            .slice() // make a shallow copy to avoid mutating original
+            .sort((a: any, b: any) => {
+              const aCount = mcqs.filter((mcq: any) => mcq.course_id === a.id).length;
+              const bCount = mcqs.filter((mcq: any) => mcq.course_id === b.id).length;
+              return bCount - aCount; // descending order
+            })
+            .map((course: any) => {
             const courseMCQs = mcqs.filter(
               (mcq: any) => mcq.course_id === course.id
             );
@@ -265,11 +277,11 @@ function MCQBankPage() {
                   title={course.title}
                   className="mx-md mt-sm"
                   rightIcon={
-                    <Book size={24} color={getThemeColors().primary[800]} />
+                    <Book size={24} color={courseMCQs.length > 0 ? getThemeColors().secondary : getThemeColors().gray[500]} />
                   }
                   leftContent={
                     <Text
-                      className={`text-sm font-semibold ${courseMCQs.length > 0 ? "text-text-primary" : "text-text-muted"}`}
+                      className={`text-sm font-semibold ${courseMCQs.length > 0 ? "text-text-primary" : "text-gray-500"}`}
                     >
                       {courseMCQs.length > 0
                         ? courseMCQs.length

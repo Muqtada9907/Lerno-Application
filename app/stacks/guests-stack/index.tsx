@@ -39,7 +39,7 @@ function GuestTabs() {
                     borderTopWidth: 0,
                     shadowColor: 'black',
                     shadowOffset: { width: 0, height: 4 },
-                    shadowOpacity: 0.5,
+                    shadowOpacity: 0.1,
                     shadowRadius: 20,
                     backgroundColor: getThemeColors().background.primary,
                     direction: 'rtl',
@@ -123,11 +123,7 @@ function GuestStack() {
                 component={WatchPage}
                 options={{
                     headerTitle: "",
-                    headerBackTitle: "العودة",
-                    headerRight: () => <Text className="text-text-primary font-semibold text-lg px-sm">المشاهدة</Text>,
-                    headerShown: true,
-                    headerBackVisible: true,
-                    headerShadowVisible: false,
+                    headerShown: false,
                 }}
             />
         </Stack.Navigator>

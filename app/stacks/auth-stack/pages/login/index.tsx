@@ -7,7 +7,16 @@ import { getThemeColors } from "@/theme";
 import { router } from "expo-router";
 import { LockIcon, LogIn, MailIcon } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  AppState,
+  Keyboard,
+  KeyboardAvoidingView,
+  Text,
+  TouchableWithoutFeedback,
+  View,
+} from "react-native";
 
 type NavigationProp = {
   navigate: (screen: string, params?: any) => void;
@@ -21,6 +30,7 @@ export default function LoginPage({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resetPasswordLoading, setResetPasswordLoading] = useState(false);
 
   const { setUser, setIsCompleteProfile, setProfile, deviceId, setIsTester } =
     useStore();
@@ -126,7 +136,10 @@ export default function LoginPage({
           router.replace("/stacks/main-stack");
           return;
         } else {
-          Alert.alert("جهاز غير مسموح", "هذا الحساب مسجل في جهاز آخر، تواصل معنا للمزيد من المعلومات.");
+          Alert.alert(
+            "جهاز غير مسموح",
+            "هذا الحساب مسجل في جهاز آخر، تواصل معنا للمزيد من المعلومات."
+          );
           setLoading(false);
           return;
         }
@@ -180,7 +193,6 @@ export default function LoginPage({
           }
         }
       }
-
     } catch (error) {
       console.error("Login error:", error);
       Alert.alert("خطأ", "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى");
@@ -189,71 +201,95 @@ export default function LoginPage({
     }
   }
 
+  const forgotPassword = async () => {
+    setResetPasswordLoading(true);
+    try {
+      if (email.trim() !== "") {
+        const { error } = await supabase.auth.resetPasswordForEmail(
+          email.trim().toLowerCase()
+        );
+        if (error) {
+          Alert.alert("خطأ", "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى");
+          return;
+        }
+        navigation.navigate("LoginOTP", { email: email.trim().toLowerCase() });
+      } else {
+        Alert.alert("خطأ", "يرجى إدخال البريد الإلكتروني أولاً");
+        return;
+      }
+    } catch (error) {
+      console.error("Reset password error:", error);
+      Alert.alert("خطأ", "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى");
+    } finally {
+      setResetPasswordLoading(false);
+    }
+  }
+
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={{ flex: 1 }}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
-    >
-      <ScrollView
-        contentContainerStyle={{ flexGrow: 1 }}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View className="flex-1 items-center justify-center gap-md p-4 min-h-screen">
-        <Logo color={getThemeColors().primary[800]} />
-        <Text className="text-primary-800 text-2xl font-bold mb-6">
-          ليرنو
-        </Text>
+    <KeyboardAvoidingView behavior="padding" className="flex-1">
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <View className="items-center mx-lg gap-sm flex-1">
+          <View className="flex-row flex-1 items-center gap-sm m-lg">
+            <Text className="text-primary-800 text-2xl font-bold">ليرنو</Text>
+            <Logo size={40} color={getThemeColors().primary[800]} />
+          </View>
+          <Text className="text-primary-500 text-center mx-xl text-xl font-normal">مرحبا بعودتك.</Text>
+          <Input
+            placeholder="البريد الإلكتروني"
+            rightIcon={
+              <MailIcon size={24} color={getThemeColors().text.primary} />
+            }
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            inputMode="email"
+            keyboardType="email-address"
+            editable={!loading}
+          />
 
-        <Input
-          placeholder="البريد الإلكتروني"
-          rightIcon={
-            <MailIcon size={24} color={getThemeColors().text.primary} />
-          }
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          inputMode="email"
-          keyboardType="email-address"
-          editable={!loading}
-        />
+          <Input
+            placeholder="كلمة المرور"
+            rightIcon={
+              <LockIcon size={24} color={getThemeColors().text.primary} />
+            }
+            value={password}
+            onChangeText={setPassword}
+            autoCapitalize="none"
+            isPassword={true}
+            inputMode="text"
+            editable={!loading}
+          />
 
-        <Input
-          placeholder="كلمة المرور"
-          rightIcon={
-            <LockIcon size={24} color={getThemeColors().text.primary} />
-          }
-          value={password}
-          onChangeText={setPassword}
-          autoCapitalize="none"
-          isPassword={true}
-          inputMode="text"
-          editable={!loading}
-        />
-
-        <Button
-          title="نسيت كلمة المرور؟"
-          onPress={signInWithEmail}
-          color={getThemeColors().primary[800]}
-          variant="text"
-          className="ml-auto py-0"
-        />
-
-        <Button
-          title="تسجيل الدخول"
-          rightIcon={loading ? (
-            <ActivityIndicator size="small" color={getThemeColors().text.primary} />
-          ) : (
-            <LogIn size={24} color={getThemeColors().white} />
-          )}
-          disabled={loading}
-          onPress={signInWithEmail}
-          color={getThemeColors().primary[800]}
-          className="w-full"
-          contentColor={getThemeColors().white}
-        />
+          <Button
+            title="نسيت كلمة المرور؟"
+            onPress={forgotPassword}
+            color={getThemeColors().primary[800]}
+            variant="text"
+            className="py-0"
+            loading={resetPasswordLoading}
+          />
+          <View className="w-full my-2xl">
+            <Button
+              title="تسجيل الدخول"
+              rightIcon={
+                loading ? (
+                  <ActivityIndicator
+                    size="small"
+                    color={getThemeColors().text.primary}
+                  />
+                ) : (
+                  <LogIn size={24} color={getThemeColors().white} />
+                )
+              }
+              disabled={loading}
+              onPress={signInWithEmail}
+              color={getThemeColors().primary[800]}
+              className="w-full"
+              contentColor={getThemeColors().white}
+            />
+          </View>
         </View>
-      </ScrollView>
+      </TouchableWithoutFeedback>
     </KeyboardAvoidingView>
   );
 }

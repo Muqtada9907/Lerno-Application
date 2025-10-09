@@ -1,8 +1,10 @@
 import Card from "@/components/Cards/CourseCard";
 import { Carousel } from "@/components/carousel";
+import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
+import { SearchIcon } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -12,6 +14,7 @@ import {
 } from "react-native";
 
 export default function Home() {
+  const [search, setSearch] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [courses, setCourses] = useState<any[]>([]);
@@ -66,7 +69,16 @@ export default function Home() {
           <ActivityIndicator />
         </View>
       )}
-      {courses.map((course) => (
+      <Input
+        placeholder="ابحث..."
+        value={search}
+        onChangeText={(text) => {
+          setSearch(text);
+        }}
+        className="mx-md mt-md"
+        rightIcon={<SearchIcon size={24} color={getThemeColors().text.primary} />}
+      />
+      {courses.filter((course) => course.title.toLowerCase().includes(search.toLowerCase())).map((course) => (
         <Card
           key={course.id}
           id={course.id}

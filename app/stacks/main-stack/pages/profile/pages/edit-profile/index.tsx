@@ -5,6 +5,7 @@ import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { useNavigation } from "@react-navigation/native";
+import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
 import {
   AtSign,
@@ -204,6 +205,7 @@ export default function EditProfile() {
       {
         text: "حذف",
         onPress: () => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
           supabase
             .from("profiles")
             .update({

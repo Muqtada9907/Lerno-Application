@@ -3,7 +3,7 @@
     "name": "Lerno",
     "slug": "lerno",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "lerno",
     "userInterfaceStyle": "automatic",
@@ -56,7 +56,14 @@
         }
       ],
       "expo-video",
-      "expo-font"
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/Font/alfont_com_AlFont_com_FSAlbertArabic-Regular.ttf"
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

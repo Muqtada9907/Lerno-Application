@@ -1,7 +1,8 @@
 import { getThemeColors } from "@/theme";
+import * as Haptics from "expo-haptics";
 import { ChevronLeftIcon } from "lucide-react-native";
 import React from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 type Option = {
     label: string;
@@ -23,21 +24,24 @@ function ProfileOptions({
     );
 
     return (
-        <View className="bg-background-secondary mx-sm rounded-lg mb-sm">
+        <View className="bg-background-secondary mx-md rounded-lg mb-md">
             {options.map((option) => (
-                <TouchableOpacity
+                <Pressable
                     key={option.label}
-                    onPress={option.onPress}
-                    className="flex-row items-center justify-end gap-md p-4"
+                    onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        option.onPress();
+                    }}
+                    className="flex-row items-center justify-end gap-md p-md"
                 >
                     {!option.withoutLeftContent &&
                     <View className="mr-auto">
                         {option.leftContent !== undefined ? option.leftContent : defaultLeftContent}
                     </View>
                     }
-                    <Text className="text-text-primary text-base">{option.label}</Text>
+                    <Text className="text-text-primary text-base flex-1 text-right">{option.label}</Text>
                     {option.icon}
-                </TouchableOpacity>
+                </Pressable>
             ))}
         </View>
     );

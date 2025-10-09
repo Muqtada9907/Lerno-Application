@@ -34,7 +34,6 @@ const Tab = createBottomTabNavigator<Omit<MainStackParamList, "CoursePage">>();
 const Stack = createNativeStackNavigator<MainStackParamList>();
 
 function MainTabs() {
-  // Subscribe to theme changes so screenOptions recompute on toggle and remount on change
   const themeName = useStore((state) => state.theme);
   return (
     <Tab.Navigator
@@ -153,15 +152,7 @@ function MainStack() {
         component={WatchPage}
         options={{
           headerTitle: "",
-          headerBackTitle: "العودة",
-          headerRight: () => (
-            <Text className="text-text-primary font-semibold text-lg px-sm">
-              المشاهدة
-            </Text>
-          ),
-          headerShown: true,
-          headerBackVisible: true,
-          headerShadowVisible: false,
+          headerShown: false,
         }}
       />
       <Stack.Screen

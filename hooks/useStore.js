@@ -13,6 +13,7 @@ export const useStore = create(
       isVerified: false,
       isCompleteProfile: false,
       theme: "light",
+      seenTutorials: [],
       fontSizePreset: 3,
       deviceId: null,
       _hasHydrated: false,
@@ -40,6 +41,7 @@ export const useStore = create(
       setIsCompleteProfile: (isCompleteProfile) => set({ isCompleteProfile }),
       setTheme: (theme) => set({ theme }),
       setFontSizePreset: (presetIndex) => set({ fontSizePreset: presetIndex }),
+      setSeenTutorials: (seenTutorials) => set({ seenTutorials }),
     }),
     {
       name: "lerno-app-state",
@@ -54,6 +56,7 @@ export const useStore = create(
         theme: state.theme,
         fontSizePreset: state.fontSizePreset,
         deviceId: state.deviceId,
+        seenTutorials: state.seenTutorials,
       }),
       version: 1,
       onRehydrateStorage: () => (state) => {

@@ -9,10 +9,8 @@ import {
   useNavigation,
   useRoute,
 } from "@react-navigation/native";
-import {
-  Compass,
-  Info
-} from "lucide-react-native";
+import * as Haptics from "expo-haptics";
+import { Book, Brain, Compass, Eye, Info, Tag } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -58,18 +56,49 @@ export default function CoursePage() {
       label: "التفاصيل",
       icon: <Info color={getThemeColors().text.primary} size={24} />,
       content: (
-        <View className="mx-md gap-sm">
-          <Text className="text-text-primary text-lg font-bold mb-1">
-            النوع: {course?.type || "غير محدد"}
+        <View className="m-md gap-sm">
+          <View className="flex-row-reverse items-center gap-sm">
+            <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
+              <Eye size={24} color={getThemeColors().text.primary} />
+              <Text className="text-text-primary text-lg font-bold mb-1">
+                {(
+                  videos && videos.length > 0
+                    ? videos.reduce((acc: number, video: any) => acc + (video.views || 0), 0)
+                    : 0
+                ).toLocaleString()}
+              </Text>
+            </View>
+            <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
+              <Tag size={24} color={getThemeColors().text.primary} />
+              <Text className="text-text-primary text-lg font-bold mb-1">
+                {course?.category}
+              </Text>
+            </View>
+            <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
+              {course?.type === "مهارات" ? (
+                <Brain size={24} color={getThemeColors().text.primary} />
+              ) : (
+                <Book size={24} color={getThemeColors().text.primary} />
+              )}
+              <Text className="text-text-primary text-lg font-bold mb-1">
+                {course?.type}
+              </Text>
+            </View>
+          </View>
+          <Text className="text-text-primary text-lg font-bold mb-1 text-right">
+            الوصف
           </Text>
-          <Text className="text-text-primary text-lg font-bold mb-1">
-            الفئة: {course?.category || "غير محدد"}
+          <Text className="text-text-secondary text-md mb-1 text-right">
+            {course?.description}
           </Text>
-          <Text className="text-text-primary text-lg font-bold mb-1">
-            عدد الفصول: {chapters?.length ?? 0}
-          </Text>
-          <Text className="text-text-secondary mt-xs">
-            {course?.description || "لا يوجد وصف متاح."}
+          <Text className="text-text-secondary text-md mb-1 text-right">
+            {course?.created_at
+              ? new Date(course.created_at).toLocaleDateString("ar-EG", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })
+              : ""}
           </Text>
         </View>
       ),
@@ -191,9 +220,11 @@ export default function CoursePage() {
             title="مشاهدة"
             className="m-lg"
             onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               navigation.navigate("WatchPage", { id: videos[0].id });
             }}
             color={getThemeColors().primary[800]}
+            contentColor={getThemeColors().white}
           />
         )}
       </View>

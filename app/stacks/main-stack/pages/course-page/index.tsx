@@ -43,26 +43,95 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MainStackParamList } from "../../index";
 
+// Type definitions
+interface Course {
+  id: string;
+  title: string;
+  description: string;
+  thumbnail: string;
+  category: string;
+  type: string;
+  created_at: string;
+}
+
+interface CourseChapter {
+  id: string;
+  title: string;
+  plan_id: string;
+  order: number;
+}
+
+interface Video {
+  id: string;
+  title: string;
+  description: string;
+  chapter: string;
+  views: number;
+  created_at?: string;
+}
+
+interface Plan {
+  id: string;
+  title: string;
+  price: number;
+  course_id: string;
+}
+
+interface ProcessedPlan extends Plan {
+  chapters: CourseChapter[];
+  videos: Video[];
+}
+
+interface MCQ {
+  id: string;
+  course_id: string;
+  question: string;
+}
+
+interface MCQOption {
+  id: string;
+  MCQ_id: string;
+  option: string;
+  is_correct: boolean;
+}
+
+interface Subscription {
+  id: string;
+  user_id: string;
+  course_id: string;
+  plan_id: string;
+}
+
+interface LoadingState {
+  course: boolean;
+  subscription: boolean;
+  plans: boolean;
+  chapters: boolean;
+  videos: boolean;
+  mcqRows: boolean;
+  mcqsRows: boolean;
+}
+
 export default function CoursePage() {
   const route = useRoute();
   const { id } = route.params as { id: string };
-  const [course, setCourse] = useState<any>(null);
-  const [plans, setPlans] = useState<
-    {
-      id: string;
-      title: string;
-      price: number;
-      chapters: any[];
-      videos: any[];
-    }[]
-  >([]);
-  const [chapters, setChapters] = useState<any>(null);
-  const [mcqRows, setMcqRows] = useState<any>(null);
-  const [mcqsRows, setMcqsRows] = useState<any>(null);
+  const [course, setCourse] = useState<Course | null>(null);
+  const [plans, setPlans] = useState<ProcessedPlan[]>([]);
+  const [chapters, setChapters] = useState<CourseChapter[]>([]);
+  const [mcqRows, setMcqRows] = useState<MCQ[]>([]);
+  const [mcqsRows, setMcqsRows] = useState<MCQOption[]>([]);
   const { profile, isTester, theme, setProfile } = useStore();
-  const [subscription, setSubscription] = useState<any>(null);
-  const [videos, setVideos] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
+  const [subscription, setSubscription] = useState<Subscription | null>(null);
+  const [videos, setVideos] = useState<Video[]>([]);
+  const [loading, setLoading] = useState<LoadingState>({
+    course: false,
+    subscription: false,
+    plans: false,
+    chapters: false,
+    videos: false,
+    mcqRows: false,
+    mcqsRows: false,
+  });
   const [loadingBookmark, setLoadingBookmark] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
@@ -70,6 +139,7 @@ export default function CoursePage() {
     {
       label: "الحزم",
       icon: <Package color={getThemeColors().text.primary} size={24} />,
+      loading: loading.plans && loading.subscription && loading.chapters && loading.videos,
       content: (
         <View className="m-md gap-md">
           {plans?.length === 0 && (
@@ -107,10 +177,10 @@ export default function CoursePage() {
                     {plan.title}
                   </Text>
                   <Text className="text-text-secondary mb-1">
-                    عدد الفصول: {plan.chapters.length}
+                    عدد الفصول: {plan.chapters?.length}
                   </Text>
                   <Text className="text-text-secondary">
-                    عدد الفيديوهات: {plan.videos.length}
+                    عدد الفيديوهات: {plan.videos?.length}
                   </Text>
                   <Button
                     title="اشتراك"
@@ -129,17 +199,18 @@ export default function CoursePage() {
     {
       label: "المحتوى",
       icon: <Compass color={getThemeColors().text.primary} size={24} />,
+      loading: loading.chapters && loading.videos,
       content: (
-        <View className="mx-md">
+        <View className="mx-md pb-48">
           {chapters?.length === 0 && (
             <Empty message="لا يوجد محتوى متاح" />
           )}
-          {chapters?.map((chapter: any) => (
+          {chapters?.map((chapter: CourseChapter) => (
             <Chapter
               key={chapter.id}
               title={chapter.title}
               items={videos?.filter(
-                (video: any) => video.chapter === chapter.id
+                (video: Video) => video.chapter === chapter.id
               )}
             />
           ))}
@@ -151,17 +222,18 @@ export default function CoursePage() {
       icon: (
         <CircleQuestionMark color={getThemeColors().text.primary} size={24} />
       ),
+      loading: loading.mcqRows && loading.mcqsRows,
       content: (
         <View className="m-md gap-md">
           {mcqRows?.length === 0 && (
             <Empty message="لا يوجد اسئلة متاحة" />
           )}
-          {mcqRows?.map((mcq_item: any, index: number) => (
+          {mcqRows?.map((mcq_item: MCQ, index: number) => (
             <MCQCard
               key={mcq_item.id}
               mcq_item={mcq_item}
               mcqsRows={mcqsRows?.filter(
-                (mcq: any) => mcq.MCQ_id === mcq_item.id
+                (mcq: MCQOption) => mcq.MCQ_id === mcq_item.id
               )}
               index={index}
             />
@@ -172,6 +244,7 @@ export default function CoursePage() {
     {
       label: "الملفات",
       icon: <FileIcon color={getThemeColors().text.primary} size={24} />,
+      loading: loading.videos,
       content: (
         <View className="m-md gap-sm">
           <Text className="text-text-primary text-center text-lg font-bold mb-1">
@@ -183,6 +256,7 @@ export default function CoursePage() {
     {
       label: "التفاصيل",
       icon: <Info color={getThemeColors().text.primary} size={24} />,
+      loading: loading.course,
       content: (
         <View className="m-md gap-sm">
           <View className="flex-row-reverse items-center gap-sm">
@@ -235,9 +309,21 @@ export default function CoursePage() {
   const navigation = useNavigation<NavigationProp<MainStackParamList>>();
 
   const fetchCourse = useCallback(async () => {
-    setLoading(true);
+    let isMounted = true;
+    
+    // Reset all loading states to true
+    setLoading({
+      course: true,
+      plans: true,
+      chapters: true,
+      videos: true,
+      mcqRows: true,
+      mcqsRows: true,
+      subscription: true,
+    });
 
     try {
+      // Fetch course data first
       const { data: courseData, error: courseError } = await supabase
         .from("courses")
         .select("*")
@@ -245,142 +331,190 @@ export default function CoursePage() {
         .single();
 
       if (courseError) {
-        console.log(courseError);
+        console.error('Course fetch error:', courseError);
+        setLoading(prev => ({ ...prev, course: false }));
         return;
       }
 
+      if (isMounted) {
+        setCourse(courseData);
+        setLoading(prev => ({ ...prev, course: false }));
+      }
+
+      // Fetch plans data
       const { data: plansData, error: plansError } = await supabase
         .from("plans")
         .select("*")
         .eq("course_id", id);
 
       if (plansError) {
-        console.log(plansError);
-        setCourse(courseData);
+        console.error('Plans fetch error:', plansError);
+        setLoading(prev => ({ ...prev, plans: false }));
         return;
       }
 
       const planIds = plansData?.map((plan) => plan.id) || [];
 
-      let chaptersData: any[] = [];
-      if (planIds.length > 0) {
-        const { data: chapters, error: chaptersError } = await supabase
+      // Fetch chapters and videos in parallel for better performance
+      const [chaptersResult, videosResult] = await Promise.allSettled([
+        // Fetch chapters if we have plans
+        planIds.length > 0 ? supabase
           .from("chapters")
           .select("*")
           .in("plan_id", planIds)
-          .order("order", { ascending: true });
+          .order("order", { ascending: true }) : Promise.resolve({ data: [], error: null }),
+        // Fetch all videos for the course
+        supabase
+          .from("videos")
+          .select("chapter, title, description, id, views")
+          .order("created_at", { ascending: true })
+      ]);
 
-        if (chaptersError) {
-          console.log(chaptersError);
-        } else {
-          chaptersData = chapters;
-        }
+      let chaptersData: CourseChapter[] = [];
+      if (chaptersResult.status === 'fulfilled' && !chaptersResult.value.error) {
+        chaptersData = chaptersResult.value.data || [];
+        setChapters(chaptersData);
+      } else if (chaptersResult.status === 'rejected') {
+        console.error('Chapters fetch error:', chaptersResult.reason);
       }
+      setLoading(prev => ({ ...prev, chapters: false }));
 
-      let videosData: any[] = [];
-      const { data: videos, error: videosError } = await supabase
-        .from("videos")
-        .select("chapter, title, description, id, views")
-        .in(
-          "chapter",
-          chaptersData.map((chapter: any) => chapter.id)
-        )
-        .order("created_at", { ascending: true });
-
-      if (videosError) {
-        console.log(videosError);
-      } else {
-        videosData = videos;
+      let videosData: Video[] = [];
+      if (videosResult.status === 'fulfilled' && !videosResult.value.error) {
+        // Filter videos by chapters if we have chapters
+        const chapterIds = chaptersData.map((chapter: CourseChapter) => chapter.id);
+        videosData = chapterIds.length > 0 
+          ? (videosResult.value.data || []).filter((video: any) => chapterIds.includes(video.chapter))
+          : videosResult.value.data || [];
+        setVideos(videosData);
+      } else if (videosResult.status === 'rejected') {
+        console.error('Videos fetch error:', videosResult.reason);
       }
+      setLoading(prev => ({ ...prev, videos: false }));
 
-      let mcqRowsData: any[] = [];
-      let mcqsRowsData: any[] = [];
-      if (courseData?.id) {
-        const { data: mcqRows, error: mcqRowsError } = await supabase
+      // Fetch MCQ data in parallel
+      const [mcqResult, subscriptionResult] = await Promise.allSettled([
+        // Fetch MCQ rows
+        courseData?.id ? supabase
           .from("MCQ")
           .select("*")
-          .eq("course_id", courseData.id);
-
-        if (mcqRowsError) {
-          console.log(mcqRowsError);
-        } else {
-          mcqRowsData = mcqRows;
-        }
-
-        const mcqIds = mcqRowsData.map((mcq: any) => mcq.id);
-        if (mcqIds.length > 0) {
-          const { data: mcqsRows, error: mcqsRowsError } = await supabase
-            .from("MCQs")
-            .select("*")
-            .in("MCQ_id", mcqIds);
-
-          if (mcqsRowsError) {
-            console.log(mcqsRowsError);
-          } else {
-            mcqsRowsData = mcqsRows;
-          }
-        }
-      }
-
-      let subscriptionData = null;
-      if (profile?.id) {
-        const { data: subscription, error: subscriptionError } = await supabase
+          .eq("course_id", courseData.id) : Promise.resolve({ data: [], error: null }),
+        // Fetch subscription data
+        profile?.id ? supabase
           .from("subscriptions")
           .select("*")
           .eq("user_id", profile.id)
           .eq("course_id", id)
-          .single();
+          .single() : Promise.resolve({ data: null, error: null })
+      ]);
 
-        if (subscriptionError && subscriptionError.code !== "PGRST116") {
-          console.log(subscriptionError);
+      let mcqRowsData: MCQ[] = [];
+      if (mcqResult.status === 'fulfilled' && !mcqResult.value.error) {
+        mcqRowsData = mcqResult.value.data || [];
+        setMcqRows(mcqRowsData);
+      } else if (mcqResult.status === 'rejected') {
+        console.error('MCQ fetch error:', mcqResult.reason);
+      }
+      setLoading(prev => ({ ...prev, mcqRows: false }));
+
+      // Fetch MCQ options if we have MCQ rows
+      let mcqsRowsData: MCQOption[] = [];
+      if (mcqRowsData.length > 0) {
+        const mcqIds = mcqRowsData.map((mcq: MCQ) => mcq.id);
+        const { data: mcqsRows, error: mcqsRowsError } = await supabase
+          .from("MCQs")
+          .select("*")
+          .in("MCQ_id", mcqIds);
+
+        if (mcqsRowsError) {
+          console.error('MCQ options fetch error:', mcqsRowsError);
         } else {
-          subscriptionData = subscription;
+          mcqsRowsData = mcqsRows || [];
+          setMcqsRows(mcqsRowsData);
         }
       }
+      setLoading(prev => ({ ...prev, mcqsRows: false }));
 
-      setCourse(courseData);
+      // Handle subscription data
+      let subscriptionData: Subscription | null = null;
+      if (subscriptionResult.status === 'fulfilled') {
+        if (subscriptionResult.value.error && subscriptionResult.value.error.code !== "PGRST116") {
+          console.error('Subscription fetch error:', subscriptionResult.value.error);
+        } else {
+          subscriptionData = subscriptionResult.value.data;
+          setSubscription(subscriptionData);
+        }
+      } else if (subscriptionResult.status === 'rejected') {
+        console.error('Subscription fetch error:', subscriptionResult.reason);
+      }
+      setLoading(prev => ({ ...prev, subscription: false }));
+
+      // Process and set plans with included chapters and videos
       const sortedPlans = [...(plansData || [])].sort(
         (a, b) => a.price - b.price
       );
       setPlans(
-        sortedPlans.map((plan: any, idx: number) => {
+        sortedPlans.map((plan: Plan, idx: number) => {
           const includedPlanIds = sortedPlans
             .slice(0, idx + 1)
-            .map((p: any) => p.id);
+            .map((p: Plan) => p.id);
           const includedChapters =
-            chaptersData?.filter((chapter: any) =>
+            chaptersData?.filter((chapter: CourseChapter) =>
               includedPlanIds.includes(chapter.plan_id)
             ) || [];
           const includedVideos =
-            videosData?.filter((video: any) =>
+            videosData?.filter((video: Video) =>
               includedChapters.some(
-                (chapter: any) => chapter.id === video.chapter
+                (chapter: CourseChapter) => chapter.id === video.chapter
               )
             ) || [];
           return {
             id: plan.id,
             title: plan.title,
             price: plan.price,
+            course_id: plan.course_id,
             chapters: includedChapters,
             videos: includedVideos,
           };
         })
       );
-      setChapters(chaptersData);
-      setVideos(videosData);
-      setSubscription(subscriptionData);
-      setMcqRows(mcqRowsData);
-      setMcqsRows(mcqsRowsData);
     } catch (error) {
-      console.log(error);
+      console.error('Unexpected error in fetchCourse:', error);
+      // Set all loading states to false on error
+      setLoading({
+        course: false,
+        plans: false,
+        chapters: false,
+        videos: false,
+        mcqRows: false,
+        mcqsRows: false,
+        subscription: false,
+      });
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (isMounted) {
+        setRefreshing(false);
+      }
     }
+    
+    return () => {
+      isMounted = false;
+    };
   }, [id, profile?.id]);
 
   useEffect(() => {
-    fetchCourse();
+    let isMounted = true;
+    
+    const fetchData = async () => {
+      if (isMounted) {
+        await fetchCourse();
+      }
+    };
+    
+    fetchData();
+    
+    return () => {
+      isMounted = false;
+    };
   }, [fetchCourse]);
 
   const handleBookmarkPress = async () => {
@@ -435,13 +569,14 @@ export default function CoursePage() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               setRefreshing(true);
               fetchCourse();
             }}
           />
         }
       >
-        {loading ? (
+        {loading.course ? (
           <View className="items-end gap-md">
             <View className="w-full aspect-video bg-gray-500" />
             <View className="w-3/4 h-4 bg-gray-500 rounded-lg mx-md" />
@@ -476,15 +611,15 @@ export default function CoursePage() {
             <View className="flex-row-reverse items-center gap-sm mx-md">
               <View className="items-center flex-row-reverse h-full flex-1 gap-md p-md rounded-lg bg-background-secondary">
                 {profile?.views?.filter((view: string) =>
-                  videos?.map((video: any) => video.id).includes(view)
+                  videos?.map((video: Video) => video.id).includes(view)
                 ).length !== videos?.length ? (
                   <CircleProgress
                     stroke={getThemeColors().primary[500]}
                     size={24}
                     progress={
                       profile?.views?.filter((view: string) =>
-                        videos?.map((video: any) => video.id).includes(view)
-                      ).length / videos?.length
+                        videos?.map((video: Video) => video.id).includes(view)
+                      ).length / (videos?.length || 1)
                     }
                   />
                 ) : (
@@ -494,7 +629,7 @@ export default function CoursePage() {
                   قمت باكمال{" "}
                   {
                     profile?.views?.filter((view: string) =>
-                      videos?.map((video: any) => video.id).includes(view)
+                      videos?.map((video: Video) => video.id).includes(view)
                     ).length
                   }{" "}
                   من {videos?.length} الفيديوهات
@@ -541,6 +676,7 @@ export default function CoursePage() {
               left: 0,
               right: 0,
               height: 200,
+              pointerEvents: "none",
             }}
           />
         )}
@@ -549,6 +685,7 @@ export default function CoursePage() {
             title={videos[0].title || "مشاهدة"}
             className="m-sm"
             onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               navigation.navigate("WatchPage", { id: videos[0].id });
             }}
             color={getThemeColors().primary[800]}

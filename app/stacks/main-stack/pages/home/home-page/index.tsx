@@ -5,6 +5,7 @@ import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
+import * as Haptics from "expo-haptics";
 import {
   BookOpen,
   Brain,
@@ -111,6 +112,7 @@ export default function Home() {
             <Pressable
               className="flex-row-reverse items-center gap-md mx-md mt-md p-md bg-primary-800 rounded-lg"
               onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 navigation.navigate("WatchPage", { id: lastVideo?.id });
               }}
             >
@@ -129,6 +131,7 @@ export default function Home() {
 
           <Pressable
             onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               navigation.navigate("MCQ_Bank" as never);
             }}
             className="flex-row-reverse gap-sm bg-background-secondary overflow-hidden rounded-lg items-center mx-md mt-md"
@@ -161,7 +164,10 @@ export default function Home() {
               {type !== "أكاديمي" ? "كورسات المهارات" : "الكورسات الأكاديمية"}
             </Text>
             <Pressable
-              onPress={() => setType(type === "أكاديمي" ? "مهارات" : "أكاديمي")}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setType(type === "أكاديمي" ? "مهارات" : "أكاديمي")
+              }}
               className="flex-row-reverse gap-sm items-center bg-secondary rounded-lg p-sm"
             >
               {type !== "أكاديمي" ? (

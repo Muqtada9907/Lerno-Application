@@ -2,6 +2,7 @@ import { Logo } from "@/assets/custom-icons";
 import Button from "@/components/Button";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
+import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
@@ -113,20 +114,29 @@ export default function Auth({ navigation }: { navigation: NavigationProp }) {
       <View className="p-xl gap-sm">
         <Button
           title="تسجيل حساب جديد"
-          onPress={() => navigation.navigate("SignUp")}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            navigation.navigate("SignUp")
+          }}
           color={getThemeColors().secondary}
-          contentColor={getThemeColors().white}
+          contentColor={getThemeColors().primary[800]}
         />
         <Button
           title="تسجيل الدخول"
-          onPress={() => navigation.navigate("Login")}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            navigation.navigate("Login")
+          }}
           color={getThemeColors().secondary}
           variant="outlined"
           contentColor={getThemeColors().white}
         />
         <Button
           title="تسجيل الدخول كضيف"
-          onPress={() => continueAsGuest()}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            continueAsGuest()
+          }}
           variant="text"
           contentColor={getThemeColors().white}
         />

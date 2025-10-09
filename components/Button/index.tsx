@@ -7,6 +7,11 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 
 type ButtonProps = {
   title: string;
@@ -41,6 +46,7 @@ export default function Button({
   ...props
 }: ButtonProps) {
   const isDisabled = disabled || loading;
+  const fadeAnim = useSharedValue(1);
 
   const containerStyle = (() => {
     switch (variant) {
@@ -54,39 +60,65 @@ export default function Button({
     }
   })();
 
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      opacity: fadeAnim.value,
+    };
+  });
+
+  const handlePressIn = () => {
+    if (isDisabled) return;
+    fadeAnim.value = withTiming(0.1, { duration: 100 });
+  };
+
+  const handlePressOut = () => {
+    if (isDisabled) return;
+    fadeAnim.value = withTiming(1, { duration: 100 });
+  };
+
+  const handlePress = (event: GestureResponderEvent) => {
+    if (isDisabled) return;
+    if (onPress) {
+      onPress(event);
+    }
+  };
+
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
-      onPress={onPress}
-      disabled={isDisabled}
-      style={containerStyle}
-      className={[
-        "rounded-lg flex-row items-center justify-center",
-        variant === "outlined" ? "border" : "",
-        isDisabled ? "opacity-60" : "opacity-100",
-        size === "small" ? "py-xs px-sm" : size === "medium" ? "py-3 px-sm" : "py-sm px-6",
-        className
-      ].join(" ")}
-      {...props}
-    >
-      <View className="flex-row items-center justify-center gap-sm">
-        {loading && (
-          <ActivityIndicator 
-            size="small" 
-            color={contentColor} 
-            className="mr-xs" 
-          />
-        )}
-        {leftIcon && leftIcon}
-        <Text 
-          className={["font-semibold text-base", textClassName].join(" ")}
-          style={{ color: contentColor }}
-        >
-          {title}
-        </Text>
-        {rightIcon && rightIcon}
-        {children && children}
-      </View>
-    </TouchableOpacity>
+    <Animated.View style={animatedStyle}>
+      <TouchableOpacity
+        onPress={handlePress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        disabled={isDisabled}
+        style={containerStyle}
+        className={[
+          "rounded-lg flex-row items-center justify-center",
+          variant === "outlined" ? "border" : "",
+          isDisabled ? "opacity-60" : "opacity-100",
+          size === "small" ? "py-xs px-sm" : size === "medium" ? "py-3 px-sm" : "py-sm px-6",
+          className
+        ].join(" ")}
+        {...props}
+      >
+        <View className="flex-row items-center justify-center gap-sm">
+          {loading && (
+            <ActivityIndicator 
+              size="small" 
+              color={contentColor} 
+              className="mr-xs" 
+            />
+          )}
+          {leftIcon && leftIcon}
+          <Text 
+            className={["font-semibold text-base", textClassName].join(" ")}
+            style={{ color: contentColor }}
+          >
+            {title}
+          </Text>
+          {rightIcon && rightIcon}
+          {children && children}
+        </View>
+      </TouchableOpacity>
+    </Animated.View>
   );
 }
