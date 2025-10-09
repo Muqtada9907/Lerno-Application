@@ -1,0 +1,410 @@
+import MCQAnswerPage from "@/app/stacks/main-stack/pages/MCQ-page/MCQ-answer";
+import Button from "@/components/Button";
+import Steps from "@/components/Steps";
+import { supabase } from "@/hooks/supabase";
+import { useStore } from "@/hooks/useStore";
+import { getThemeColors } from "@/theme";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import * as Haptics from "expo-haptics";
+import {
+  Check,
+  ChevronLeftIcon,
+  CircleQuestionMark,
+  Flag,
+  Frown,
+  Meh,
+  MessageCircleQuestion,
+  Play,
+  Smile,
+  Target,
+  Trophy,
+  X,
+} from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+export default function MCQPage() {
+  const route = useRoute();
+  const { user } = useStore();
+  const { MCQ, MCQs, step } = route.params as { MCQ: any; MCQs: any; step?: number };
+  const [status, setStatus] = useState<"intro" | "answer" | "results">("intro");
+  const [currentStep, setCurrentStep] = useState(step || 0);
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [results, setResults] = useState<any[]>([]);
+  const [currentResult, setCurrentResult] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const navigation = useNavigation();
+
+  useEffect(() => {
+    const fetchMCQAnswer = async () => {
+      try {
+        setLoading(true);
+        const { data, error } = await supabase
+          .from("MCQ_answers")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("MCQ_id", MCQ.id)
+          .single();
+
+        if (error) {
+          return;
+        }
+
+        if (
+          data &&
+          Array.isArray(data.answers) &&
+          MCQs &&
+          Array.isArray(MCQs)
+        ) {
+          const resultsArr = data.answers.map(
+            (answerIdx: number, idx: number) => ({
+              question: MCQs[idx]?.question,
+              answer_index: answerIdx,
+              correct_answer_index: MCQs[idx]?.correct_choice_index,
+              points: data.points,
+            })
+          );
+          setResults(resultsArr);
+          setStatus("results");
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (user && user.id && MCQ && MCQ.id && MCQs && MCQs.length > 0) {
+      fetchMCQAnswer();
+    }
+  }, [user, MCQ, MCQs]);
+
+  const handleAnswer = (answer: any) => {
+    const newResult = {
+      question: MCQs[currentStep].question,
+      answer_index: answer,
+      correct_answer_index: MCQs[currentStep].correct_choice_index,
+    };
+    setCurrentResult(newResult);
+    setResults([...results, newResult]);
+    setSelectedAnswer(null);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  };
+
+  const handleNext = () => {
+    if (selectedAnswer !== null) {
+      handleAnswer(selectedAnswer);
+    } else {
+      setCurrentResult(null);
+      if (currentStep === MCQs.length - 1) {
+        setStatus("results");
+        insertAnswer();
+      } else {
+        setCurrentStep(currentStep + 1);
+      }
+    }
+    setSelectedAnswer(null);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  };
+
+  const insertAnswer = async () => {
+    try {
+      setLoading(true);
+      const answers = results.map((r) => r.answer_index);
+      const totalPoints = results
+        .map((r) => r.points)
+        .reduce((a, b) => a + b, 0);
+
+      const { error } = await supabase.from("MCQ_answers").insert([
+        {
+          user_id: user.id,
+          MCQ_id: MCQ.id,
+          answers,
+          points: totalPoints,
+        },
+      ]);
+
+      if (error) {
+        console.error(
+          "Error inserting MCQ answer:",
+          error.message,
+          error.details
+        );
+      }
+    } catch (err) {
+      console.error("Unexpected error inserting MCQ answer:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <SafeAreaView edges={["bottom"]} className="flex-1">
+      <View className="h-1 w-12 bg-background-primary rounded-full mx-auto my-4" />
+      {status === "intro" && loading && (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator
+            size="large"
+            color={getThemeColors().primary[500]}
+          />
+        </View>
+      )}
+      {status === "intro" && !loading && (
+        <View className="flex-1">
+          <View className="flex-1 items-center justify-center gap-sm">
+            <MessageCircleQuestion
+              size={48}
+              color={getThemeColors().text.primary}
+            />
+            <Text className="text-text-primary w-4/5 text-lg text-center font-semibold">
+              {MCQ.title}
+            </Text>
+            <View
+              className={`flex-row items-center justify-center gap-sm rounded-full pr-xs pl-4 py-xs ${
+                MCQs.length > 15
+                  ? "bg-error"
+                  : MCQs.length > 10
+                    ? "bg-warning"
+                    : "bg-success"
+              }`}
+            >
+              <Text className="text-text-primary text-lg font-semibold">
+                {MCQs.length} سؤال
+              </Text>
+              <CircleQuestionMark
+                size={24}
+                color={getThemeColors().text.primary}
+              />
+            </View>
+            <View
+              className={`flex-row items-center justify-center gap-sm rounded-full pr-xs pl-4 py-xs ${
+                MCQ.difficulty === "سهل"
+                  ? "bg-success"
+                  : MCQ.difficulty === "متوسط"
+                    ? "bg-warning"
+                    : "bg-error"
+              }`}
+            >
+              <Text className="text-text-primary text-lg font-semibold">
+                {MCQ.difficulty}
+              </Text>
+              {MCQ.difficulty === "سهل" ? (
+                <Smile size={24} color={getThemeColors().text.primary} />
+              ) : MCQ.difficulty === "متوسط" ? (
+                <Meh size={24} color={getThemeColors().text.primary} />
+              ) : (
+                <Frown size={24} color={getThemeColors().text.primary} />
+              )}
+            </View>
+            <View className="flex-row items-center justify-center gap-sm rounded-full pr-xs pl-4 py-xs bg-background-secondary">
+              <Text className="text-text-primary text-lg font-semibold">
+                {MCQs.map((MCQ: any) => MCQ.points).reduce(
+                  (a: number, b: number) => a + b,
+                  0
+                )}{" "}
+                نقاط
+              </Text>
+              <Flag size={24} color={getThemeColors().text.primary} />
+            </View>
+          </View>
+          <Button
+            title="بدء الاختبار"
+            onPress={() => setStatus("answer")}
+            color={getThemeColors().primary[500]}
+            className="mx-xl mb-sm"
+            contentColor={getThemeColors().white}
+            rightIcon={<Play size={20} color={getThemeColors().white} />}
+          />
+          <Button
+            title="رجوع"
+            onPress={() => {
+              navigation.goBack();
+            }}
+            color={getThemeColors().background.secondary}
+            className="mx-xl"
+            contentColor={getThemeColors().text.primary}
+            leftIcon={<ChevronLeftIcon size={20} color={getThemeColors().text.primary} />}
+          />
+        </View>
+      )}
+      {status === "answer" && (
+        <View className="flex-1">
+          <Steps
+            steps={MCQs.length}
+            currentStep={currentStep}
+            prevColor={"bg-primary-500"}
+            nextColor={"bg-primary-950"}
+            className="mx-xl"
+          />
+          <MCQAnswerPage
+            currentResult={currentResult}
+            MCQ={MCQs[currentStep]}
+            selectedAnswer={selectedAnswer}
+            setSelectedAnswer={setSelectedAnswer}
+          />
+          <View className="flex-row items-center gap-smjustify-end mx-xl">
+            <Text className="text-text-secondary mr-auto text-md font-semibold">
+              {MCQs[currentStep].points} نقطة
+            </Text>
+            <Text className="text-text-primary text-lg font-semibold">
+              السؤال -
+              {currentStep === 0
+                ? " الاول"
+                : currentStep === 1
+                  ? " الثاني"
+                  : currentStep === 2
+                    ? " الثالث"
+                    : currentStep + 1}
+            </Text>
+            <CircleQuestionMark
+              size={24}
+              color={getThemeColors().text.primary}
+            />
+          </View>
+          <Button
+            title={
+              currentResult === null
+                ? selectedAnswer === null
+                  ? "اختر الاجابة"
+                  : "اختيار"
+                : "التالي"
+            }
+            leftIcon={
+              <ChevronLeftIcon
+                size={24}
+                color={getThemeColors().text.primary}
+              />
+            }
+            onPress={handleNext}
+            className="m-xl"
+            color={getThemeColors().primary[500]}
+            disabled={currentResult === null && selectedAnswer === null}
+          />
+        </View>
+      )}
+      {status === "results" && !loading && (
+        <View className="flex-1">
+          <View className="flex-row items-center justify-center gap-sm mb-sm">
+            <Trophy size={32} color={getThemeColors().warning} />
+            <Text className="text-warning text-2xl font-bold">
+              النتيجة النهائية
+            </Text>
+          </View>
+          <View className="flex-1 justify-center">
+            <View className="flex-row-reverse justify-between mx-xl mb-sm items-center">
+              <View className="items-center">
+                <Text className="text-warning text-3xl font-bold">
+                  {results
+                    .filter(
+                      (result) =>
+                        result.answer_index === result.correct_answer_index
+                    )
+                    .reduce((total, result) => {
+                      const questionIndex = results.indexOf(result);
+                      return total + (MCQs[questionIndex]?.points || 0);
+                    }, 0)}{" "}
+                  /{" "}
+                  {MCQs.reduce(
+                    (total: number, mcq: any) => total + mcq.points,
+                    0
+                  )}
+                </Text>
+                <View className="flex-row items-center gap-1">
+                  <Target size={16} color={getThemeColors().warning} />
+                  <Text className="text-text-secondary">نقطة</Text>
+                </View>
+              </View>
+
+              <View className="items-center">
+                <View
+                  className={`flex-row items-center justify-center gap-sm rounded-full pr-xs pl-4 py-xs ${
+                    MCQ.difficulty === "سهل"
+                      ? "bg-success"
+                      : MCQ.difficulty === "متوسط"
+                        ? "bg-warning"
+                        : "bg-error"
+                  }`}
+                >
+                  <Text className="text-text-primary text-lg font-semibold">
+                    مستوى {MCQ.difficulty}
+                  </Text>
+                  {MCQ.difficulty === "سهل" ? (
+                    <Smile size={24} color={getThemeColors().text.primary} />
+                  ) : MCQ.difficulty === "متوسط" ? (
+                    <Meh size={24} color={getThemeColors().text.primary} />
+                  ) : (
+                    <Frown size={24} color={getThemeColors().text.primary} />
+                  )}
+                </View>
+              </View>
+            </View>
+
+            <ScrollView className="mx-xl">
+              {results.map((result, index) => {
+                const isCorrect =
+                  result.answer_index === result.correct_answer_index;
+                const questionPoints = MCQs[index]?.points || 0;
+
+                return (
+                  <View
+                    key={index}
+                    className={`border-2 mb-sm rounded-lg p-3 ${isCorrect ? "border-success bg-success-50" : "border-error bg-error-50"}`}
+                  >
+                    <View className="flex-row-reverse items-center justify-between mb-xs">
+                      <View className="flex-row items-center gap-sm">
+                        {isCorrect ? (
+                          <Check size={20} color={getThemeColors().success} />
+                        ) : (
+                          <X size={20} color={getThemeColors().error} />
+                        )}
+                        <Text className="text-text-primary text-lg font-semibold">
+                          السؤال {index + 1}
+                        </Text>
+                      </View>
+                      <Text
+                        className={`font-bold ${isCorrect ? "text-success" : "text-error"}`}
+                      >
+                        {isCorrect ? questionPoints : 0} / {questionPoints} نقاط
+                      </Text>
+                    </View>
+
+                    <Text className="text-text-primary text-right text-sm mb-xs">
+                      {result.question}
+                    </Text>
+
+                    <View className="gap-xs">
+                      <Text
+                        className={`text-sm text-right font-medium ${isCorrect ? "text-success" : "text-error"}`}
+                      >
+                        إجابتك: {MCQs[index]?.choices[result.answer_index]}
+                      </Text>
+                      {!isCorrect && (
+                        <Text className="text-success text-sm text-right font-medium">
+                          الإجابة الصحيحة:{" "}
+                          {MCQs[index]?.choices[result.correct_answer_index]}
+                        </Text>
+                      )}
+                    </View>
+                  </View>
+                );
+              })}
+            </ScrollView>
+          </View>
+          <Button
+            title="اغلاق"
+            onPress={() => navigation.goBack()}
+            color={getThemeColors().primary[500]}
+            className="m-xl"
+          />
+        </View>
+      )}
+      {status === "results" && loading && (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator
+            size="large"
+            color={getThemeColors().primary[500]}
+          />
+        </View>
+      )}
+    </SafeAreaView>
+  );
+}

@@ -1,0 +1,155 @@
+import { GuestStackParamList } from "@/app/stacks/guests-stack";
+import type { MainStackParamList } from "@/app/stacks/main-stack";
+import { supabase } from "@/hooks/supabase";
+import { useStore } from "@/hooks/useStore";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import * as Haptics from "expo-haptics";
+import { Tag } from "lucide-react-native";
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  Pressable,
+  Text,
+  View,
+} from "react-native";
+import { BookMarkIcon } from "../../../assets/custom-icons";
+import { getThemeColors } from "../../../theme";
+
+interface CardProps {
+  id: string;
+  image: string;
+  title: string;
+  category: string;
+  offer?: number;
+  guest?: boolean;
+  className?: string;
+  loading?: boolean;
+}
+
+export default function Card({
+  id,
+  image,
+  title,
+  category,
+  offer,
+  guest,
+  className,
+  loading,
+}: CardProps) {
+  const navigation = useNavigation();
+  const { profile, setProfile } = useStore();
+  const [loadingBookmark, setLoadingBookmark] = useState(false);
+  
+  const handlePress = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    const parentNavigation =
+      navigation.getParent<
+        NativeStackNavigationProp<MainStackParamList | GuestStackParamList>
+      >();
+    if (parentNavigation) {
+      parentNavigation.navigate("CoursePage", { id: id });
+      return;
+    }
+    (
+      navigation as unknown as NativeStackNavigationProp<
+        MainStackParamList | GuestStackParamList
+      >
+    ).navigate("CoursePage", { id: "1" });
+  };
+  const handleBookmarkPress = async () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      setLoadingBookmark(true);
+      if (profile?.bookmark_courses.includes(id)) {
+        const { data, error } = await supabase
+          .from("profiles")
+          .update({
+            bookmark_courses: profile?.bookmark_courses.filter(
+              (course: string) => course !== id
+            ),
+          })
+          .eq("id", profile?.id)
+          .select()
+          .single();
+        if (error) {
+          console.error(error);
+          Alert.alert("خطأ", "حدث خطأ في إزالة الدورة من المحفوظات");
+        }
+        if (data) {
+          setProfile(data);
+        }
+      } else {
+        const { data, error } = await supabase
+          .from("profiles")
+          .update({ bookmark_courses: [...profile?.bookmark_courses, id] })
+          .eq("id", profile?.id)
+          .select()
+          .single();
+        if (error) {
+          console.error(error);
+          Alert.alert("خطأ", "حدث خطأ في إضافة الدورة إلى المحفوظات");
+        }
+        if (data) {
+          setProfile(data);
+        }
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoadingBookmark(false);
+    }
+  };
+
+  return !loading ? (
+    <View className={["m-md mb-0", className].join(" ")}>
+      <Pressable onPress={handlePress} onLongPress={handleBookmarkPress}>
+        <Image
+          accessibilityLabel="course image"
+          source={{ uri: image }}
+          className="w-full aspect-video bg-gray-500 rounded-lg"
+        />
+      </Pressable>
+      <View className="flex-row justify-between items-center my-sm mx-md">
+        {!guest && (
+          <Pressable onPress={handleBookmarkPress} disabled={loadingBookmark}>
+            {loadingBookmark ? (
+              <ActivityIndicator
+                size="small"
+                color={getThemeColors().primary[500]}
+              />
+            ) : (
+              <BookMarkIcon
+                filled={profile?.bookmark_courses.includes(id) || false}
+                color={
+                  profile?.bookmark_courses.includes(id)
+                    ? getThemeColors().secondary
+                    : getThemeColors().text.primary
+                }
+              />
+            )}
+          </Pressable>
+        )}
+        <Text className="text-text-primary text-right flex-1 text-xl font-bold">
+          {title}
+        </Text>
+      </View>
+      <View className="flex-row items-center gap-md justify-end mx-md">
+        <View className="flex-row justify-center items-center gap-sm">
+          <Text className="text-text-secondary text-sm font-bold">
+            {category}
+          </Text>
+          <Tag size={16} color={getThemeColors().text.secondary} />
+        </View>
+      </View>
+    </View>
+  ) : (
+    <View className={["m-md mb-0 gap-sm items-end", className].join(" ")}>
+      <View className="w-full aspect-video bg-gray-500 rounded-lg" />
+      <View className="w-full h-4 bg-gray-500 rounded-lg" />
+      <View className="w-1/3 h-4 bg-gray-500 rounded-lg" />
+    </View>
+  );
+}

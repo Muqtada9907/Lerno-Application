@@ -1,0 +1,562 @@
+import { BookMarkIcon } from "@/assets/custom-icons";
+import Button from "@/components/Button";
+import MCQCard from "@/components/Cards/MCQCard";
+import Chapter from "@/components/Chapter";
+import CircleProgress from "@/components/CircleProgress";
+import Empty from "@/components/Empty";
+import Tabs from "@/components/Tabs";
+import { supabase } from "@/hooks/supabase";
+import { useStore } from "@/hooks/useStore";
+import { getThemeColors } from "@/theme";
+import {
+  NavigationProp,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
+import * as Haptics from "expo-haptics";
+import { LinearGradient } from "expo-linear-gradient";
+import {
+  Book,
+  Brain,
+  CheckCircleIcon,
+  CircleQuestionMark,
+  Compass,
+  Eye,
+  FileIcon,
+  Info,
+  Lock,
+  Package,
+  Play,
+  Tag,
+} from "lucide-react-native";
+import { useCallback, useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { MainStackParamList } from "../../index";
+
+export default function CoursePage() {
+  const route = useRoute();
+  const { id } = route.params as { id: string };
+  const [course, setCourse] = useState<any>(null);
+  const [plans, setPlans] = useState<
+    {
+      id: string;
+      title: string;
+      price: number;
+      chapters: any[];
+      videos: any[];
+    }[]
+  >([]);
+  const [chapters, setChapters] = useState<any>(null);
+  const [mcqRows, setMcqRows] = useState<any>(null);
+  const [mcqsRows, setMcqsRows] = useState<any>(null);
+  const { profile, isTester, theme, setProfile } = useStore();
+  const [subscription, setSubscription] = useState<any>(null);
+  const [videos, setVideos] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadingBookmark, setLoadingBookmark] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [activeTab, setActiveTab] = useState(0);
+  const tabs = [
+    {
+      label: "الحزم",
+      icon: <Package color={getThemeColors().text.primary} size={24} />,
+      content: (
+        <View className="m-md gap-md">
+          {plans?.length === 0 && (
+            <Empty message="لا يوجد حزم متاحة" />
+          )}
+          {plans?.map((plan) => {
+            return (
+              <View
+                key={plan.id}
+                className="flex-row items-center rounded-lg bg-background-secondary overflow-hidden"
+              >
+                <View
+                  className={`justify-center flex-row p-4 flex-1 h-full items-center ${subscription?.plan_id === plan.id ? "bg-gray-900" : "bg-secondary"}`}
+                >
+                  {subscription?.plan_id === plan.id ? (
+                    <View className="flex-row items-center gap-xs mt-1">
+                      <CheckCircleIcon
+                        color={getThemeColors().success}
+                        size={16}
+                      />
+                      <Text className="text-success text-sm font-bold">
+                        الخطة الحالية
+                      </Text>
+                    </View>
+                  ) : (
+                    <Text className="text-text-dark text-lg font-bold">
+                      {plan.price
+                        ? `${plan.price.toLocaleString()} د.ع`
+                        : "مجاني"}
+                    </Text>
+                  )}
+                </View>
+                <View className="p-4 items-end justify-center gap-sm">
+                  <Text className="text-text-primary text-lg font-bold mb-1">
+                    {plan.title}
+                  </Text>
+                  <Text className="text-text-secondary mb-1">
+                    عدد الفصول: {plan.chapters.length}
+                  </Text>
+                  <Text className="text-text-secondary">
+                    عدد الفيديوهات: {plan.videos.length}
+                  </Text>
+                  <Button
+                    title="اشتراك"
+                    variant="outlined"
+                    color={getThemeColors().primary[800]}
+                    size="small"
+                    disabled={subscription?.plan_id === plan.id}
+                  />
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      ),
+    },
+    {
+      label: "المحتوى",
+      icon: <Compass color={getThemeColors().text.primary} size={24} />,
+      content: (
+        <View className="mx-md">
+          {chapters?.length === 0 && (
+            <Empty message="لا يوجد محتوى متاح" />
+          )}
+          {chapters?.map((chapter: any) => (
+            <Chapter
+              key={chapter.id}
+              title={chapter.title}
+              items={videos?.filter(
+                (video: any) => video.chapter === chapter.id
+              )}
+            />
+          ))}
+        </View>
+      ),
+    },
+    {
+      label: "الاسئلة",
+      icon: (
+        <CircleQuestionMark color={getThemeColors().text.primary} size={24} />
+      ),
+      content: (
+        <View className="m-md gap-md">
+          {mcqRows?.length === 0 && (
+            <Empty message="لا يوجد اسئلة متاحة" />
+          )}
+          {mcqRows?.map((mcq_item: any, index: number) => (
+            <MCQCard
+              key={mcq_item.id}
+              mcq_item={mcq_item}
+              mcqsRows={mcqsRows?.filter(
+                (mcq: any) => mcq.MCQ_id === mcq_item.id
+              )}
+              index={index}
+            />
+          ))}
+        </View>
+      ),
+    },
+    {
+      label: "الملفات",
+      icon: <FileIcon color={getThemeColors().text.primary} size={24} />,
+      content: (
+        <View className="m-md gap-sm">
+          <Text className="text-text-primary text-center text-lg font-bold mb-1">
+            قريبا
+          </Text>
+        </View>
+      ),
+    },
+    {
+      label: "التفاصيل",
+      icon: <Info color={getThemeColors().text.primary} size={24} />,
+      content: (
+        <View className="m-md gap-sm">
+          <View className="flex-row-reverse items-center gap-sm">
+            <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
+              <Eye size={24} color={getThemeColors().text.primary} />
+              <Text className="text-text-primary text-lg font-bold mb-1">
+                {(
+                  videos && videos.length > 0
+                    ? videos.reduce((acc: number, video: any) => acc + (video.views || 0), 0)
+                    : 0
+                ).toLocaleString()}
+              </Text>
+            </View>
+            <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
+              <Tag size={24} color={getThemeColors().text.primary} />
+              <Text className="text-text-primary text-lg font-bold mb-1">
+                {course?.category}
+              </Text>
+            </View>
+            <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
+              {course?.type === "مهارات" ? (
+                <Brain size={24} color={getThemeColors().text.primary} />
+              ) : (
+                <Book size={24} color={getThemeColors().text.primary} />
+              )}
+              <Text className="text-text-primary text-lg font-bold mb-1">
+                {course?.type}
+              </Text>
+            </View>
+          </View>
+          <Text className="text-text-primary text-lg font-bold mb-1 text-right">
+            الوصف
+          </Text>
+          <Text className="text-text-secondary text-md mb-1 text-right">
+            {course?.description}
+          </Text>
+          <Text className="text-text-secondary text-md mb-1 text-right">
+            {course?.created_at
+              ? new Date(course.created_at).toLocaleDateString("ar-EG", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })
+              : ""}
+          </Text>
+        </View>
+      ),
+    },
+  ];
+  const navigation = useNavigation<NavigationProp<MainStackParamList>>();
+
+  const fetchCourse = useCallback(async () => {
+    setLoading(true);
+
+    try {
+      const { data: courseData, error: courseError } = await supabase
+        .from("courses")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+      if (courseError) {
+        console.log(courseError);
+        return;
+      }
+
+      const { data: plansData, error: plansError } = await supabase
+        .from("plans")
+        .select("*")
+        .eq("course_id", id);
+
+      if (plansError) {
+        console.log(plansError);
+        setCourse(courseData);
+        return;
+      }
+
+      const planIds = plansData?.map((plan) => plan.id) || [];
+
+      let chaptersData: any[] = [];
+      if (planIds.length > 0) {
+        const { data: chapters, error: chaptersError } = await supabase
+          .from("chapters")
+          .select("*")
+          .in("plan_id", planIds)
+          .order("order", { ascending: true });
+
+        if (chaptersError) {
+          console.log(chaptersError);
+        } else {
+          chaptersData = chapters;
+        }
+      }
+
+      let videosData: any[] = [];
+      const { data: videos, error: videosError } = await supabase
+        .from("videos")
+        .select("chapter, title, description, id, views")
+        .in(
+          "chapter",
+          chaptersData.map((chapter: any) => chapter.id)
+        )
+        .order("created_at", { ascending: true });
+
+      if (videosError) {
+        console.log(videosError);
+      } else {
+        videosData = videos;
+      }
+
+      let mcqRowsData: any[] = [];
+      let mcqsRowsData: any[] = [];
+      if (courseData?.id) {
+        const { data: mcqRows, error: mcqRowsError } = await supabase
+          .from("MCQ")
+          .select("*")
+          .eq("course_id", courseData.id);
+
+        if (mcqRowsError) {
+          console.log(mcqRowsError);
+        } else {
+          mcqRowsData = mcqRows;
+        }
+
+        const mcqIds = mcqRowsData.map((mcq: any) => mcq.id);
+        if (mcqIds.length > 0) {
+          const { data: mcqsRows, error: mcqsRowsError } = await supabase
+            .from("MCQs")
+            .select("*")
+            .in("MCQ_id", mcqIds);
+
+          if (mcqsRowsError) {
+            console.log(mcqsRowsError);
+          } else {
+            mcqsRowsData = mcqsRows;
+          }
+        }
+      }
+
+      let subscriptionData = null;
+      if (profile?.id) {
+        const { data: subscription, error: subscriptionError } = await supabase
+          .from("subscriptions")
+          .select("*")
+          .eq("user_id", profile.id)
+          .eq("course_id", id)
+          .single();
+
+        if (subscriptionError && subscriptionError.code !== "PGRST116") {
+          console.log(subscriptionError);
+        } else {
+          subscriptionData = subscription;
+        }
+      }
+
+      setCourse(courseData);
+      const sortedPlans = [...(plansData || [])].sort(
+        (a, b) => a.price - b.price
+      );
+      setPlans(
+        sortedPlans.map((plan: any, idx: number) => {
+          const includedPlanIds = sortedPlans
+            .slice(0, idx + 1)
+            .map((p: any) => p.id);
+          const includedChapters =
+            chaptersData?.filter((chapter: any) =>
+              includedPlanIds.includes(chapter.plan_id)
+            ) || [];
+          const includedVideos =
+            videosData?.filter((video: any) =>
+              includedChapters.some(
+                (chapter: any) => chapter.id === video.chapter
+              )
+            ) || [];
+          return {
+            id: plan.id,
+            title: plan.title,
+            price: plan.price,
+            chapters: includedChapters,
+            videos: includedVideos,
+          };
+        })
+      );
+      setChapters(chaptersData);
+      setVideos(videosData);
+      setSubscription(subscriptionData);
+      setMcqRows(mcqRowsData);
+      setMcqsRows(mcqsRowsData);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [id, profile?.id]);
+
+  useEffect(() => {
+    fetchCourse();
+  }, [fetchCourse]);
+
+  const handleBookmarkPress = async () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      setLoadingBookmark(true);
+      if (profile?.bookmark_courses.includes(id)) {
+        const { data, error } = await supabase
+          .from("profiles")
+          .update({
+            bookmark_courses: profile?.bookmark_courses.filter(
+              (course: string) => course !== id
+            ),
+          })
+          .eq("id", profile?.id)
+          .select()
+          .single();
+        if (error) {
+          console.error(error);
+          Alert.alert("خطأ", "حدث خطأ في إزالة الدورة من المحفوظات");
+        }
+        if (data) {
+          setProfile(data);
+        }
+      } else {
+        const { data, error } = await supabase
+          .from("profiles")
+          .update({ bookmark_courses: [...profile?.bookmark_courses, id] })
+          .eq("id", profile?.id)
+          .select()
+          .single();
+        if (error) {
+          console.error(error);
+          Alert.alert("خطأ", "حدث خطأ في إضافة الدورة إلى المحفوظات");
+        }
+        if (data) {
+          setProfile(data);
+        }
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoadingBookmark(false);
+    }
+  };
+
+  return (
+    <SafeAreaView edges={["bottom"]} className="flex-1">
+      <ScrollView
+        className="flex-1 overflow-visible"
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true);
+              fetchCourse();
+            }}
+          />
+        }
+      >
+        {loading ? (
+          <View className="items-end gap-md">
+            <View className="w-full aspect-video bg-gray-500" />
+            <View className="w-3/4 h-4 bg-gray-500 rounded-lg mx-md" />
+            <View className="w-1/3 h-4 bg-gray-500 rounded-lg mx-md" />
+          </View>
+        ) : (
+          <View className="flex flex-colum gap-md">
+            <Image
+              source={{ uri: course?.thumbnail }}
+              className="w-full aspect-video bg-gray-900"
+            />
+            <View className="flex-row items-center justify-between gap-sm mx-md">
+              {!isTester && (
+                <View className="flex-row items-center justify-end gap-sm bg-background-secondary p-sm rounded-full">
+                  {subscription ? (
+                    <CheckCircleIcon
+                      color={getThemeColors().success}
+                      size={16}
+                    />
+                  ) : (
+                    <Lock color={getThemeColors().text.primary} size={16} />
+                  )}
+                  <Text className="text-text-primary text-right">
+                    {subscription ? "مشترك" : "غير مشترك"}
+                  </Text>
+                </View>
+              )}
+              <Text className="text-text-primary flex-1 text-right text-2xl font-bold">
+                {course?.title}
+              </Text>
+            </View>
+            <View className="flex-row-reverse items-center gap-sm mx-md">
+              <View className="items-center flex-row-reverse h-full flex-1 gap-md p-md rounded-lg bg-background-secondary">
+                {profile?.views?.filter((view: string) =>
+                  videos?.map((video: any) => video.id).includes(view)
+                ).length !== videos?.length ? (
+                  <CircleProgress
+                    stroke={getThemeColors().primary[500]}
+                    size={24}
+                    progress={
+                      profile?.views?.filter((view: string) =>
+                        videos?.map((video: any) => video.id).includes(view)
+                      ).length / videos?.length
+                    }
+                  />
+                ) : (
+                  <CheckCircleIcon size={24} color={getThemeColors().success} />
+                )}
+                <Text className="text-text-primary text-right text-sm font-bold">
+                  قمت باكمال{" "}
+                  {
+                    profile?.views?.filter((view: string) =>
+                      videos?.map((video: any) => video.id).includes(view)
+                    ).length
+                  }{" "}
+                  من {videos?.length} الفيديوهات
+                </Text>
+              </View>
+              <Pressable
+              className="items-center flex-row-reverse gap-sm p-md rounded-lg bg-background-secondary"
+              onPress={handleBookmarkPress}
+              >
+                {loadingBookmark ? (
+                  <ActivityIndicator size="small" color={getThemeColors().text.primary} />
+                ) : (
+                  <BookMarkIcon
+                    filled={profile?.bookmark_courses.includes(id)}
+                    color={
+                      profile?.bookmark_courses.includes(id)
+                        ? getThemeColors().secondary
+                        : getThemeColors().text.primary
+                    }
+                  />
+                )}
+                <Text className="text-text-primary text-sm font-bold">
+                  مفضلة
+                </Text>
+              </Pressable>
+            </View>
+            <Tabs
+              tabs={tabs.filter((tab) => !isTester || tab.label !== "الحزم")}
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+            />
+          </View>
+        )}
+      </ScrollView>
+      <View className="relative">
+        {theme === "dark" && (
+          <LinearGradient
+            colors={["transparent", getThemeColors().background.primary]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={{
+              position: "absolute",
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 200,
+            }}
+          />
+        )}
+        {videos?.length > 0 && (
+          <Button
+            title={videos[0].title || "مشاهدة"}
+            className="m-sm"
+            onPress={() => {
+              navigation.navigate("WatchPage", { id: videos[0].id });
+            }}
+            color={getThemeColors().primary[800]}
+            contentColor={getThemeColors().white}
+            rightIcon={<Play color={getThemeColors().white} size={24} />}
+          />
+        )}
+      </View>
+    </SafeAreaView>
+  );
+}

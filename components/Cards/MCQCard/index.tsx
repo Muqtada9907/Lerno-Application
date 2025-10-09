@@ -1,0 +1,57 @@
+import { getThemeColors } from "@/theme";
+import { useNavigation } from "@react-navigation/native";
+import { ChevronLeftIcon, CircleQuestionMark, Flag, Frown, Meh, Smile } from "lucide-react-native";
+import { Pressable, Text, View } from "react-native";
+
+export default function MCQCard({
+  mcq_item,
+  mcqsRows,
+  index,
+}: {
+  mcq_item: any;
+  mcqsRows: any;
+  index: number;
+}) {
+  const navigation = useNavigation();
+  return (
+    <Pressable
+      key={mcq_item.id}
+      onPress={() => {
+        (navigation as any).navigate("MCQPage", {
+          MCQ: mcq_item,
+          MCQs: mcqsRows,
+        });
+      }}
+      className="bg-background-secondary gap-md rounded-lg p-4 flex-row-reverse items-start justify-between"
+    >
+      <View className="items-center gap-sm">
+        <CircleQuestionMark size={16} color={getThemeColors().text.primary} />
+        <Text className="text-text-primary">{index + 1}</Text>
+      </View>
+      <View className="flex-1 gap-md">
+        <Text className="text-text-primary text-auto">{mcq_item.title}</Text>
+        <View className="flex-row-reverse justify-start items-center gap-md">
+          <View className="flex-row items-center gap-sm">
+            <Text className="text-success">{mcqsRows.length} سؤال</Text>
+            <CircleQuestionMark size={16} color={getThemeColors().success} />
+          </View>
+          <View className="flex-row items-center gap-sm">
+            <Text className="text-warning">{mcq_item.difficulty}</Text>
+            {mcq_item.difficulty === "صعب" ? (
+              <Frown size={16} color={getThemeColors().warning} />
+            ) : mcq_item.difficulty === "متوسط" ? (
+              <Meh size={16} color={getThemeColors().warning} />
+            ) : mcq_item.difficulty === "سهل" && (
+              <Smile size={16} color={getThemeColors().warning} />
+            )}
+          </View>
+          <View className="flex-row items-center gap-sm">
+            <Text className="text-tertiary">{mcqsRows.map((mcq: any) => mcq.points).reduce((a: number, b: number) => a + b, 0)} نقطة</Text>
+            <Flag size={16} color={getThemeColors().tertiary} />
+          </View>
+        </View>
+      </View>
+      <ChevronLeftIcon size={24} color={getThemeColors().text.primary} />
+    </Pressable>
+  );
+}
