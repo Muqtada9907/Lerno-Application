@@ -26,6 +26,7 @@ function WatchPage() {
   const [video, setVideo] = useState<any>(null);
   const [chapters, setChapters] = useState<any>(null);
   const [videos, setVideos] = useState<any>(null);
+  const [videoUrl, setVideoUrl] = useState<any>(null);
   const [activeTab, setActiveTab] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const tabs = [
@@ -141,6 +142,19 @@ function WatchPage() {
             setChapters([]);
           }
         }
+
+        const { data: videoUrlData, error: videoUrlError } = await supabase
+          .from("urls")
+          .select("url")
+          .eq("video_id", id)
+          .single();
+
+        if (videoUrlError) {
+          console.error("Error fetching video URL:", videoUrlError.message);
+        }
+        if (isMounted) {
+          setVideoUrl(videoUrlData);
+        }
       } catch (err) {
         console.error("Unexpected error fetching video and related data:", err);
       } finally {
@@ -191,12 +205,13 @@ function WatchPage() {
           shadowOpacity: 1,
           shadowRadius: 50,
         }}
+        className="aspect-video"
       >
         <VideoPlayer
-          url={video?.url}
+          url={videoUrl?.url}
           style={{
             width: "100%",
-            height: 230,
+            height: "100%",
             backgroundColor: getThemeColors().background.primary,
           }}
           isFullscreen={isFullscreen}

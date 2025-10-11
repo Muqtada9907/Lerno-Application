@@ -27,7 +27,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function MCQPage() {
   const route = useRoute();
-  const { user, profile, setProfile } = useStore();
+  const { profile, setProfile } = useStore();
   const { MCQ, MCQs, step } = route.params as {
     MCQ: any;
     MCQs: any;
@@ -49,7 +49,7 @@ export default function MCQPage() {
         const { data, error } = await supabase
           .from("MCQ_answers")
           .select("*")
-          .eq("user_id", user.id)
+          .eq("user_id", profile.id)
           .eq("MCQ_id", MCQ.id)
           .single();
 
@@ -79,17 +79,18 @@ export default function MCQPage() {
       }
     };
 
-    if (user && user.id && MCQ && MCQ.id && MCQs && MCQs.length > 0) {
+    if (profile && profile.id && MCQ && MCQ.id && MCQs && MCQs.length > 0) {
       fetchMCQAnswer();
     }
-  }, [user, MCQ, MCQs]);
+  }, [profile, MCQ, MCQs]);
 
   const handleAnswer = (answer: any) => {
+    const isCorrect = answer === MCQs[currentStep].correct_choice_index;
     const newResult = {
       question: MCQs[currentStep].question,
       answer_index: answer,
       correct_answer_index: MCQs[currentStep].correct_choice_index,
-      points: MCQs[currentStep].points,
+      points: isCorrect ? MCQs[currentStep].points : 0,
     };
     setCurrentResult(newResult);
     setResults([...results, newResult]);
@@ -126,7 +127,7 @@ export default function MCQPage() {
 
       const { error } = await supabase.from("MCQ_answers").insert([
         {
-          user_id: user.id,
+          user_id: profile.id,
           MCQ_id: MCQ.id,
           answers,
           points: totalPoints,
@@ -138,7 +139,7 @@ export default function MCQPage() {
         .update({
           points: profile.points + totalPoints,
         })
-        .eq("id", user.id)
+        .eq("id", profile.id)
         .select("*")
         .single()
 

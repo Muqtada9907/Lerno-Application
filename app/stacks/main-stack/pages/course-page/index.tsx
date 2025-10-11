@@ -14,6 +14,7 @@ import {
   useRoute,
 } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   Book,
@@ -33,7 +34,6 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -211,7 +211,10 @@ export default function CoursePage() {
               title={chapter.title}
               items={videos?.filter(
                 (video: Video) => video.chapter === chapter.id
-              )}
+              ).map((video: Video) => ({
+                id: video.id,
+                title: video.title,
+              }))}
             />
           ))}
         </View>
@@ -367,6 +370,7 @@ export default function CoursePage() {
         supabase
           .from("videos")
           .select("chapter, title, description, id, views")
+          .eq("course", id)
           .order("created_at", { ascending: true })
       ]);
 
@@ -387,6 +391,7 @@ export default function CoursePage() {
           ? (videosResult.value.data || []).filter((video: any) => chapterIds.includes(video.chapter))
           : videosResult.value.data || [];
         setVideos(videosData);
+        console.log(videosData);
       } else if (videosResult.status === 'rejected') {
         console.error('Videos fetch error:', videosResult.reason);
       }
@@ -562,7 +567,7 @@ export default function CoursePage() {
   };
 
   return (
-    <SafeAreaView edges={["bottom"]} className="flex-1">
+    <SafeAreaView edges={["bottom"]} className="flex-1 overflow-hidden">
       <ScrollView
         className="flex-1 overflow-visible"
         refreshControl={
@@ -586,7 +591,9 @@ export default function CoursePage() {
           <View className="flex flex-colum gap-md">
             <Image
               source={{ uri: course?.thumbnail }}
-              className="w-full aspect-video bg-gray-900"
+              cachePolicy="memory-disk"
+              contentFit="cover"
+              style={{ width: "100%", aspectRatio: 16 / 9}}
             />
             <View className="flex-row items-center justify-between gap-sm mx-md">
               {!isTester && (

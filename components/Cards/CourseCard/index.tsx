@@ -5,12 +5,12 @@ import { useStore } from "@/hooks/useStore";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import * as Haptics from "expo-haptics";
+import { Image } from "expo-image";
 import { Tag } from "lucide-react-native";
 import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   Pressable,
   Text,
   View,
@@ -27,6 +27,7 @@ interface CardProps {
   guest?: boolean;
   className?: string;
   loading?: boolean;
+  onPress?: () => void;
 }
 
 export default function Card({
@@ -38,12 +39,16 @@ export default function Card({
   guest,
   className,
   loading,
+  onPress,
 }: CardProps) {
   const navigation = useNavigation();
   const { profile, setProfile } = useStore();
   const [loadingBookmark, setLoadingBookmark] = useState(false);
   
   const handlePress = () => {
+    if (onPress) {
+      onPress();
+    }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     const parentNavigation =
       navigation.getParent<
@@ -57,7 +62,7 @@ export default function Card({
       navigation as unknown as NativeStackNavigationProp<
         MainStackParamList | GuestStackParamList
       >
-    ).navigate("CoursePage", { id: "1" });
+    ).navigate("CoursePage", { id: id });
   };
   const handleBookmarkPress = async () => {
     try {
@@ -105,11 +110,12 @@ export default function Card({
 
   return !loading ? (
     <View className={["m-md mb-0", className].join(" ")}>
-      <Pressable onPress={handlePress} onLongPress={handleBookmarkPress}>
+      <Pressable className="w-full aspect-video overflow-hidden rounded-lg bg-gray-500" onPress={handlePress} onLongPress={handleBookmarkPress}>
         <Image
           accessibilityLabel="course image"
           source={{ uri: image }}
-          className="w-full aspect-video bg-gray-500 rounded-lg"
+          cachePolicy="memory-disk"
+          style={{ width: "100%", height: "100%"}}
         />
       </Pressable>
       <View className="flex-row justify-between items-center my-sm mx-md">

@@ -3,11 +3,18 @@ import Button from "@/components/Button";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import * as Haptics from "expo-haptics";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
-import { Image, Text, View } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import { Text, View } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type NavigationProp = {
@@ -15,94 +22,117 @@ type NavigationProp = {
 };
 
 export default function Auth({ navigation }: { navigation: NavigationProp }) {
-  const { setIsGuest } = useStore();
+  const { setIsGuest, setIsTester } = useStore();
 
   const continueAsGuest = () => {
     setIsGuest(true);
+    setIsTester(true);
     router.replace("/stacks/guests-stack");
   };
 
   return (
     <SafeAreaView edges={["bottom"]} className="flex-1 bg-primary-800">
       <View className="flex-1 w-full items-center gap-md justify-center relative">
-        <Logo color={getThemeColors().white} props={{ style: { zIndex: 10 } }} />
+        <Logo
+          color={getThemeColors().white}
+          props={{ style: { zIndex: 10 } }}
+        />
         <Text className="text-white text-2xl font-bold mb-6 z-10">ليرنو</Text>
         <View
           className="absolute top-0 left-0 right-0 bottom-0 flex-row gap-sm mx-sm overflow-hidden"
           pointerEvents="none"
         >
           <View className="flex-1 overflow-hidden">
-            <InfiniteColumn speedMs={20000} blocks={useMemo(() => (
-              [
-                <Image
-                key="c1b1"
-                className="bg-gray-900 w-full aspect-[9/16] rounded-lg"
-                resizeMode="cover"
-                source={{ uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2350.PNG" }}
-                />,
-                <Image
-                key="c1b2"
-                className="bg-gray-900 w-full aspect-[9/16] rounded-lg"
-                resizeMode="cover"
-                source={{ uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/2025-10-02%2016.05.51.jpg" }}
-                />,
-                <Image
-                key="c1b3"
-                className="bg-gray-900 w-full aspect-[9/16] rounded-lg"
-                resizeMode="cover"
-                source={{ uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/2025-10-02%2016.05.44.jpg" }}
-                />,
-                <Image
-                key="c1b4"
-                className="bg-gray-900 w-full aspect-[9/16] rounded-lg"
-                resizeMode="cover"
-                source={{ uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2353.PNG" }}
-                />,
-                <Image
-                key="c1b5"
-                className="bg-gray-900 w-full aspect-[9/16] rounded-lg"
-                resizeMode="cover"
-                source={{ uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2351.PNG" }}
-                />,
-              ]
-            ), [])} />
+            <InfiniteColumn
+              speedMs={20000}
+              blocks={useMemo(
+                () => [
+                  <Image
+                    key="c1b1"
+                    style={{ width: "100%", aspectRatio: 9/16, borderRadius: 8 }}
+                    source={{
+                      uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2350.PNG",
+                    }}
+                  />,
+                  <Image
+                    key="c1b2"
+                    style={{ width: "100%", aspectRatio: 9/16, borderRadius: 8 }}
+                    source={{
+                      uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/2025-10-02%2016.05.51.jpg",
+                    }}
+                  />,
+                  <Image
+                    key="c1b3"
+                    style={{ width: "100%", aspectRatio: 9/16, borderRadius: 8 }}
+                    source={{
+                      uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/2025-10-02%2016.05.44.jpg",
+                    }}
+                  />,
+                  <Image
+                    key="c1b4"
+                    style={{ width: "100%", aspectRatio: 9/16, borderRadius: 8 }}
+                    source={{
+                      uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2353.PNG",
+                    }}
+                  />,
+                  <Image
+                    key="c1b5"
+                    style={{ width: "100%", aspectRatio: 9/16, borderRadius: 8 }}
+                    source={{
+                      uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2351.PNG",
+                    }}
+                  />,
+                ],
+                []
+              )}
+            />
           </View>
 
           <View className="flex-1 overflow-hidden">
-            <InfiniteColumn speedMs={24000} reverse blocks={useMemo(() => (
-              [
-                <Image
-                key="c2b1"
-                className="bg-gray-900 w-full aspect-[9/16] rounded-lg"
-                resizeMode="cover"
-                source={{ uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2350.PNG" }}
-                />,
-                <Image
-                key="c2b2"
-                className="bg-gray-900 w-full aspect-[9/16] rounded-lg"
-                resizeMode="cover"
-                source={{ uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/2025-10-02%2016.05.39.jpg" }}
-                />,
-                <Image
-                key="c2b3"
-                className="bg-gray-900 w-full aspect-[9/16] rounded-lg"
-                resizeMode="cover"
-                source={{ uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/2025-10-02%2016.04.35.jpg" }}
-                />,
-                <Image
-                key="c2b4"
-                className="bg-gray-900 w-full aspect-[9/16] rounded-lg"
-                resizeMode="cover"
-                source={{ uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2352.PNG" }}
-                />,
-                <Image
-                key="c2b5"
-                className="bg-gray-900 w-full aspect-[9/16] rounded-lg"
-                resizeMode="cover"
-                source={{ uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2351.PNG" }}
-                />,
-              ]
-            ), [])} />
+            <InfiniteColumn
+              speedMs={24000}
+              reverse
+              blocks={useMemo(
+                () => [
+                  <Image
+                    key="c2b1"
+                    style={{ width: "100%", aspectRatio: 9/16, borderRadius: 8 }}
+                    source={{
+                      uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2350.PNG",
+                    }}
+                  />,
+                  <Image
+                    key="c2b2"
+                    style={{ width: "100%", aspectRatio: 9/16, borderRadius: 8 }}
+                    source={{
+                      uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/2025-10-02%2016.05.39.jpg",
+                    }}
+                  />,
+                  <Image
+                    key="c2b3"
+                    style={{ width: "100%", aspectRatio: 9/16, borderRadius: 8 }}
+                    source={{
+                      uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/2025-10-02%2016.04.35.jpg",
+                    }}
+                  />,
+                  <Image
+                    key="c2b4"
+                    style={{ width: "100%", aspectRatio: 9/16, borderRadius: 8 }}
+                    source={{
+                      uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2352.PNG",
+                    }}
+                  />,
+                  <Image
+                    key="c2b5"
+                    style={{ width: "100%", aspectRatio: 9/16, borderRadius: 8 }}
+                    source={{
+                      uri: "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2351.PNG",
+                    }}
+                  />,
+                ],
+                []
+              )}
+            />
           </View>
         </View>
         <LinearGradient
@@ -111,35 +141,37 @@ export default function Auth({ navigation }: { navigation: NavigationProp }) {
         />
       </View>
 
-      <View className="p-xl gap-sm">
-        <Button
-          title="تسجيل حساب جديد"
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            navigation.navigate("SignUp")
-          }}
-          color={getThemeColors().secondary}
-          contentColor={getThemeColors().primary[800]}
-        />
-        <Button
-          title="تسجيل الدخول"
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            navigation.navigate("Login")
-          }}
-          color={getThemeColors().secondary}
-          variant="outlined"
-          contentColor={getThemeColors().white}
-        />
-        <Button
-          title="تسجيل الدخول كضيف"
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            continueAsGuest()
-          }}
-          variant="text"
-          contentColor={getThemeColors().white}
-        />
+      <View className="items-center justify-center">
+        <View className="p-xl gap-sm max-w-[600px] w-full">
+          <Button
+            title="تسجيل حساب جديد"
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              navigation.navigate("SignUp");
+            }}
+            color={getThemeColors().secondary}
+            contentColor={getThemeColors().primary[800]}
+          />
+          <Button
+            title="تسجيل الدخول"
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              navigation.navigate("Login");
+            }}
+            color={getThemeColors().secondary}
+            variant="outlined"
+            contentColor={getThemeColors().white}
+          />
+          <Button
+            title="تسجيل الدخول كضيف"
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              continueAsGuest();
+            }}
+            variant="text"
+            contentColor={getThemeColors().white}
+          />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -151,7 +183,11 @@ type InfiniteColumnProps = {
   reverse?: boolean;
 };
 
-function InfiniteColumn({ blocks, speedMs = 20000, reverse = false }: InfiniteColumnProps) {
+function InfiniteColumn({
+  blocks,
+  speedMs = 20000,
+  reverse = false,
+}: InfiniteColumnProps) {
   const [contentHeight, setContentHeight] = useState(0);
   const DEFAULT_HEIGHT = 600;
   const effectiveHeight = contentHeight || DEFAULT_HEIGHT;
@@ -181,12 +217,15 @@ function InfiniteColumn({ blocks, speedMs = 20000, reverse = false }: InfiniteCo
 
   return (
     <Animated.View style={[{ width: "100%" }, animatedStyle]}>
-      <View className="gap-sm mb-sm" onLayout={(e) => setContentHeight(Math.round(e.nativeEvent.layout.height))}>
+      <View
+        className="gap-sm mb-sm"
+        onLayout={(e) =>
+          setContentHeight(Math.round(e.nativeEvent.layout.height))
+        }
+      >
         {blocks}
       </View>
-      <View className="gap-sm mb-sm">
-        {blocks}
-      </View>
+      <View className="gap-sm mb-sm">{blocks}</View>
     </Animated.View>
   );
 }

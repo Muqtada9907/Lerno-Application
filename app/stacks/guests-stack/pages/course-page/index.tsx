@@ -10,11 +10,11 @@ import {
   useRoute,
 } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
+import { Image } from "expo-image";
 import { Book, Brain, Compass, Eye, Info, Tag } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   RefreshControl,
   ScrollView,
   Text,
@@ -43,7 +43,10 @@ export default function CoursePage() {
               title={chapter.title}
               items={videos?.filter(
                 (video: any) => video.chapter === chapter.id
-              )}
+              ).map((video: any) => ({
+                id: video.id,
+                title: video.title,
+              }))}
             />
           ))}
           {chapters?.length === 0 && (
@@ -152,12 +155,13 @@ export default function CoursePage() {
       let videosData: any[] = [];
       const { data: videos, error: videosError } = await supabase
         .from("videos")
-        .select("chapter, title, description, id")
+        .select("chapter, title, description, id, views")
         .in(
           "chapter",
           chaptersData.map((chapter: any) => chapter.id)
         )
         .eq("free_trial", true)
+        .eq("course", id)
         .order("created_at", { ascending: true });
 
       if (videosError) {
@@ -199,7 +203,9 @@ export default function CoursePage() {
           <View className="flex flex-colum gap-md">
             <Image
               source={{ uri: course?.thumbnail }}
-              className="w-full aspect-video bg-gray-900"
+              cachePolicy="memory-disk"
+              contentFit="cover"
+              style={{ width: "100%", aspectRatio: 16 / 9}}
             />
             <View className="flex-row items-center justify-between gap-sm mx-md">
               <Text className="text-text-primary flex-1 text-right text-2xl font-bold">

@@ -1,7 +1,5 @@
-// Dark theme (existing)
 const darkTheme = {
   colors: {
-    // Primary Colors
     primary: {
       50: '#f0f3fd',
       100: '#e3e9fc',
@@ -15,16 +13,13 @@ const darkTheme = {
       900: '#3a3679',
       950: '#232046',
     },
-    // Secondary Colors
     secondary: '#f9cd6a',
     tertiary: '#9CBBFC',
     quaternary: '#D8EFF7',
-    // Semantic Colors
     success: '#10b981',
     warning: '#f59e0b',
     error: '#ef4444',
     info: '#3b82f6',
-    // Neutral Colors
     white: '#ffffff',
     black: '#000000',
     gray: {
@@ -39,20 +34,17 @@ const darkTheme = {
       800: '#1f2937',
       900: '#111827',
     },
-    // Text Colors
     text: {
       primary: '#ffffff',
       secondary: '#999999',
       muted: '#9ca3af',
       dark: '#111827',
     },
-    // Background Colors
     background: {
       primary: '#000',
       secondary: '#1f2937',
       tertiary: '#374151',
     },
-    // Border Colors
     border: {
       primary: '#374151',
       secondary: '#4b5563',
@@ -109,7 +101,6 @@ const darkTheme = {
     '2xl': '0 25px 50px -12px rgb(0 0 0 / 0.25)',
   },
 };
-// Light theme (new)
 const lightTheme = {
   colors: {
     primary: {
@@ -214,11 +205,9 @@ const lightTheme = {
   },
 };
 
-// Resolve active theme at runtime using the Zustand store if available.
-let activeThemeName = 'light'; // default initial theme
+let activeThemeName = 'light';
 let getSelectedTheme = () => lightTheme;
 try {
-  // Lazy require to avoid breaking Node (tailwind) environments
   const { useStore } = require('./hooks/useStore');
   const initial = useStore.getState().theme;
   if (initial === 'light' || initial === 'dark') {
@@ -226,26 +215,21 @@ try {
   }
   getSelectedTheme = () =>
     useStore.getState().theme === 'dark' ? darkTheme : lightTheme;
-  // Keep module-level theme name in sync for non-hook consumers
   useStore.subscribe((state) => {
     activeThemeName = state.theme;
   });
 } catch (_e) {
-  // noop - default to dark theme in environments without the store
+  // noop - default to light theme in environments without the store
 }
 
-// Helper function to get theme colors (dynamic)
 const getThemeColors = () => {
   return getSelectedTheme().colors;
 };
 
-// Optional: get full theme object (dynamic)
 const getTheme = () => {
   return getSelectedTheme();
 };
 
-// Build five font size presets (2 smaller, 1 medium, 2 larger)
-// Presets are derived from the light theme's default font sizes via scaling
 const baseFontSizeMap = lightTheme.fontSize;
 
 /**
@@ -266,7 +250,6 @@ const scaleFontSizeMap = (fontMap, scale) => {
   return result;
 };
 
-// Scales: two smaller (<1), one medium (=1), two larger (>1)
 const FONT_PRESETS = [
   scaleFontSizeMap(baseFontSizeMap, 0.9),
   scaleFontSizeMap(baseFontSizeMap, 0.95),
@@ -275,7 +258,7 @@ const FONT_PRESETS = [
   scaleFontSizeMap(baseFontSizeMap, 1.15),
 ];
 
-let activeFontPresetIndex = 3; // 1..5, default to 3 (medium)
+let activeFontPresetIndex = 3;
 let getSelectedFontPreset = () => FONT_PRESETS[2];
 try {
   const { useStore } = require('./hooks/useStore');
@@ -296,8 +279,6 @@ try {
   // noop
 }
 
-// Helper function to create CSS custom properties for NativeWind
-// Return only CSS variable keys used in tailwind.config.js to avoid excessive vars
 const createCSSVariables = () => {
   const colors = getThemeColors();
   const fontMap = getSelectedFontPreset();
@@ -313,7 +294,6 @@ const createCSSVariables = () => {
     '--border-secondary': colors.border.secondary,
     '--border-focus': colors.border.focus,
   };
-  // Inject font-size and line-height variables for Tailwind font keys
   const keys = ['xs','sm','base','lg','xl','2xl','3xl','4xl','5xl','6xl'];
   for (const k of keys) {
     const [fs, lh] = fontMap[k];
@@ -324,7 +304,6 @@ const createCSSVariables = () => {
 };
 
 module.exports = {
-  // Keep backward compatibility for tailwind.config.js which imports { theme }
   theme: darkTheme,
   darkTheme,
   lightTheme,

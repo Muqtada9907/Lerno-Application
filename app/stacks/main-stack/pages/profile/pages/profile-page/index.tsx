@@ -1,11 +1,11 @@
 import { MainStackParamList } from "@/app/stacks/main-stack";
+import WebPage from "@/components/WebPage";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
+import { Image } from "expo-image";
 import {
-  Bookmark,
-  ChevronLeftIcon,
   Eye,
   FileText,
   LogOutIcon,
@@ -16,8 +16,6 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
-  Linking,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -45,6 +43,7 @@ export default function ProfilePage() {
     { title: string; course_thumbnail: string; id: string }[]
   >([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [webPageVisible, setWebPageVisible] = useState(false);
 
   const loadViews = async () => {
     try {
@@ -174,9 +173,16 @@ export default function ProfilePage() {
             style={{ direction: "rtl" }}
           >
             {loadingViews
-              ? Array.from({ length: 10 }).map((_, index) => (
-                  <View key={index} className="flex items-end">
-                    <View className="h-52 aspect-video bg-gray-900 rounded-lg" />
+              ? Array.from({ length: 3 }).map((_, index) => (
+                  <View key={index} className="flex items-start">
+                    <View
+                      style={{
+                        height: 156,
+                        aspectRatio: 16 / 9,
+                        borderRadius: 16,
+                        backgroundColor: getThemeColors().gray[900],
+                      }}
+                    />
                     <View className="h-4 w-1/2 m-sm bg-gray-900 rounded-lg" />
                   </View>
                 ))
@@ -191,7 +197,13 @@ export default function ProfilePage() {
                   >
                     <Image
                       source={{ uri: view.course_thumbnail }}
-                      className="h-52 aspect-video bg-gray-900 rounded-lg"
+                      cachePolicy="memory-disk"
+                      contentFit="cover"
+                      style={{
+                        height: 156,
+                        aspectRatio: 16 / 9,
+                        borderRadius: 16,
+                      }}
                     />
                     <Text className="text-text-primary w-full text-left m-sm">
                       {view.title}
@@ -203,25 +215,6 @@ export default function ProfilePage() {
       )}
       <ProfileOptions
         options={[
-          {
-            label: "المحفوظات",
-            icon: <Bookmark color={getThemeColors().primary[500]} size={24} />,
-            onPress: () => {
-              navigation.navigate("Bookmarks" as never);
-            },
-            leftContent: (
-              <View className="flex-row items-center gap-sm">
-                <ChevronLeftIcon
-                  color={getThemeColors().text.primary}
-                  size={24}
-                />
-                <Text className="text-text-primary">
-                  {profile?.bookmark_courses.length +
-                    (profile?.bookmark_videos !== null ? profile?.bookmark_videos.length : 0)}
-                </Text>
-              </View>
-            ),
-          },
           {
             label: "اختباراتي",
             icon: <FileText color={getThemeColors().primary[500]} size={24} />,
@@ -248,7 +241,7 @@ export default function ProfilePage() {
               <ShieldCheck color={getThemeColors().primary[500]} size={24} />
             ),
             onPress: () => {
-              Linking.openURL("https://lerno.academy/privacy");
+              setWebPageVisible(true);
             },
           },
           {
@@ -266,6 +259,12 @@ export default function ProfilePage() {
             withoutLeftContent: true,
           },
         ]}
+      />
+      <WebPage
+        title="سياسة الخصوصية وشروط الاستخدام"
+        url="https://lerno.academy/privacy"
+        visible={webPageVisible}
+        setVisible={setWebPageVisible}
       />
     </ScrollView>
   );

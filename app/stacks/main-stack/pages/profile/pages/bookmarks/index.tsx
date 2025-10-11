@@ -10,11 +10,11 @@ import { useNavigation } from "expo-router";
 import { BookOpen, ChevronLeft, Play, SearchIcon, Video } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    Pressable,
-    ScrollView,
-    Text,
-    View
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  Text,
+  View
 } from "react-native";
 
 export default function Bookmarks() {
@@ -79,7 +79,7 @@ export default function Bookmarks() {
           }}
         >
           <Video size={24} color={getThemeColors().text.primary} />
-          <Text className="text-text-dark text-lg">الفيديوهات</Text>
+          <Text className="text-text-primary text-lg">الفيديوهات</Text>
         </Pressable>
         <Pressable
           className={`flex-1 py-md flex-row-reverse rounded-md items-center justify-center gap-sm ${selectedTab === "courses" ? "bg-secondary" : ""}`}
@@ -89,7 +89,7 @@ export default function Bookmarks() {
           }}
         >
           <BookOpen size={24} color={getThemeColors().text.primary} />
-          <Text className="text-text-dark text-lg">الكورسات</Text>
+          <Text className="text-text-primary text-lg">الكورسات</Text>
         </Pressable>
       </View>
       {loading ? (

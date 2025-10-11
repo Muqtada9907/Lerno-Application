@@ -2,7 +2,6 @@ import ProfileHeader from '@/components/headers/ProfileHeader';
 import { getThemeColors } from '@/theme';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Text } from 'react-native';
-import Bookmarks from './pages/bookmarks';
 import EditProfile from './pages/edit-profile';
 import MyMCQs from './pages/my-mcqs';
 import Notifications from './pages/notifications';
@@ -12,7 +11,6 @@ import ThemePage from './pages/theme-page';
 export type ProfileStackParamList = {
     ProfilePage: undefined;
     EditProfile: undefined;
-    Bookmarks: undefined;
     ThemePage: undefined;
     Notifications: undefined;
     MyMCQs: undefined;
@@ -54,17 +52,6 @@ export default function ProfileStack() {
                     headerTitle: "",
                     headerBackTitle: "العودة",
                     headerRight: () => <Text className="text-text-primary font-semibold text-lg px-sm">تعديل الملف الشخصي</Text>,
-                    headerShown: true,
-                    headerBackVisible: true,
-                }}
-            />
-            <Stack.Screen
-                name="Bookmarks"
-                component={Bookmarks}
-                options={{
-                    headerTitle: "",
-                    headerBackTitle: "العودة",
-                    headerRight: () => <Text className="text-text-primary font-semibold text-lg px-sm">المحفوظات</Text>,
                     headerShown: true,
                     headerBackVisible: true,
                 }}

@@ -1,11 +1,18 @@
+import { getThemeColors } from "@/theme";
+import { Image } from "expo-image";
 import { useRef, useState } from "react";
-import { Dimensions, FlatList, Image, TouchableOpacity, View } from "react-native";
+import {
+  Dimensions,
+  FlatList,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 function Carousel({ content }: { content: string[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const flatListRef = useRef<FlatList>(null);
-  
-  const { width: screenWidth } = Dimensions.get('window');
+
+  const { width: screenWidth } = Dimensions.get("window");
   const ITEM_GAP = 16;
   const ITEM_WIDTH = screenWidth - 32;
   const SNAP_INTERVAL = ITEM_WIDTH + ITEM_GAP;
@@ -21,8 +28,10 @@ function Carousel({ content }: { content: string[] }) {
     let proposedIndex = Math.round(contentOffsetX / SNAP_INTERVAL);
 
     const maxStep = 1;
-    if (proposedIndex > activeIndex + maxStep) proposedIndex = activeIndex + maxStep;
-    if (proposedIndex < activeIndex - maxStep) proposedIndex = activeIndex - maxStep;
+    if (proposedIndex > activeIndex + maxStep)
+      proposedIndex = activeIndex + maxStep;
+    if (proposedIndex < activeIndex - maxStep)
+      proposedIndex = activeIndex - maxStep;
 
     proposedIndex = Math.max(0, Math.min(proposedIndex, content.length - 1));
     if (proposedIndex !== activeIndex) {
@@ -49,18 +58,25 @@ function Carousel({ content }: { content: string[] }) {
         data={content}
         renderItem={({ item }) => (
           <Image
-            className="h-56 aspect-video bg-gray-900 rounded-lg"
             source={{ uri: item }}
-            resizeMode="cover"
-            style={{ width: ITEM_WIDTH }}
+            cachePolicy="memory-disk"
+            style={{
+              width: ITEM_WIDTH,
+              aspectRatio: 16 / 9,
+              backgroundColor: getThemeColors().gray[800],
+              borderRadius: 16,
+            }}
           />
         )}
         ItemSeparatorComponent={ItemSeparator}
         showsHorizontalScrollIndicator={false}
         snapToInterval={SNAP_INTERVAL}
         snapToAlignment="start"
-        contentContainerStyle={{ overflow: 'visible', paddingHorizontal: ITEM_GAP }}
-        decelerationRate="normal"
+        contentContainerStyle={{
+          overflow: "visible",
+          paddingHorizontal: ITEM_GAP,
+        }}
+        decelerationRate="fast"
         disableIntervalMomentum
         onScroll={onScroll}
         scrollEventThrottle={16}

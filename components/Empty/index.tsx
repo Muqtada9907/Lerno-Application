@@ -1,18 +1,25 @@
-import { Image, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { Text, View } from "react-native";
 
 interface EmptyProps {
-    message?: string;
+  message?: string;
 }
 
-export default function Empty({ message = "لا يوجد عناصر لعرضها" }: EmptyProps) {
-    return (
-        <View className="flex items-center">
-            <Image source={require("./emptyVec.png")} className={`w-40 h-40`}
-            style={{
-                objectFit: "contain",
-            }}
-            />
-            <Text className="text-center text-gray-500">{message}</Text>
-        </View>
-    );
+export default function Empty({
+  message = "لا يوجد عناصر لعرضها",
+}: EmptyProps) {
+  return (
+    <View className="flex items-center">
+      <Image
+        source={require("./emptyVec.png")}
+        cachePolicy="memory-disk"
+        contentFit="contain"
+        style={{
+          width: 160,
+          height: 160,
+        }}
+      />
+      <Text className="text-center text-gray-500">{message}</Text>
+    </View>
+  );
 }

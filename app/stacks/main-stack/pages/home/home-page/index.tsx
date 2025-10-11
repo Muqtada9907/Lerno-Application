@@ -22,6 +22,7 @@ import {
   Pressable,
   RefreshControl,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { MainStackParamList } from "../../../index";
@@ -34,6 +35,8 @@ export default function Home() {
   const { type, setType, profile, deviceId } = useStore();
   const [search, setSearch] = useState("");
   const [lastVideo, setLastVideo] = useState<any>(null);
+  const { width } = useWindowDimensions();
+  const numColumns = width >= 768 ? 2 : 1;
 
   const fetchLastVideo = useCallback(async () => {
     try {
@@ -81,8 +84,10 @@ export default function Home() {
 
   return (
     <FlatList
+      key={numColumns}
       className="pt-sm"
       contentContainerStyle={{ paddingBottom: 24 }}
+      numColumns={numColumns}
       data={useMemo(() => {
         return courses.filter((course) =>
           course.title.toLowerCase().includes(search.toLowerCase())
@@ -95,8 +100,9 @@ export default function Home() {
           image={item.thumbnail}
           title={item.title}
           category={item.category}
+          className={numColumns > 1 ? "flex-1" : undefined}
         />
-      ), [])}
+      ), [numColumns])}
       ListHeaderComponent={useMemo(() => (
         <>
           <Carousel

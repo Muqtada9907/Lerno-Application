@@ -1,8 +1,9 @@
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { useNavigation } from "@react-navigation/native";
+import { Image } from "expo-image";
 import { Bell, ChevronLeftIcon } from "lucide-react-native";
-import { Image, Pressable, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 
 export default function ProfileHeader() {
@@ -40,7 +41,9 @@ export default function ProfileHeader() {
           </View>
           <Image
             source={{ uri: profile?.avatar_url }}
-            className="w-16 h-16 rounded-full bg-gray-200"
+            cachePolicy="memory-disk"
+            contentFit="cover"
+            style={{ width: 64, height: 64, borderRadius: 32 }}
           />
         </View>
       </TouchableOpacity>

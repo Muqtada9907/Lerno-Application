@@ -1,6 +1,7 @@
 import { Logo } from "@/assets/custom-icons";
 import Button from "@/components/Button";
 import Input from "@/components/TextInput";
+import WebPage from "@/components/WebPage";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
@@ -17,10 +18,9 @@ import {
   Alert,
   Keyboard,
   KeyboardAvoidingView,
-  Linking,
   Text,
   TouchableWithoutFeedback,
-  View,
+  View
 } from "react-native";
 
 type NavigationProp = {
@@ -36,6 +36,7 @@ export default function SignUpPage({
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [webPageVisible, setWebPageVisible] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const { setUser } = useStore();
@@ -243,7 +244,7 @@ export default function SignUpPage({
               }
               contentColor={getThemeColors().tertiary}
               onPress={() => {
-                Linking.openURL("https://lerno.academy/privacy");
+                setWebPageVisible(true);
               }}
               variant="text"
               size="small"
@@ -271,6 +272,7 @@ export default function SignUpPage({
           </View>
         </View>
       </TouchableWithoutFeedback>
+      <WebPage title="سياسة الخصوصية وشروط الاستخدام" url="https://lerno.academy/privacy" visible={webPageVisible} setVisible={setWebPageVisible} />
     </KeyboardAvoidingView>
   );
 }

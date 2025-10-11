@@ -223,17 +223,19 @@ export default function LoginPage({
     } finally {
       setResetPasswordLoading(false);
     }
-  }
+  };
 
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1">
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-        <View className="items-center mx-lg gap-sm flex-1">
-          <View className="flex-row flex-1 items-center gap-sm m-lg">
+        <View className="items-center gap-sm flex-1">
+          <View className="flex-row flex-1 bg-primary-100 w-full justify-center items-center gap-sm">
+            <Text className="text-primary-500 text-center mx-xl text-xl font-normal">
+              مرحبا بعودتك.
+            </Text>
             <Text className="text-primary-800 text-2xl font-bold">ليرنو</Text>
             <Logo size={40} color={getThemeColors().primary[800]} />
           </View>
-          <Text className="text-primary-500 text-center mx-xl text-xl font-normal">مرحبا بعودتك.</Text>
           <Input
             placeholder="البريد الإلكتروني"
             rightIcon={
@@ -245,6 +247,7 @@ export default function LoginPage({
             inputMode="email"
             keyboardType="email-address"
             editable={!loading}
+            className="mx-sm max-w-[600px]"
           />
 
           <Input
@@ -258,6 +261,7 @@ export default function LoginPage({
             isPassword={true}
             inputMode="text"
             editable={!loading}
+            className="mx-sm max-w-[600px]"
           />
 
           <Button
@@ -265,10 +269,10 @@ export default function LoginPage({
             onPress={forgotPassword}
             color={getThemeColors().primary[800]}
             variant="text"
-            className="py-0"
+            className="py-0 max-w-[300px]"
             loading={resetPasswordLoading}
           />
-          <View className="w-full my-2xl">
+          <View className="w-full max-w-[600px] my-2xl">
             <Button
               title="تسجيل الدخول"
               rightIcon={
@@ -284,7 +288,7 @@ export default function LoginPage({
               disabled={loading}
               onPress={signInWithEmail}
               color={getThemeColors().primary[800]}
-              className="w-full"
+              className="mx-2xl"
               contentColor={getThemeColors().white}
             />
           </View>

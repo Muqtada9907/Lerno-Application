@@ -1,60 +1,131 @@
+import { BookMarkIcon } from "@/assets/custom-icons";
 import SubscriptionCard from "@/components/Cards/SubscriptionCard";
 import Empty from "@/components/Empty";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
-import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native";
+import { getThemeColors } from "@/theme";
+import { BookOpen, ChevronLeftIcon, Video } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Courses from "./Modals/Courses";
+import Videos from "./Modals/Videos";
 
 export default function MyCourses() {
-  const [loading, setLoading] = useState(false);
+  const { profile, isTester } = useStore();
   const [subscriptions, setSubscriptions] = useState<any[]>([]);
-  const { profile } = useStore();
+  const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [coursesModalVisible, setCoursesModalVisible] = useState(false);
+  const [videosModalVisible, setVideosModalVisible] = useState(false);
 
-  const fetchCourses = useCallback(async () => {
+  const fetchSubscriptions = async () => {
     try {
       setLoading(true);
-      if (!profile?.id) {
-        setSubscriptions([]);
-        return;
-      }
       const { data, error } = await supabase
         .from("subscriptions")
         .select("*")
-        .eq("user_id", profile.id);
+        .eq("user_id", profile?.id);
+
       if (error) {
         console.error(error);
-      }
-      if (data) {
+      } else {
         setSubscriptions(data);
+        console.log(data);
       }
     } catch (error) {
       console.error(error);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  }, [profile?.id]);
+  };
 
   useEffect(() => {
-    fetchCourses();
-  }, [fetchCourses]);
+    fetchSubscriptions();
+  }, [profile]);
 
   return (
-    <FlatList
-      data={subscriptions}
-      keyExtractor={(item) => String(item.id)}
-      renderItem={({ item }) => (
-        <SubscriptionCard subs={item} />
-      )}
-      contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: 0, flexGrow: 1 }}
-      ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-      ListEmptyComponent={
-        <View className="items-center justify-center flex-1 py-2xl">
-          {loading ? <ActivityIndicator /> : <Empty message="لا يوجد دورات لعرضها" />}
-        </View>
-      }
+    <SafeAreaView edges={["top"]} className="flex-1">
+      <Text className="text-text-primary text-2xl text-right mx-xl mt-lg mb-sm font-bold">
+        دوراتي
+      </Text>
+      <ScrollView 
       refreshControl={
-        <RefreshControl refreshing={loading} onRefresh={fetchCourses} />
-      }
-    />
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => {
+            setRefreshing(true);
+            fetchSubscriptions();
+          }}
+          tintColor={getThemeColors().primary[500]}
+          colors={[getThemeColors().primary[500]]}
+        />
+      }>
+        <View className="flex-row-reverse gap-sm m-md">
+          <Pressable onPress={() => setCoursesModalVisible(true)} className="relative flex-1 gap-sm items-center justify-center bg-background-secondary border border-primary-500 rounded-lg p-lg">
+            <View className="absolute top-0 left-md">
+              <BookMarkIcon
+                filled={true}
+                color={getThemeColors().primary[500]}
+              />
+            </View>
+            <BookOpen size={32} color={getThemeColors().text.primary} />
+            <View className="flex-row-reverse gap-sm items-center">
+              <Text className="text-text-primary text-md font-semibold">
+                الكورسات المحفوظة
+              </Text>
+              <ChevronLeftIcon
+                size={24}
+                color={getThemeColors().text.primary}
+              />
+            </View>
+          </Pressable>
+          <Pressable onPress={() => setVideosModalVisible(true)} className="relative flex-1 gap-sm items-center justify-center bg-background-secondary border border-secondary rounded-lg p-lg">
+            <View className="absolute top-0 left-md">
+              <BookMarkIcon filled={true} color={getThemeColors().secondary} />
+            </View>
+            <Video size={32} color={getThemeColors().text.primary} />
+            <View className="flex-row-reverse gap-sm items-center">
+              <Text className="text-text-primary text-md font-semibold">
+                الفيديوهات المحفوظة
+              </Text>
+              <ChevronLeftIcon
+                size={24}
+                color={getThemeColors().text.primary}
+              />
+            </View>
+          </Pressable>
+        </View>
+        
+        {!isTester && (
+          <Text className="text-text-primary text-xl text-right mx-md">
+            اشتراكاتي
+          </Text>
+        )}
+        {loading && !isTester && (
+          <View className="mx-md pb-2xl gap-md mt-md">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <View key={index} className="gap-sm items-end">
+                <View className="w-full aspect-video bg-gray-900 rounded-lg" />
+                <View className="w-1/2 mx-md bg-gray-900 rounded-lg h-4" />
+              </View>
+            ))}
+          </View>
+        )}
+        {!loading && subscriptions.length === 0 && !isTester && (
+          <View className="items-center justify-center h-full">
+            <Empty message="لا يوجد دورات مشترية" />
+          </View>
+        )}
+        {!loading && !isTester &&
+          subscriptions.length !== 0 &&
+          subscriptions.map((subscription) => (
+            <SubscriptionCard key={subscription.id} subs={subscription} />
+          ))}
+      </ScrollView>
+      <Courses visible={coursesModalVisible} onRequestClose={() => setCoursesModalVisible(false)} />
+      <Videos visible={videosModalVisible} onRequestClose={() => setVideosModalVisible(false)} />
+    </SafeAreaView>
   );
 }

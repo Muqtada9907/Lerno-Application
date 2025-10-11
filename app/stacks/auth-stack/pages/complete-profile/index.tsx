@@ -276,7 +276,6 @@ export default function CompleteProfile({
             disabled={uploading || !uploadedUrl}
             color={getThemeColors().primary[800]}
             contentColor="#ffffff"
-            className="w-full"
           />
         </View>
       ),
@@ -347,7 +346,6 @@ export default function CompleteProfile({
             disabled={username.length < 3}
             color={getThemeColors().primary[800]}
             contentColor="#ffffff"
-            className="w-full"
           />
         </View>
       ),
@@ -385,7 +383,6 @@ export default function CompleteProfile({
             leftIcon={<ArrowLeft size={24} color={getThemeColors().white} />}
             color={getThemeColors().primary[800]}
             contentColor="#ffffff"
-            className="w-full"
           />
         </View>
       ),

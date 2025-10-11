@@ -12,16 +12,15 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import "../global.css";
 
 export default function RootLayout() {
-  // usePreventScreenCapture();
   const { setDeviceId, deviceId, setUser, setProfile, setIsVerified, setIsCompleteProfile, setIsTester } = useStore();
   useStore(state => state.theme);
   useStore(state => state.fontSizePreset);
 
   useEffect(() => {
     try {
-      I18nManager.allowRTL(false);
-      I18nManager.forceRTL(false);
-      I18nManager.swapLeftAndRightInRTL(false);
+      I18nManager.allowRTL(true);
+      I18nManager.forceRTL(true);
+      I18nManager.swapLeftAndRightInRTL(true);
     } catch (error) {
       console.warn('Failed to enforce LTR direction:', error);
     }

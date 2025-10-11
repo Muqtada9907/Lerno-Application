@@ -90,6 +90,7 @@ function MainTabs() {
         component={MyCourses}
         options={{
           title: "دوراتي",
+          headerShown: false,
           tabBarIcon: ({ color, size }) => (
             <BookOpen color={color} size={size} />
           ),
