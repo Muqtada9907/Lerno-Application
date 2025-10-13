@@ -633,13 +633,13 @@ export default function CoursePage() {
                   <CheckCircleIcon size={24} color={getThemeColors().success} />
                 )}
                 <Text className="text-text-primary text-right text-sm font-bold">
-                  قمت باكمال{" "}
+                  اكملت{" "}
                   {
                     profile?.views?.filter((view: string) =>
                       videos?.map((video: Video) => video.id).includes(view)
                     ).length
                   }{" "}
-                  من {videos?.length} الفيديوهات
+                  من {videos?.length} فيديو
                 </Text>
               </View>
               <Pressable

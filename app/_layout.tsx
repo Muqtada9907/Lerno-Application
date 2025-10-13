@@ -18,9 +18,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     try {
-      I18nManager.allowRTL(true);
-      I18nManager.forceRTL(true);
-      I18nManager.swapLeftAndRightInRTL(true);
+      I18nManager.allowRTL(false);
+      I18nManager.forceRTL(false);
+      I18nManager.swapLeftAndRightInRTL(false);
     } catch (error) {
       console.warn('Failed to enforce LTR direction:', error);
     }

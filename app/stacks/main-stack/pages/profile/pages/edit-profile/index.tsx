@@ -360,14 +360,14 @@ export default function EditProfile() {
             { label: "واسط", value: "واسط" },
           ]}
         />
-        <View className="flex-row gap-sm">
+        <View className="flex-row justify-between gap-sm">
           <Button
             title="حفظ"
             onPress={handleSave}
             loading={loading}
             disabled={loading || !hasChanges}
+            viewClassName="flex-1"
             color={getThemeColors().primary[800]}
-            className="flex-1"
             textClassName="font-semibold tracking-wide"
             variant="primary"
           />
@@ -375,8 +375,8 @@ export default function EditProfile() {
             title="الغاء"
             onPress={handleCancel}
             color={getThemeColors().error}
-            className="flex-1"
             textClassName="font-semibold tracking-wide"
+            viewClassName="flex-1"
             variant="text"
           />
         </View>

@@ -24,6 +24,7 @@ type ButtonProps = {
   color?: string;
   size?: "small" | "medium" | "large";
   className?: string;
+  viewClassName?: string;
   textClassName?: string;
   children?: React.ReactNode;
   contentColor?: string;
@@ -40,6 +41,7 @@ export default function Button({
   color = "#3b82f6",
   size = "medium",
   className = "",
+  viewClassName = "",
   textClassName = "",
   contentColor = getThemeColors().text.primary,
   children,
@@ -84,7 +86,7 @@ export default function Button({
   };
 
   return (
-    <Animated.View style={animatedStyle}>
+    <Animated.View style={animatedStyle} className={viewClassName}>
       <TouchableOpacity
         onPress={handlePress}
         onPressIn={handlePressIn}
