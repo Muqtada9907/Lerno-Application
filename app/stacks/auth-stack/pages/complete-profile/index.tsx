@@ -21,6 +21,7 @@ import {
   Alert,
   Image,
   Keyboard,
+  Platform,
   Text,
   TouchableOpacity,
   TouchableWithoutFeedback,
@@ -124,11 +125,11 @@ export default function CompleteProfile({
   const pickImage = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     try {
-      const permission =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permission.granted) {
-        Alert.alert("صلاحية مطلوبة", "يرجى السماح بالوصول إلى الصور");
-        return;
+      if (Platform.OS === "ios") {
+        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (status !== "granted") {
+          alert("عذرا، يرجى السماح بالوصول الى معرض الصور للاستمرار")
+        }
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({

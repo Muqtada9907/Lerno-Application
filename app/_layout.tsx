@@ -1,7 +1,7 @@
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { createCSSVariables, getThemeColors } from "@/theme";
-import * as Crypto from 'expo-crypto';
+import * as Crypto from "expo-crypto";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { vars } from "nativewind";
@@ -12,9 +12,17 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import "../global.css";
 
 export default function RootLayout() {
-  const { setDeviceId, deviceId, setUser, setProfile, setIsVerified, setIsCompleteProfile, setIsTester } = useStore();
-  useStore(state => state.theme);
-  useStore(state => state.fontSizePreset);
+  const {
+    setDeviceId,
+    deviceId,
+    setUser,
+    setProfile,
+    setIsVerified,
+    setIsCompleteProfile,
+    setIsTester,
+  } = useStore();
+  useStore((state) => state.theme);
+  useStore((state) => state.fontSizePreset);
 
   useEffect(() => {
     try {
@@ -22,7 +30,7 @@ export default function RootLayout() {
       I18nManager.forceRTL(false);
       I18nManager.swapLeftAndRightInRTL(false);
     } catch (error) {
-      console.warn('Failed to enforce LTR direction:', error);
+      console.warn("Failed to enforce LTR direction:", error);
     }
   }, []);
 
@@ -34,12 +42,14 @@ export default function RootLayout() {
 
     const checkSession = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
         if (session?.user) {
           const { data: profileData, error: profileError } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', session.user.id)
+            .from("profiles")
+            .select("*")
+            .eq("id", session.user.id)
             .single();
 
           if (!profileError && profileData) {
@@ -51,32 +61,45 @@ export default function RootLayout() {
           }
         }
       } catch (error) {
-        console.error('Error checking session:', error);
+        console.error("Error checking session:", error);
       }
     };
 
     checkSession();
-  }, [deviceId, setDeviceId, setUser, setProfile, setIsVerified, setIsCompleteProfile]);
+  }, [
+    deviceId,
+    setDeviceId,
+    setUser,
+    setProfile,
+    setIsVerified,
+    setIsCompleteProfile,
+  ]);
+
   const themeVars = vars(createCSSVariables());
   const colors = getThemeColors();
-  const statusBarStyle: 'light' | 'dark' =
-    colors.text.primary.toLowerCase() === '#ffffff' ? 'light' : 'dark';
+  const statusBarStyle: "light" | "dark" =
+    colors.text.primary.toLowerCase() === "#ffffff" ? "light" : "dark";
 
   return (
     <SafeAreaProvider>
-      <StatusBar style={statusBarStyle} backgroundColor={colors.background.primary} />
+      <StatusBar
+        style={statusBarStyle}
+        backgroundColor={colors.background.primary}
+      />
       <View style={themeVars} className="flex-1">
-      <Stack screenOptions={{
-        headerShown: false,
-        gestureEnabled: false,
-        contentStyle: {
-          backgroundColor: getThemeColors().background.primary
-        },
-      }}>
-        <Stack.Screen name="stacks/auth-stack/index" />
-        <Stack.Screen name="stacks/main-stack/index" />
-        <Stack.Screen name="stacks/guests-stack/index" />
-      </Stack>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            gestureEnabled: false,
+            contentStyle: {
+              backgroundColor: getThemeColors().background.primary,
+            },
+          }}
+        >
+          <Stack.Screen name="stacks/auth-stack/index" />
+          <Stack.Screen name="stacks/main-stack/index" />
+          <Stack.Screen name="stacks/guests-stack/index" />
+        </Stack>
       </View>
     </SafeAreaProvider>
   );
