@@ -28,12 +28,6 @@
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "permissions": [
-        "android.permission.RECORD_AUDIO",
-        "android.permission.RECORD_AUDIO",
-        "READ_EXTERNAL_STORAGE",
-        "WRITE_EXTERNAL_STORAGE",
-        "READ_MEDIA_IMAGES",
-        "READ_MEDIA_VIDEO"
       ],
       "package": "com.anonymous.lerno",
       "softwareKeyboardLayoutMode": "resize"
@@ -59,6 +53,14 @@
           "photosPermission": "يصل التطبيق إلى صورك للسماح لك برفعها إلى ملفك الشخصي."
         }
       ],
+      [
+        "expo-media-library",
+        {
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ],
       "expo-video",
       [
         "expo-font",
@@ -76,7 +78,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "137195ee-2a64-4f50-943c-89291330b19a"
+        "projectId": "666f0392-7a8f-4486-aca7-334d015893f2"
       }
     },
     "runtimeVersion": {
@@ -87,6 +89,7 @@
       "requestHeaders": {
         "expo-channel-name": "preview"
       }
-    }
+    },
+    "owner": "muqtada_muhsin"
   }
 }
