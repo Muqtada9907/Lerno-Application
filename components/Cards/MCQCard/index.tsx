@@ -13,13 +13,25 @@ export default function MCQCard({
   index: number;
 }) {
   const navigation = useNavigation();
+
+  // Defensive: handle undefined or null mcqsRows gracefully
+  const questionsArray = Array.isArray(mcqsRows) ? mcqsRows : [];
+  const questionsCount = questionsArray.length;
+
+  const totalPoints = questionsArray.reduce((acc: number, mcq: any) => {
+    if (mcq && typeof mcq.points === 'number') {
+      return acc + mcq.points;
+    }
+    return acc;
+  }, 0);
+
   return (
     <Pressable
       key={mcq_item.id}
       onPress={() => {
         (navigation as any).navigate("MCQPage", {
           MCQ: mcq_item,
-          MCQs: mcqsRows,
+          MCQs: questionsArray,
         });
       }}
       className="bg-background-secondary gap-md rounded-lg p-4 flex-row-reverse items-start justify-between"
@@ -29,24 +41,24 @@ export default function MCQCard({
         <Text className="text-text-primary">{index + 1}</Text>
       </View>
       <View className="flex-1 gap-md">
-        <Text className="text-text-primary text-auto">{mcq_item.title}</Text>
+        <Text className="text-text-primary text-auto">{mcq_item?.title || ""}</Text>
         <View className="flex-row-reverse justify-start items-center gap-md">
           <View className="flex-row items-center gap-sm">
-            <Text className="text-success">{mcqsRows.length} سؤال</Text>
+            <Text className="text-success">{questionsCount} سؤال</Text>
             <CircleQuestionMark size={16} color={getThemeColors().success} />
           </View>
           <View className="flex-row items-center gap-sm">
-            <Text className="text-warning">{mcq_item.difficulty}</Text>
-            {mcq_item.difficulty === "صعب" ? (
+            <Text className="text-warning">{mcq_item?.difficulty || ""}</Text>
+            {mcq_item?.difficulty === "صعب" ? (
               <Frown size={16} color={getThemeColors().warning} />
-            ) : mcq_item.difficulty === "متوسط" ? (
+            ) : mcq_item?.difficulty === "متوسط" ? (
               <Meh size={16} color={getThemeColors().warning} />
-            ) : mcq_item.difficulty === "سهل" && (
+            ) : mcq_item?.difficulty === "سهل" ? (
               <Smile size={16} color={getThemeColors().warning} />
-            )}
+            ) : null}
           </View>
           <View className="flex-row items-center gap-sm">
-            <Text className="text-tertiary">{mcqsRows.map((mcq: any) => mcq.points).reduce((a: number, b: number) => a + b, 0)} نقطة</Text>
+            <Text className="text-tertiary">{totalPoints} نقطة</Text>
             <Flag size={16} color={getThemeColors().tertiary} />
           </View>
         </View>

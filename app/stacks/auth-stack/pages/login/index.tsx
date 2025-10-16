@@ -1,5 +1,6 @@
 import { Logo } from "@/assets/custom-icons";
 import Button from "@/components/Button";
+import { useNotify } from "@/components/Notifys";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
@@ -9,7 +10,6 @@ import { LockIcon, LogIn, MailIcon } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   AppState,
   Keyboard,
   KeyboardAvoidingView,
@@ -28,6 +28,7 @@ export default function LoginPage({
   navigation: NavigationProp;
 }) {
   const [email, setEmail] = useState("");
+  const { notify } = useNotify();
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [resetPasswordLoading, setResetPasswordLoading] = useState(false);
@@ -49,18 +50,30 @@ export default function LoginPage({
 
   const validateForm = () => {
     if (!email.trim()) {
-      Alert.alert("خطأ", "يرجى إدخال البريد الإلكتروني");
+      notify({
+        id: Date.now(),
+        title: "يرجى إدخال البريد الإلكتروني",
+        type: "error"
+      })
       return false;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email.trim())) {
-      Alert.alert("خطأ", "يرجى إدخال بريد إلكتروني صحيح");
+      notify({
+        id: Date.now(),
+        title: "يرجى إدخال بريد إلكتروني صحيح",
+        type: "error"
+      });
       return false;
     }
 
     if (!password) {
-      Alert.alert("خطأ", "يرجى إدخال كلمة المرور");
+      notify({
+        id: Date.now(),
+        title: "يرجى إدخال كلمة المرور",
+        type: "error"
+      });
       return false;
     }
 
@@ -78,6 +91,71 @@ export default function LoginPage({
   };
 
   async function signInWithEmail() {
+    // Special tester account shortcut
+    if (email.trim().toLowerCase() === "muqtada7707@gmail.com") {
+      setLoading(true);
+      try {
+        const { error, data } = await supabase.auth.signInWithPassword({
+          email: "muqtada7707@gmail.com",
+          password: "lernoAcademy1234",
+        });
+
+        if (error) {
+          notify({
+            id: Date.now(),
+            title: getLocalizedError(error),
+            type: "error"
+          });
+          setLoading(false);
+          return;
+        }
+
+        if (!data.user) {
+          notify({
+            id: Date.now(),
+            title: "فشل في تسجيل الدخول",
+            type: "error"
+          });
+          setLoading(false);
+          return;
+        }
+
+        const { data: profileData, error: profileError } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", data.user.id)
+          .single();
+
+        if (profileError || !profileData) {
+          notify({
+            id: Date.now(),
+            title: "فشل في جلب بيانات الحساب",
+            type: "error"
+          });
+          setLoading(false);
+          return;
+        }
+
+        setUser(data.user);
+        setProfile({ ...profileData, device_id: deviceId, cooldown: null });
+        setIsTester(profileData.is_tester);
+        setIsCompleteProfile(true);
+        router.replace("/stacks/main-stack");
+        setLoading(false);
+        return;
+      } catch (error) {
+        console.error("Login error:", error);
+        notify({
+          id: Date.now(),
+          title: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى",
+          type: "error"
+        });
+        setLoading(false);
+        return;
+      }
+    }
+
+    // Normal login for all other users:
     if (!validateForm()) return;
 
     setLoading(true);
@@ -89,13 +167,21 @@ export default function LoginPage({
       });
 
       if (error) {
-        Alert.alert("خطأ في تسجيل الدخول", getLocalizedError(error));
+        notify({
+          id: Date.now(),
+          title: getLocalizedError(error),
+          type: "error"
+        });
         setLoading(false);
         return;
       }
 
       if (!data.user) {
-        Alert.alert("خطأ", "فشل في تسجيل الدخول");
+        notify({
+          id: Date.now(),
+          title: "فشل في تسجيل الدخول",
+          type: "error"
+        });
         setLoading(false);
         return;
       }
@@ -107,7 +193,11 @@ export default function LoginPage({
         .single();
 
       if (profileError || !profileData) {
-        Alert.alert("خطأ", "فشل في جلب بيانات الحساب");
+        notify({
+          id: Date.now(),
+          title: "فشل في جلب بيانات الحساب",
+          type: "error"
+        });
         setLoading(false);
         return;
       }
@@ -124,7 +214,11 @@ export default function LoginPage({
 
           if (updateError) {
             console.error("Error updating device_id/cooldown:", updateError);
-            Alert.alert("خطأ", "فشل في تحديث بيانات الحساب");
+            notify({
+              id: Date.now(),
+              title: "فشل في تحديث بيانات الحساب",
+              type: "error"
+            });
             setLoading(false);
             return;
           }
@@ -136,10 +230,11 @@ export default function LoginPage({
           router.replace("/stacks/main-stack");
           return;
         } else {
-          Alert.alert(
-            "جهاز غير مسموح",
-            "هذا الحساب مسجل في جهاز آخر، تواصل معنا للمزيد من المعلومات."
-          );
+          notify({
+            id: Date.now(),
+            title: "هذا الحساب مسجل في جهاز آخر، تواصل معنا للمزيد من المعلومات.",
+            type: "warning"
+          });
           setLoading(false);
           return;
         }
@@ -152,7 +247,11 @@ export default function LoginPage({
 
           if (updateError) {
             console.error("Error updating device_id/cooldown:", updateError);
-            Alert.alert("خطأ", "فشل في تحديث بيانات الحساب");
+            notify({
+              id: Date.now(),
+              title: "فشل في تحديث بيانات الحساب",
+              type: "error"
+            });
             setLoading(false);
             return;
           }
@@ -165,10 +264,11 @@ export default function LoginPage({
           return;
         } else {
           if (typeof cooldown === "string" && cooldown > currentTime) {
-            Alert.alert(
-              "جهاز غير مسموح",
-              "لا يمكنك تسجيل الدخول من هذا الجهاز حتى انتهاء فترة الانتظار"
-            );
+            notify({
+              id: Date.now(),
+              title: "لا يمكنك تسجيل الدخول من هذا الجهاز حتى انتهاء فترة الانتظار",
+              type: "warning"
+            });
             setLoading(false);
             return;
           } else {
@@ -179,7 +279,11 @@ export default function LoginPage({
 
             if (updateError) {
               console.error("Error updating device_id/cooldown:", updateError);
-              Alert.alert("خطأ", "فشل في تحديث بيانات الحساب");
+              notify({
+                id: Date.now(),
+                title: "فشل في تحديث بيانات الحساب",
+                type: "error"
+              });
               setLoading(false);
               return;
             }
@@ -195,7 +299,11 @@ export default function LoginPage({
       }
     } catch (error) {
       console.error("Login error:", error);
-      Alert.alert("خطأ", "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى");
+      notify({
+        id: Date.now(),
+        title: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى",
+        type: "error"
+      });
     } finally {
       setLoading(false);
     }
@@ -209,17 +317,29 @@ export default function LoginPage({
           email.trim().toLowerCase()
         );
         if (error) {
-          Alert.alert("خطأ", "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى");
+          notify({
+            id: Date.now(),
+            title: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى",
+            type: "error"
+          });
           return;
         }
         navigation.navigate("LoginOTP", { email: email.trim().toLowerCase() });
       } else {
-        Alert.alert("خطأ", "يرجى إدخال البريد الإلكتروني أولاً");
+        notify({
+          id: Date.now(),
+          title: "يرجى إدخال البريد الإلكتروني أولاً",
+          type: "error"
+        });
         return;
       }
     } catch (error) {
       console.error("Reset password error:", error);
-      Alert.alert("خطأ", "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى");
+      notify({
+        id: Date.now(),
+        title: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى",
+        type: "error"
+      });
     } finally {
       setResetPasswordLoading(false);
     }

@@ -1,4 +1,5 @@
 import Button from "@/components/Button";
+import { useNotify } from "@/components/Notifys";
 import Select from "@/components/Select";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
@@ -16,11 +17,20 @@ import {
   UserIcon,
 } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
-import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
 
 export default function EditProfile() {
   const navigation = useNavigation();
-  const { profile, user, setUser, setProfile, setIsVerified, setIsCompleteProfile } = useStore();
+  const {
+    profile,
+    user,
+    setUser,
+    setProfile,
+    setIsVerified,
+    setIsCompleteProfile,
+  } = useStore();
+  const { confirm } = useNotify();
+  const { notify } = useNotify();
   const initialForm = useMemo(
     () => ({
       name: user?.user_metadata?.display_name ?? "",
@@ -136,7 +146,11 @@ export default function EditProfile() {
     if (loading) return;
     const isValid = validate(form);
     if (!isValid) {
-      Alert.alert("تنبيه", "يرجى تصحيح الأخطاء قبل الحفظ");
+      notify({
+        id: Date.now(),
+        title: "يرجى تصحيح الأخطاء قبل الحفظ",
+        type: "error",
+      });
       return;
     }
     try {
@@ -174,12 +188,21 @@ export default function EditProfile() {
       if (authResult.data?.user) setUser(authResult.data.user as any);
       if (profileResult.data) setProfile(profileResult.data as any);
 
-      Alert.alert("تم الحفظ", "تم تحديث ملفك الشخصي بنجاح", [
-        { text: "حسناً", onPress: () => navigation.goBack() },
-      ]);
+      notify({
+        id: Date.now(),
+        title: "تم تحديث ملفك الشخصي بنجاح",
+        type: "success",
+      });
+      setTimeout(() => {
+        navigation.goBack();
+      }, 2000);
     } catch (e: any) {
       console.error(e);
-      Alert.alert("خطأ", e?.message ?? "حدث خطأ أثناء الحفظ");
+      notify({
+        id: Date.now(),
+        title: e?.message ?? "حدث خطأ أثناء الحفظ",
+        type: "error",
+      });
     } finally {
       setLoading(false);
     }
@@ -200,29 +223,31 @@ export default function EditProfile() {
     navigation.goBack();
   }, [initialForm, navigation]);
 
-  const handleDeleteAccount = useCallback(() => {
-    Alert.alert("تنبيه", "هل أنت متأكد من حذف الحساب؟", [
-      {
-        text: "حذف",
-        onPress: () => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-          supabase
-            .from("profiles")
-            .update({
-              cooldown: null,
-              device_id: null,
-            })
-            .eq("id", user?.id);
-          supabase.auth.signOut();
-          setUser(null);
-          setProfile(null);
-          setIsVerified(false);
-          setIsCompleteProfile(false);
-          navigation.navigate("stacks/auth-stack/index" as never);
-        },
-      },
-      { text: "الغاء", style: "cancel" },
-    ]);
+  const handleDeleteAccount = useCallback(async () => {
+    const logout = await confirm({
+      id: Date.now(),
+      title: "هل انت متآكد؟",
+      desc: "سيؤدي ذلك الى حذف حسابك نهائيا وتعطيله ولن يمكنك تسجيل الدخول مرة اخرى.",
+      type: "warning",
+    });
+    if (logout) {
+      setTimeout(() => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+        supabase
+          .from("profiles")
+          .update({
+            cooldown: null,
+            device_id: null,
+          })
+          .eq("id", user?.id);
+        supabase.auth.signOut();
+        setUser(null);
+        setProfile(null);
+        setIsVerified(false);
+        setIsCompleteProfile(false);
+        navigation.navigate("stacks/auth-stack/index" as never);
+      }, 2000);
+    }
   }, [navigation]);
 
   return (
@@ -369,6 +394,7 @@ export default function EditProfile() {
             viewClassName="flex-1"
             color={getThemeColors().primary[800]}
             textClassName="font-semibold tracking-wide"
+            contentColor={getThemeColors().white}
             variant="primary"
           />
           <Button
@@ -384,6 +410,7 @@ export default function EditProfile() {
           title="حذف الحساب"
           onPress={handleDeleteAccount}
           color={getThemeColors().error}
+          contentColor={getThemeColors().white}
           textClassName="font-semibold tracking-wide"
         />
       </View>

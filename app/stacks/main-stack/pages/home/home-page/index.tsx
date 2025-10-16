@@ -40,7 +40,6 @@ export default function Home() {
 
   const fetchLastVideo = useCallback(async () => {
     try {
-      console.log(deviceId);
       setLoading(true);
       const { data, error } = await supabase
         .from("videos")

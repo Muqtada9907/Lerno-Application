@@ -1,4 +1,5 @@
 import Button from "@/components/Button";
+import { useNotify } from "@/components/Notifys";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
@@ -6,7 +7,7 @@ import { getThemeColors } from "@/theme";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { LockIcon } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { AuthStackParamList } from "../../index";
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'SignUpOTP'>;
@@ -14,6 +15,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'SignUpOTP'>;
 export default function SignUpOTP({ navigation, route }: Props) {
     const [otp, setOtp] = useState("");
     const { setUser, setIsVerified } = useStore();
+    const { notify } = useNotify();
     const [loading, setLoading] = useState(false);
     const [resendCountdown, setResendCountdown] = useState(60);
 
@@ -42,17 +44,29 @@ export default function SignUpOTP({ navigation, route }: Props) {
 
     const validateOTP = () => {
         if (!otp.trim()) {
-            Alert.alert("خطأ", "يرجى إدخال رمز التحقق");
+            notify({
+                id: Date.now(),
+                title: "يرجى إدخال رمز التحقق",
+                type: "error"
+            });
             return false;
         }
         
         if (otp.trim().length !== 6) {
-            Alert.alert("خطأ", "رمز التحقق يجب أن يحتوي على 6 أرقام");
+            notify({
+                id: Date.now(),
+                title: "رمز التحقق يجب أن يحتوي على 6 أرقام",
+                type: "error"
+            });
             return false;
         }
         
         if (!/^\d+$/.test(otp.trim())) {
-            Alert.alert("خطأ", "رمز التحقق يجب أن يحتوي على أرقام فقط");
+            notify({
+                id: Date.now(),
+                title: "رمز التحقق يجب أن يحتوي على أرقام فقط",
+                type: "error"
+            });
             return false;
         }
         
@@ -65,7 +79,11 @@ export default function SignUpOTP({ navigation, route }: Props) {
         setLoading(true);
         try {
             if (!route?.params?.email) {
-                Alert.alert("خطأ", "البريد الإلكتروني مفقود");
+                notify({
+                    id: Date.now(),
+                    title: "البريد الإلكتروني مفقود",
+                    type: "error"
+                });
                 return;
             }
             
@@ -76,16 +94,30 @@ export default function SignUpOTP({ navigation, route }: Props) {
             });
             
             if (error) {
-                Alert.alert("خطأ في التحقق", getLocalizedError(error));
+                notify({
+                    id: Date.now(),
+                    title: getLocalizedError(error),
+                    type: "error"
+                });
             } else {
-                Alert.alert("نجح", "تم التحقق بنجاح");
+                notify({
+                    id: Date.now(),
+                    title: "تم التحقق بنجاح",
+                    type: "success"
+                });
                 setUser(data.user);
                 setIsVerified(true);
-                navigation.navigate("CompleteProfile");
+                setTimeout(() => {
+                    navigation.navigate("CompleteProfile");
+                }, 2000);
             }
         } catch (error) {
             console.error("OTP verification error:", error);
-            Alert.alert("خطأ", "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى");
+            notify({
+                id: Date.now(),
+                title: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى",
+                type: "error"
+            });
         } finally {
             setLoading(false);
         }
@@ -95,7 +127,11 @@ export default function SignUpOTP({ navigation, route }: Props) {
         setLoading(true);
         try {
             if (!route?.params?.email) {
-                Alert.alert("خطأ", "البريد الإلكتروني مفقود");
+                notify({
+                    id: Date.now(),
+                    title: "البريد الإلكتروني مفقود",
+                    type: "error"
+                });
                 return;
             }
             
@@ -105,14 +141,26 @@ export default function SignUpOTP({ navigation, route }: Props) {
             });
             
             if (error) {
-                Alert.alert("خطأ في إعادة الإرسال", getLocalizedError(error));
+                notify({
+                    id: Date.now(),
+                    title: getLocalizedError(error),
+                    type: "error"
+                });
             } else {
-                Alert.alert("نجح", "تم إرسال رمز التحقق بنجاح");
+                notify({
+                    id: Date.now(),
+                    title: "تم إرسال رمز التحقق بنجاح",
+                    type: "success"
+                });
                 setResendCountdown(60);
             }
         } catch (error) {
             console.error("Resend OTP error:", error);
-            Alert.alert("خطأ", "حدث خطأ في إعادة الإرسال. يرجى المحاولة مرة أخرى");
+            notify({
+                id: Date.now(),
+                title: "حدث خطأ في إعادة الإرسال. يرجى المحاولة مرة أخرى",
+                type: "error"
+            });
         } finally {
             setLoading(false);
         }

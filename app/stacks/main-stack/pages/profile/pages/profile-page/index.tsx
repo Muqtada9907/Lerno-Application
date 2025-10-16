@@ -1,4 +1,5 @@
 import { MainStackParamList } from "@/app/stacks/main-stack";
+import { useNotify } from "@/components/Notifys";
 import WebPage from "@/components/WebPage";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
@@ -15,7 +16,6 @@ import {
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -37,6 +37,7 @@ export default function ProfilePage() {
     setIsVerified,
     setIsCompleteProfile,
   } = useStore();
+  const { confirm } = useNotify();
   const [loading, setLoading] = useState("");
   const [loadingViews, setLoadingViews] = useState(false);
   const [views, setViews] = useState<
@@ -84,28 +85,33 @@ export default function ProfilePage() {
   }, []);
 
   const logout = async () => {
-    Alert.alert("تسجيل الخروج", "هل أنت متأكد من تسجيل الخروج؟", [
-      {
-        text: "تسجيل الخروج",
-        onPress: async () => {
-          setLoading("logout");
-          await supabase
-            .from("profiles")
-            .update({
-              cooldown: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(),
-            })
-            .eq("id", user?.id);
-          await supabase.auth.signOut();
-          setUser(null);
-          setProfile(null);
-          setIsVerified(false);
-          setIsCompleteProfile(false);
-          navigation.navigate("stacks/auth-stack/index" as never);
-          setLoading("");
-        },
-      },
-      { text: "الغاء", style: "cancel" },
-    ]);
+    const logout = await confirm({
+      id: Date.now(),
+      title: "هل انت متآكد؟",
+      desc: "سيؤدي ذلك الى تسجيل خروجك ولن تستطيع تسجيل الدخول من جهاز اخر حتى انقضاء الفترة الزمنية",
+      type: "warning",
+    });
+    if (logout) {
+      setTimeout(async () => {
+        setLoading("logout");
+        const cooldownTime = profile?.isTester === true
+          ? new Date().toISOString()
+          : new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
+        await supabase
+          .from("profiles")
+          .update({
+            cooldown: cooldownTime,
+          })
+          .eq("id", user?.id);
+        await supabase.auth.signOut();
+        setUser(null);
+        setProfile(null);
+        setIsVerified(false);
+        setIsCompleteProfile(false);
+        navigation.navigate("stacks/auth-stack/index" as never);
+        setLoading("");
+      }, 2000);
+    }
   };
 
   const onRefresh = async () => {

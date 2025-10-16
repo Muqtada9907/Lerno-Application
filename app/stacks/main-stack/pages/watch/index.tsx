@@ -1,6 +1,7 @@
 import { BookMarkIcon, ScreenRotationIcon } from "@/assets/custom-icons";
 import MCQCard from "@/components/Cards/MCQCard";
 import Chapter from "@/components/Chapter";
+import Empty from "@/components/Empty";
 import Tabs from "@/components/Tabs";
 import Tutorial from "@/components/Tutorial/Index";
 import VideoPlayer from "@/components/VideoPlayer";
@@ -75,6 +76,7 @@ function WatchPage() {
               index={index}
             />
           ))}
+          {mcqRows.length === 0 && <Empty message="لا يوجد اسآلة"/>}
         </View>
       ),
     },
@@ -133,7 +135,6 @@ function WatchPage() {
         if (isMounted) {
           setVideo(videoData);
           setVideoUrl(videoUrlData?.url);
-          console.log(id)
         }
         fetchedVideoData = videoData;
 

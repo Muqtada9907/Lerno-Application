@@ -4,7 +4,9 @@ import MCQCard from "@/components/Cards/MCQCard";
 import Chapter from "@/components/Chapter";
 import CircleProgress from "@/components/CircleProgress";
 import Empty from "@/components/Empty";
+import { useNotify } from "@/components/Notifys";
 import Tabs from "@/components/Tabs";
+import WebPage from "@/components/WebPage";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
@@ -23,17 +25,15 @@ import {
   CircleQuestionMark,
   Compass,
   Eye,
-  FileIcon,
   Info,
   Lock,
   Package,
   Play,
-  Tag,
+  Tag
 } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -117,10 +117,12 @@ export default function CoursePage() {
   const { id } = route.params as { id: string };
   const [course, setCourse] = useState<Course | null>(null);
   const [plans, setPlans] = useState<ProcessedPlan[]>([]);
+  const [webPageVisible, setWebPageVisible] = useState(false)
   const [chapters, setChapters] = useState<CourseChapter[]>([]);
   const [mcqRows, setMcqRows] = useState<MCQ[]>([]);
   const [mcqsRows, setMcqsRows] = useState<MCQOption[]>([]);
   const { profile, isTester, theme, setProfile } = useStore();
+  const { notify } = useNotify();
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [videos, setVideos] = useState<Video[]>([]);
   const [loading, setLoading] = useState<LoadingState>({
@@ -186,6 +188,9 @@ export default function CoursePage() {
                     title="اشتراك"
                     variant="outlined"
                     color={getThemeColors().primary[800]}
+                    onPress={() => {
+                      setWebPageVisible(true)
+                    }}
                     size="small"
                     disabled={subscription?.plan_id === plan.id}
                   />
@@ -241,18 +246,6 @@ export default function CoursePage() {
               index={index}
             />
           ))}
-        </View>
-      ),
-    },
-    {
-      label: "الملفات",
-      icon: <FileIcon color={getThemeColors().text.primary} size={24} />,
-      loading: loading.videos,
-      content: (
-        <View className="m-md gap-sm">
-          <Text className="text-text-primary text-center text-lg font-bold mb-1">
-            قريبا
-          </Text>
         </View>
       ),
     },
@@ -391,7 +384,6 @@ export default function CoursePage() {
           ? (videosResult.value.data || []).filter((video: any) => chapterIds.includes(video.chapter))
           : videosResult.value.data || [];
         setVideos(videosData);
-        console.log(videosData);
       } else if (videosResult.status === 'rejected') {
         console.error('Videos fetch error:', videosResult.reason);
       }
@@ -539,7 +531,11 @@ export default function CoursePage() {
           .single();
         if (error) {
           console.error(error);
-          Alert.alert("خطأ", "حدث خطأ في إزالة الدورة من المحفوظات");
+          notify({
+            id: Date.now(),
+            title: "حدث خطأ في إزالة الدورة من المحفوظات",
+            type: "error"
+          });
         }
         if (data) {
           setProfile(data);
@@ -553,7 +549,11 @@ export default function CoursePage() {
           .single();
         if (error) {
           console.error(error);
-          Alert.alert("خطأ", "حدث خطأ في إضافة الدورة إلى المحفوظات");
+          notify({
+            id: Date.now(),
+            title: "حدث خطأ في إضافة الدورة إلى المحفوظات",
+            type: "error"
+          });
         }
         if (data) {
           setProfile(data);
@@ -701,6 +701,12 @@ export default function CoursePage() {
           />
         )}
       </View>
+      <WebPage
+        title="سياسة الخصوصية وشروط الاستخدام"
+        url="https://lerno.academy/subscribe"
+        visible={webPageVisible}
+        setVisible={setWebPageVisible}
+      />
     </SafeAreaView>
   );
 }

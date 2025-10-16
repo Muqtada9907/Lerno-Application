@@ -120,7 +120,6 @@ export default function CoursePage() {
         .single();
 
       if (courseError) {
-        console.log(courseError);
         return;
       }
 
@@ -130,7 +129,6 @@ export default function CoursePage() {
         .eq("course_id", id);
 
       if (plansError) {
-        console.log(plansError);
         setCourse(courseData);
         return;
       }
@@ -146,7 +144,6 @@ export default function CoursePage() {
           .order("order", { ascending: true });
 
         if (chaptersError) {
-          console.log(chaptersError);
         } else {
           chaptersData = chapters;
         }
@@ -165,7 +162,6 @@ export default function CoursePage() {
         .order("created_at", { ascending: true });
 
       if (videosError) {
-        console.log(videosError);
       } else {
         videosData = videos;
       }

@@ -1,4 +1,5 @@
 import Button from "@/components/Button";
+import { useNotify } from "@/components/Notifys";
 import Steps from "@/components/Steps";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
@@ -18,7 +19,6 @@ import {
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Keyboard,
   Platform,
@@ -46,6 +46,7 @@ export default function CompleteProfile({
   const [usernameStatus, setUsernameStatus] = useState<string>("empty");
   const [phone, setPhone] = useState("");
   const { user, profile, setProfile } = useStore();
+  const { notify } = useNotify();
 
   const ONE_MB = 1024 * 1024;
 
@@ -128,7 +129,11 @@ export default function CompleteProfile({
       if (Platform.OS === "ios") {
         const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (status !== "granted") {
-          alert("عذرا، يرجى السماح بالوصول الى معرض الصور للاستمرار")
+          notify({
+            id: Date.now(),
+            title: "عذرا، يرجى السماح بالوصول الى معرض الصور للاستمرار",
+            type: "error"
+          });
         }
       }
 
@@ -164,7 +169,11 @@ export default function CompleteProfile({
       setUploadedUrl(publicUrl);
     } catch (err: any) {
       console.error("Image pick/upload error", err);
-      Alert.alert("خطأ", err?.message || "فشل اختيار/رفع الصورة");
+      notify({
+        id: Date.now(),
+        title: err?.message || "فشل اختيار/رفع الصورة",
+        type: "error"
+      });
     } finally {
       setUploading(false);
     }
@@ -226,7 +235,11 @@ export default function CompleteProfile({
       }
     } catch (error) {
       console.error("Error submitting phone", error);
-      Alert.alert("خطأ", "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى");
+      notify({
+        id: Date.now(),
+        title: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى",
+        type: "error"
+      });
     }
   };
 

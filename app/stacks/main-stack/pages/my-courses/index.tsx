@@ -31,7 +31,6 @@ export default function MyCourses() {
         console.error(error);
       } else {
         setSubscriptions(data);
-        console.log(data);
       }
     } catch (error) {
       console.error(error);

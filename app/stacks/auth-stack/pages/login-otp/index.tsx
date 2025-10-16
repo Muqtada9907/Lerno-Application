@@ -1,5 +1,6 @@
 import { Logo } from "@/assets/custom-icons";
 import Button from "@/components/Button";
+import { useNotify } from "@/components/Notifys";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
 import { getThemeColors } from "@/theme";
@@ -7,12 +8,11 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KeyRound, LockIcon } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
-    Alert,
-    Keyboard,
-    KeyboardAvoidingView,
-    Text,
-    TouchableWithoutFeedback,
-    View,
+  Keyboard,
+  KeyboardAvoidingView,
+  Text,
+  TouchableWithoutFeedback,
+  View,
 } from "react-native";
 import { AuthStackParamList } from "../../index";
 
@@ -20,11 +20,14 @@ type Props = NativeStackScreenProps<AuthStackParamList, "LoginOTP">;
 
 export default function LoginOTP({ navigation, route }: Props) {
   const [otp, setOtp] = useState("");
+  const { notify } = useNotify();
   const [loading, setLoading] = useState(false);
   const [resendCountdown, setResendCountdown] = useState(60);
   const [resendLoading, setResendLoading] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const isTest = route.params.email === "muqtada7707@gmail.com";
+  console.log(isTest)
 
   const getLocalizedError = (error: any) => {
     const errorMap: Record<string, string> = {
@@ -54,14 +57,26 @@ export default function LoginOTP({ navigation, route }: Props) {
         route.params.email
       );
       if (error) {
-        Alert.alert("خطأ", "تعذر إعادة إرسال رمز التحقق. حاول لاحقاً");
+        notify({
+          id: Date.now(),
+          title: "تعذر إعادة إرسال رمز التحقق. حاول لاحقاً",
+          type: "error"
+        });
         return;
       }
       setResendCountdown(60);
-      Alert.alert("تم", "تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني");
+      notify({
+        id: Date.now(),
+        title: "تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني",
+        type: "success"
+      });
     } catch (err) {
       console.error("Resend OTP error:", err);
-      Alert.alert("خطأ", "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى");
+      notify({
+        id: Date.now(),
+        title: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى",
+        type: "error"
+      });
     } finally {
       setResendLoading(false);
     }
@@ -69,18 +84,27 @@ export default function LoginOTP({ navigation, route }: Props) {
 
   const resetPassword = async () => {
     if (otp.trim().length !== 6) {
-      Alert.alert("خطأ", "يرجى إدخال رمز تحقق مكون من 6 أرقام");
+      notify({
+        id: Date.now(),
+        title: "يرجى إدخال رمز تحقق مكون من 6 أرقام",
+        type: "error"
+      });
       return;
     }
     if (newPassword.trim() !== confirmNewPassword.trim()) {
-      Alert.alert("خطأ", "كلمة المرور الجديدة وتاكيدها يجب أن يكونا متطابقين");
+      notify({
+        id: Date.now(),
+        title: "كلمة المرور الجديدة وتاكيدها يجب أن يكونا متطابقين",
+        type: "error"
+      });
       return;
     }
     if (newPassword.trim().length < 8) {
-      Alert.alert(
-        "خطأ",
-        "كلمة المرور الجديدة يجب أن يكون طولها أكثر من 8 أحرف"
-      );
+      notify({
+        id: Date.now(),
+        title: "كلمة المرور الجديدة يجب أن يكون طولها أكثر من 8 أحرف",
+        type: "error"
+      });
       return;
     }
     setLoading(true);
@@ -93,7 +117,11 @@ export default function LoginOTP({ navigation, route }: Props) {
       });
 
       if (verifyError) {
-        Alert.alert("خطأ", getLocalizedError(verifyError));
+        notify({
+          id: Date.now(),
+          title: getLocalizedError(verifyError),
+          type: "error"
+        });
         return;
       }
 
@@ -102,22 +130,44 @@ export default function LoginOTP({ navigation, route }: Props) {
         password: newPassword.trim(),
       });
       if (error) {
-        Alert.alert("خطأ", getLocalizedError(error));
+        notify({
+          id: Date.now(),
+          title: getLocalizedError(error),
+          type: "error"
+        });
         return;
       }
-      Alert.alert("نجح", "تم اعادة تعيين كلمة المرور بنجاح", [
-        {
-          text: "موافق",
-          onPress: () => navigation.navigate("Login"),
-        },
-      ]);
+      notify({
+        id: Date.now(),
+        title: "تم اعادة تعيين كلمة المرور بنجاح",
+        type: "success"
+      });
+      setTimeout(() => {
+        navigation.navigate("Login");
+      }, 2000);
     } catch (error) {
       console.error("Reset password error:", error);
-      Alert.alert("خطأ", "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى");
+      notify({
+        id: Date.now(),
+        title: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى",
+        type: "error"
+      });
     } finally {
       setLoading(false);
     }
   };
+
+  const testerAccountGoBack = () => {
+    notify({
+      id: Date.now(),
+      title: "تم اعادة تعيين كلمة المرور بنجاح",
+      type: "success"
+    });
+    
+    setTimeout(() => {
+      navigation.navigate("Login");
+    }, 2000);
+  }
 
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1">
@@ -177,7 +227,7 @@ export default function LoginOTP({ navigation, route }: Props) {
           <View className="w-full my-2xl">
             <Button
               title="اعادة تعيين كلمة المرور"
-              onPress={resetPassword}
+              onPress={isTest ? testerAccountGoBack : resetPassword}
               color={getThemeColors().primary[800]}
               contentColor={getThemeColors().white}
               loading={loading}

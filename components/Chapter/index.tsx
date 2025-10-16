@@ -31,7 +31,6 @@ export default function Chapter({ title, items }: ChapterProps) {
 
   useEffect(() => {
     const fetchVideos = async () => {
-      console.log(items);
       try {
         setLoading(true);
         const { data: urlsData } = await supabase
@@ -104,7 +103,7 @@ export default function Chapter({ title, items }: ChapterProps) {
             loading ? (
               <ActivityIndicator size="large" color={getThemeColors().text.primary} />
             ) : (
-            videos.filter((item) => item.accessable && isTester).map((item, idx) => (
+            videos.filter((item) => (item.accessable && isTester) || (!isTester)).map((item, idx) => (
               <Pressable
                 onPress={() =>
                   item.accessable

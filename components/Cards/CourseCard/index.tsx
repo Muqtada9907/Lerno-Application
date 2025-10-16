@@ -1,5 +1,6 @@
 import { GuestStackParamList } from "@/app/stacks/guests-stack";
 import type { MainStackParamList } from "@/app/stacks/main-stack";
+import { useNotify } from "@/components/Notifys";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { useNavigation } from "@react-navigation/native";
@@ -10,7 +11,6 @@ import { Tag } from "lucide-react-native";
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   Text,
   View,
@@ -43,6 +43,7 @@ export default function Card({
 }: CardProps) {
   const navigation = useNavigation();
   const { profile, setProfile } = useStore();
+  const { notify } = useNotify();
   const [loadingBookmark, setLoadingBookmark] = useState(false);
   
   const handlePress = () => {
@@ -81,7 +82,11 @@ export default function Card({
           .single();
         if (error) {
           console.error(error);
-          Alert.alert("خطأ", "حدث خطأ في إزالة الدورة من المحفوظات");
+          notify({
+            id: Date.now(),
+            title: "حدث خطأ في إزالة الدورة من المحفوظات",
+            type: "error"
+          });
         }
         if (data) {
           setProfile(data);
@@ -95,7 +100,11 @@ export default function Card({
           .single();
         if (error) {
           console.error(error);
-          Alert.alert("خطأ", "حدث خطأ في إضافة الدورة إلى المحفوظات");
+          notify({
+            id: Date.now(),
+            title: "حدث خطأ في إضافة الدورة إلى المحفوظات",
+            type: "error"
+          });
         }
         if (data) {
           setProfile(data);
