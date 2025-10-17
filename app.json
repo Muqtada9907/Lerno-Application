@@ -10,7 +10,7 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.lerno",
+      "bundleIdentifier": "com.anonymous.lerno.academy",
       "infoPlist": {
         "CFBundleDevelopmentRegion": "en",
         "CFBundleLocalizations": [
@@ -36,7 +36,7 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ],
-      "package": "com.anonymous.lerno",
+      "package": "com.anonymous.lerno.academy",
       "softwareKeyboardLayoutMode": "resize"
     },
     "web": {
