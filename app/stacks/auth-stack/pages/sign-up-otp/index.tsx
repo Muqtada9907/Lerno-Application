@@ -107,9 +107,7 @@ export default function SignUpOTP({ navigation, route }: Props) {
                 });
                 setUser(data.user);
                 setIsVerified(true);
-                setTimeout(() => {
-                    navigation.navigate("CompleteProfile");
-                }, 2000);
+                navigation.navigate("CompleteProfile");
             }
         } catch (error) {
             console.error("OTP verification error:", error);

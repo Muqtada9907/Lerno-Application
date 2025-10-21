@@ -33,9 +33,9 @@ export default function ProfileHeader() {
             <Text className="text-text-primary text-lg">
               {user?.user_metadata.display_name}
             </Text>
-            {profile?.username.length > 0 && (
+            {profile?.username && profile.username.length > 0 && (
               <Text className="text-text-secondary text-md">
-                {profile?.username}@
+                {profile.username}@
               </Text>
             )}
           </View>

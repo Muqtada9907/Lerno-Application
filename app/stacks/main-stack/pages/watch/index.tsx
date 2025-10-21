@@ -76,7 +76,7 @@ function WatchPage() {
               index={index}
             />
           ))}
-          {mcqRows.length === 0 && <Empty message="لا يوجد اسآلة"/>}
+          {mcqRows && mcqRows.length === 0 && <Empty message="لا يوجد اسآلة"/>}
         </View>
       ),
     },

@@ -349,7 +349,7 @@ export default function LoginPage({
     <KeyboardAvoidingView behavior="padding" className="flex-1">
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <View className="items-center gap-sm flex-1">
-          <View className="flex-row flex-1 bg-primary-100 w-full justify-center items-center gap-sm">
+          <View className="flex-row flex-1 w-full justify-center items-center gap-sm">
             <Text className="text-primary-500 text-center mx-xl text-xl font-normal">
               مرحبا بعودتك.
             </Text>

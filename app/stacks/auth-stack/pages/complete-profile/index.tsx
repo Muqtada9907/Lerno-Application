@@ -42,7 +42,8 @@ export default function CompleteProfile({
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
-  const [username, setUsername] = useState<string>("");
+  const randomUsername = () => `user${Math.floor(1000000 + Math.random() * 9000000)}`;
+  const [username, setUsername] = useState<string>(randomUsername());
   const [usernameStatus, setUsernameStatus] = useState<string>("empty");
   const [phone, setPhone] = useState("");
   const { user, profile, setProfile } = useStore();
@@ -138,7 +139,7 @@ export default function CompleteProfile({
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: 'images',
         allowsEditing: true,
         aspect: [1, 1],
         quality: 1,
@@ -412,7 +413,7 @@ export default function CompleteProfile({
             currentStep={currentStep}
             prevColor={"bg-primary-800"}
             nextColor={"bg-background-secondary"}
-            className="w-full"
+            className="flex-1"
           />
         </View>
         {steps[currentStep].content}

@@ -17,6 +17,7 @@ interface itemProps {
   title: string;
   desc?: string;
   type: "error" | "warning" | "success" | "note";
+  with_timeout?: boolean | true;
 }
 
 interface NotifyContextType {
@@ -24,6 +25,7 @@ interface NotifyContextType {
   confirm: (
     props: Omit<itemProps, "type"> & { type?: itemProps["type"] }
   ) => Promise<boolean>;
+  removeItem: (id: number) => void;
 }
 
 const NotifyContext = createContext<NotifyContextType | undefined>(undefined);
@@ -52,9 +54,11 @@ export const NotifyProvider = ({ children }: NotifyProviderProps) => {
 
   const notify = (props: itemProps) => {
     setItems((prevItems) => [props, ...prevItems]);
-    setTimeout(() => {
-      removeItem(props.id);
-    }, 3000);
+    if (props.with_timeout) {
+      setTimeout(() => {
+        removeItem(props.id);
+      }, 3000);
+    }
   };
 
   const removeConfirmItem = (id: number) => {
@@ -78,7 +82,7 @@ export const NotifyProvider = ({ children }: NotifyProviderProps) => {
   };
 
   return (
-    <NotifyContext.Provider value={{ notify, confirm }}>
+    <NotifyContext.Provider value={{ notify, confirm, removeItem }}>
       {children}
       <Notifys items={items} removeItem={removeItem} />
       <Confirmation
@@ -117,9 +121,10 @@ const Notifys = ({
               .damping(75)}
             exiting={FadeOutUp.springify().damping(75)}
             layout={Layout.springify().damping(75)}
-            className="rounded-lg shadow-lg shadow-gray-500 mx-md p-md flex-row-reverse items-center gap-md"
+            className="rounded-lg shadow-lg border-[2px] shadow-gray-500 mx-md p-md flex-row-reverse items-center gap-md"
             style={{
-              backgroundColor:
+              backgroundColor: getThemeColors().background.primary,
+              borderColor:
                 item.type === "error"
                   ? getThemeColors().error
                   : item.type === "success"

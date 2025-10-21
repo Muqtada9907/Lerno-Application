@@ -6,6 +6,7 @@ import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import * as Network from "expo-network";
 import {
   BookOpen,
   Home as HomeIcon,
@@ -14,6 +15,8 @@ import {
 } from "lucide-react-native";
 import { Text } from "react-native";
 
+import { useNotify } from "@/components/Notifys";
+import { useEffect, useState } from "react";
 import CoursePage from "./pages/course-page";
 import MCQPage from "./pages/MCQ-page";
 import WatchPage from "./pages/watch";
@@ -111,6 +114,45 @@ function MainTabs() {
 
 function MainStack() {
   const themeName = useStore((state) => state.theme);
+  const { notify, removeItem } = useNotify();
+  const [connected, setConnected] = useState(false);
+
+  useEffect(() => {
+    const checkNetworkStatus = async () => {
+      try {
+        const networkState = await Network.getNetworkStateAsync();
+        setConnected(networkState.isConnected || false);
+      } catch (error) {
+        console.error("Error checking network status:", error);
+      }
+    };
+
+    checkNetworkStatus();
+
+    const interval = setInterval(checkNetworkStatus, 2000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    if (!connected) {
+      notify({
+        id: 0,
+        title: "لست متصلا",
+        type: "warning",
+        with_timeout: false,
+      });
+    } else {
+      notify({
+        id: Date.now(),
+        title: "استعدت اتصالك",
+        type: "success",
+        with_timeout: true,
+      })
+      removeItem(0)
+    }
+  }, [connected]);
+
   return (
     <Stack.Navigator
       key={`stack-${themeName}`}
