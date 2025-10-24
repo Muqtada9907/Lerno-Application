@@ -1,34 +1,53 @@
-import { ScreenRotationIcon } from "@/assets/custom-icons";
+import { BookMarkIcon } from "@/assets/custom-icons";
+import Button from "@/components/Button";
 import Chapter from "@/components/Chapter";
 import Tabs from "@/components/Tabs";
-import Tutorial from "@/components/Tutorial/Index";
-import VideoPlayer from "@/components/VideoPlayer";
+import { VideoPlayerHandle } from "@/components/VideoPlayer";
+import VideoPlayerContext from "@/components/VideoPlayer/VideoContext";
 import { supabase } from "@/hooks/supabase";
+import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
-import { useNavigation, useRoute } from "@react-navigation/native";
-import { usePreventScreenCapture } from "expo-screen-capture";
 import {
-  BookmarkIcon,
-  BookOpenIcon,
-  ChevronLeft,
-  Eye,
-  InfoIcon,
-} from "lucide-react-native";
-import { useEffect, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
+import { usePreventScreenCapture } from "expo-screen-capture";
+import { BookOpenIcon, ChevronLeft, Eye, InfoIcon } from "lucide-react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 function WatchPage() {
   usePreventScreenCapture();
-  const route = useRoute();
   const navigation = useNavigation();
+  const playerRef = useRef<VideoPlayerHandle | null>(null);
+  const [aspectRatio, setAspectRatio] = useState(16 / 9);
+  const route = useRoute();
   const { id } = route.params as { id: string };
+  const { profile, setProfile } = useStore();
+  const [loading, setLoading] = useState("video");
   const [video, setVideo] = useState<any>(null);
+  const [videoUrl, setVideoUrl] = useState<string>("");
   const [chapters, setChapters] = useState<any>(null);
   const [videos, setVideos] = useState<any>(null);
-  const [videoUrl, setVideoUrl] = useState<any>(null);
   const [activeTab, setActiveTab] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Disable gesture when in fullscreen mode
+  useFocusEffect(
+    useCallback(() => {
+      navigation.setOptions({
+        gestureEnabled: !isFullscreen,
+      });
+    }, [navigation, isFullscreen])
+  );
   const tabs = [
     {
       label: "المحتوى",
@@ -79,20 +98,47 @@ function WatchPage() {
   ];
 
   useEffect(() => {
+    const updateAspectRatio = async () => {
+      try {
+        const vInfo = await playerRef.current?.getVideoInfo();
+        if (vInfo?.videoWidth && vInfo?.videoHeight) {
+          setAspectRatio(vInfo.videoWidth / vInfo.videoHeight);
+        }
+      } catch {}
+    };
+
+    const interval = setInterval(updateAspectRatio, 1000);
+    updateAspectRatio(); // Run once immediately
+
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
     let isMounted = true;
+    let fetchedVideoData: any = null;
     const fetchData = async () => {
+      setLoading("video");
       try {
         const { data: videoData, error: videoError } = await supabase
           .from("videos")
           .select("*")
           .eq("id", id)
           .single();
+
+        const { data: videoUrlData } = await supabase
+          .from("urls")
+          .select("url")
+          .eq("video_id", id)
+          .single();
+
         if (videoError) {
           console.error("Error fetching video:", videoError.message);
         }
         if (isMounted) {
           setVideo(videoData);
+          setVideoUrl(videoUrlData?.url);
         }
+        fetchedVideoData = videoData;
 
         let courseId = videoData?.course;
         if (courseId) {
@@ -142,92 +188,148 @@ function WatchPage() {
             setChapters([]);
           }
         }
-
-        const { data: videoUrlData, error: videoUrlError } = await supabase
-          .from("urls")
-          .select("url")
-          .eq("video_id", id)
-          .single();
-
-        if (videoUrlError) {
-          console.error("Error fetching video URL:", videoUrlError.message);
-        }
-        if (isMounted) {
-          setVideoUrl(videoUrlData);
-        }
       } catch (err) {
         console.error("Unexpected error fetching video and related data:", err);
       } finally {
+        setLoading("");
+        if (profile && id) {
+          const isNewView = Array.isArray(profile.views)
+            ? !profile.views.includes(id)
+            : true;
+          if (!isNewView) return;
+          const updatedViews = Array.isArray(profile.views)
+            ? [...profile.views, id]
+            : [id];
+          try {
+            await supabase
+              .from("profiles")
+              .update({ views: updatedViews })
+              .eq("id", profile.id);
+            setProfile({ ...profile, views: updatedViews });
+            try {
+              const currentViews = Number(fetchedVideoData?.views ?? 0);
+              const nextViews = currentViews + 1;
+              const { error: viewsError } = await supabase
+                .from("videos")
+                .update({ views: nextViews })
+                .eq("id", id);
+              if (viewsError) {
+                console.error(
+                  "Error incrementing video views:",
+                  viewsError.message
+                );
+              } else {
+                setVideo((prev: any) => ({ ...prev, views: nextViews }));
+              }
+            } catch (incrementErr) {
+              console.error(
+                "Unexpected error incrementing video views:",
+                incrementErr
+              );
+            }
+          } catch (updateError) {
+            console.error("Error updating views:", updateError);
+          }
+        }
       }
     };
     fetchData();
     return () => {
       isMounted = false;
     };
-  }, [id]);
+  }, [id, profile, setProfile]);
+
+  const handleBookmark = async () => {
+    if (!profile) return;
+    if (profile.bookmark_videos?.includes(id)) {
+      // Remove bookmark
+      setLoading("bookmark");
+      const updatedBookmarks = profile.bookmark_videos.filter(
+        (vid: string) => vid !== id
+      );
+      try {
+        const { error } = await supabase
+          .from("profiles")
+          .update({ bookmark_videos: updatedBookmarks })
+          .eq("id", profile.id);
+        if (error) {
+          console.error("Error removing bookmark:", error.message);
+        } else {
+          setProfile({ ...profile, bookmark_videos: updatedBookmarks });
+        }
+      } catch (err) {
+        console.error("Unexpected error removing bookmark:", err);
+      } finally {
+        setLoading("");
+      }
+    } else {
+      // Add bookmark
+      setLoading("bookmark");
+      const updatedBookmarks = [...(profile.bookmark_videos || []), id];
+      try {
+        const { error } = await supabase
+          .from("profiles")
+          .update({ bookmark_videos: updatedBookmarks })
+          .eq("id", profile.id);
+        if (error) {
+          console.error("Error adding bookmark:", error.message);
+        } else {
+          setProfile({ ...profile, bookmark_videos: updatedBookmarks });
+        }
+      } catch (err) {
+        console.error("Unexpected error adding bookmark:", err);
+      } finally {
+        setLoading("");
+      }
+    }
+  };
 
   return (
-    <SafeAreaView edges={isFullscreen ? [] : ["bottom", "top"]} className="flex-1">
+    <SafeAreaView
+      edges={isFullscreen ? [] : ["bottom", "top"]}
+      className="flex-1"
+    >
       {!isFullscreen && (
-        <View className="flex-row-reverse items-center justify-end">
-          <Pressable
-            className="flex-row-reverse items-center p-4 bg-background-primary"
-            onPress={() => navigation.goBack()}
-          >
-            <Text className="text-text-primary text-md font-bold">العودة</Text>
-            <ChevronLeft size={24} color={getThemeColors().text.primary} />
+        <Button
+          title="عودة"
+          color={getThemeColors().background.primary}
+          className="mr-auto"
+          leftIcon={<ChevronLeft />}
+          onPress={() => navigation.goBack()}
+        />
+      )}
+      <VideoPlayerContext
+        playerRef={playerRef}
+        aspectRatio={aspectRatio}
+        videoUrl={videoUrl}
+        setFullScreen={setIsFullscreen}
+        onFullScreenChange={setIsFullscreen}
+      />
+      <ScrollView className="flex-1">
+        <View className="flex-row items-start justify-between p-md gap-md">
+          <Pressable onPress={handleBookmark}>
+            {loading === "bookmark" ? (
+              <ActivityIndicator
+                size="small"
+                color={getThemeColors().secondary}
+              />
+            ) : (
+              <BookMarkIcon
+                filled={profile?.bookmark_videos?.includes(id)}
+                color={
+                  profile?.bookmark_videos?.includes(id)
+                    ? getThemeColors().secondary
+                    : getThemeColors().text.primary
+                }
+              />
+            )}
           </Pressable>
+          <Text className="text-text-primary text-right flex-1 text-2xl font-bold">
+            {video?.title}
+          </Text>
         </View>
-      )}
-      {!isFullscreen && (
-        <Tutorial
-          title="ميزات صفحة المشاهدة"
-          content={[
-            {
-              title: "مشاهدة بوضع ملئ الشاشة",
-              icon: (
-                <ScreenRotationIcon size={32} color={getThemeColors().white} />
-              ),
-              description:
-                "يمكنك المشاهدة بوضع ملئ الشاشة عن طريق تدوير الشاشة الى الجانب",
-            },
-            {
-              title: "حفظ الفيديوهات",
-              icon: <BookmarkIcon size={32} color={getThemeColors().white} />,
-              description: "يمكنك حفظ الفيديوهات التي ترغب في مشاهدتها لاحقاً",
-            },
-          ]}
-        />
-      )}
-      <View
-        style={{
-          shadowColor: getThemeColors().background.secondary,
-          shadowOpacity: 1,
-          shadowRadius: 50,
-        }}
-        className="aspect-video"
-      >
-        <VideoPlayer
-          url={videoUrl?.url}
-          style={{
-            width: "100%",
-            height: "100%",
-            backgroundColor: getThemeColors().background.primary,
-          }}
-          isFullscreen={isFullscreen}
-          setIsFullscreen={setIsFullscreen}
-        />
-      </View>
-      {!isFullscreen && (
-        <ScrollView className="flex-1">
-          <View className="flex-row items-center justify-between p-4">
-            <Text className="text-text-primary flex-1 text-right text-2xl font-bold">
-              {video?.title}
-            </Text>
-          </View>
-          <Tabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
-        </ScrollView>
-      )}
+        <Tabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
+      </ScrollView>
     </SafeAreaView>
   );
 }

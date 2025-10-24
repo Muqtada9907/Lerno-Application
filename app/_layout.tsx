@@ -3,6 +3,7 @@ import { useStore } from "@/hooks/useStore";
 import { createCSSVariables, getThemeColors } from "@/theme";
 import * as Crypto from "expo-crypto";
 import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { vars } from "nativewind";
 import { useEffect } from "react";
@@ -35,6 +36,15 @@ export default function RootLayout() {
     }
   }, []);
 
+  // Hide splash screen after a timeout as fallback
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      SplashScreen.hideAsync();
+    }, 3000); // Hide after 3 seconds maximum
+
+    return () => clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     const deviceRandomId = Crypto.randomUUID();
     if (!deviceId) {
@@ -63,6 +73,9 @@ export default function RootLayout() {
         }
       } catch (error) {
         console.error("Error checking session:", error);
+      } finally {
+        // Hide the splash screen after session check is complete
+        SplashScreen.hideAsync();
       }
     };
 
@@ -74,6 +87,7 @@ export default function RootLayout() {
     setProfile,
     setIsVerified,
     setIsCompleteProfile,
+    setIsTester,
   ]);
 
   const themeVars = vars(createCSSVariables());

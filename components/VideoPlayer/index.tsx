@@ -1,363 +1,775 @@
-import { usePreventScreenCapture } from 'expo-screen-capture';
-import * as ScreenOrientation from 'expo-screen-orientation';
-import { X } from 'lucide-react-native';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, StatusBar, View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import WebView from 'react-native-webview';
+import React, {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+} from "react";
+import { ActivityIndicator, View } from "react-native";
+import { WebView } from "react-native-webview";
 
-interface VideoPlayerProps {
-  url?: string;
-  style?: any;
-  autoplay?: boolean;
-  muted?: boolean;
-  isFullscreen?: boolean;
-  setIsFullscreen?: (isFullscreen: boolean) => void;
-}
-
-const isBunnyUrl = (url: string) =>
-  /mediadelivery\.net|bunnycdn\.com|video\.bunnycdn\.com/.test(url || '');
-
-const toBunnyEmbedUrl = (url: string) => {
-  try {
-    const u = new URL(url);
-    const segments = u.pathname.split('/').filter(Boolean);
-    let libraryId: string | null = null;
-    let videoId: string | null = null;
-
-    if (segments.length >= 3 && (segments[0] === 'play' || segments[0] === 'embed')) {
-      libraryId = segments[1];
-      videoId = segments[2];
-    } else if (segments.length >= 2 && u.hostname.startsWith('iframe.')) {
-      libraryId = segments[0];
-      videoId = segments[1];
-    }
-
-    if (libraryId && videoId) {
-        return `https://iframe.mediadelivery.net/embed/${libraryId}/${videoId}`;
-    }
-
-    if (u.hostname.startsWith('iframe.') && segments.length >= 2) return url;
-
-    if (segments[0] === 'play' && segments.length >= 3) {
-      return `https://iframe.mediadelivery.net/embed/${segments[1]}/${segments[2]}`;
-    }
-  } catch {}
-  return url;
+type VideoPlayerProps = {
+  libraryId?: string;
+  videoId?: string;
+  onProgress?: (progress: number) => void;
+  defaultQuality?: number; // e.g., 1080, 720, 480, 360
 };
 
-const disableIOSFullscreenJS = `
-(function() {
-  try {
-    var lastTap = 0;
+export type VideoRange = { start: number; end: number };
+export type VideoTextTrack = {
+  label?: string;
+  language?: string;
+  kind?: string;
+  mode?: string;
+};
 
-    function apply(video) {
-      try { video.setAttribute('playsinline', ''); } catch(e){}
-      try { video.setAttribute('webkit-playsinline', ''); } catch(e){}
-      try { video.setAttribute('x5-playsinline', ''); } catch(e){}
-      try { video.setAttribute('controlsList', 'nodownload nofullscreen'); } catch(e){}
-      try { if (typeof video.webkitSetPresentationMode === 'function') video.webkitSetPresentationMode('inline'); } catch(e){}
+export type QualityLevel = {
+  height: number;
+  width: number;
+  bitrate: number;
+  label: string; // e.g., "1080p", "720p", "480p"
+};
 
-      try {
-        video.addEventListener('webkitpresentationmodechanged', function() {
-          try {
-            if (video.webkitPresentationMode !== 'inline' && typeof video.webkitSetPresentationMode === 'function') {
-              video.webkitSetPresentationMode('inline');
-            }
-          } catch(_){}
-        }, true);
-      } catch(e){}
+export type VideoInfo = {
+  currentTimeSeconds: number;
+  currentTimeFormatted: string;
+  durationSeconds: number;
+  durationFormatted: string;
+  progress: number; // 0..1
 
-      try {
-        video.addEventListener('webkitbeginfullscreen', function() {
-          try { if (typeof video.webkitSetPresentationMode === 'function') video.webkitSetPresentationMode('inline'); } catch(_){}
-          try { if (video.webkitExitFullscreen) video.webkitExitFullscreen(); } catch(_){}
-        }, true);
-      } catch(e){}
+  paused: boolean;
+  ended: boolean;
+  seeking: boolean;
+  volume: number; // 0..1
+  muted: boolean;
+  playbackRate: number;
+  readyState: number;
+  networkState: number;
+  videoWidth: number;
+  videoHeight: number;
+  currentSrc?: string;
 
-      // block double-tap -> fullscreen
-      try {
-        video.addEventListener('touchend', function(e) {
-          var now = Date.now();
-          if (now - lastTap < 350) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            return false;
+  buffered: VideoRange[];
+  played: VideoRange[];
+  seekable: VideoRange[];
+
+  textTracks: VideoTextTrack[];
+
+  isGradientVisible?: boolean;
+  
+  // Quality information
+  currentQuality?: QualityLevel;
+  availableQualities?: QualityLevel[];
+  autoQualityEnabled?: boolean;
+};
+
+export type VideoPlayerHandle = {
+  play: () => void;
+  pause: () => void;
+  seek: (seekPercent: number) => void;
+  getVideoInfo: () => Promise<VideoInfo>;
+  getProgress?: () => Promise<number>;
+  setQuality: (height: number) => void; // Set quality by height (e.g., 1080, 720, 480)
+  setAutoQuality: (enabled: boolean) => void; // Enable/disable auto quality
+  getAvailableQualities: () => Promise<QualityLevel[]>; // Get available quality levels
+};
+
+const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
+  (
+    {
+      libraryId = "517297",
+      videoId = "3acce3a8-bc1b-48d4-ab55-c259ad9e8058",
+      onProgress,
+      defaultQuality,
+    },
+    ref
+  ) => {
+    const webViewRef = useRef<WebView | null>(null);
+    const pendingRef = useRef<
+      Record<
+        string,
+        { resolve: (v: any) => void; reject: (e?: any) => void; timeout: any }
+      >
+    >({});
+    const [reloadKey, setReloadKey] = React.useState(0);
+    const currentQualityRef = useRef<number | null>(defaultQuality || null);
+    const autoQualityRef = useRef<boolean>(true);
+
+    const buildEmbedUrl = () => {
+      let url = `https://video.bunnycdn.com/embed/${libraryId}/${videoId}?autoplay=false&muted=false&controls=false`;
+      
+      // Add cache buster for reload
+      url += `&t=${reloadKey}`;
+      
+      return url;
+    };
+
+    const embedUrl = buildEmbedUrl();
+
+    const injectedBefore = `
+      (function() {
+        try {
+          if (window && window.HTMLVideoElement) {
+            HTMLVideoElement.prototype.webkitEnterFullscreen = function() {};
+            HTMLVideoElement.prototype.webkitEnterFullScreen = function() {};
+            Object.defineProperty(HTMLVideoElement.prototype, 'webkitSupportsFullscreen', { get: function() { return false; }, configurable: true });
           }
-          lastTap = now;
-        }, true);
-      } catch(e){}
-    }
+        } catch (e) {}
+      })();
+      true;
+    `;
 
-    function run(){
-      var vids = document.querySelectorAll('video');
-      for (var i=0; i<vids.length; i++) apply(vids[i]);
-    }
+    const injectedAfter = `
+      (function(){
+        try {
+          const post = (obj) => {
+            try { window.ReactNativeWebView.postMessage(JSON.stringify(obj)); } catch(e) {}
+          };
 
-    // hide native fullscreen button
-    try {
-      var style = document.createElement('style');
-      style.type = 'text/css';
-      style.appendChild(document.createTextNode('video::-webkit-media-controls-fullscreen-button{display:none !important;}'));
-      document.head && document.head.appendChild(style);
-    } catch(e){}
-
-    // prevent double-tap zoom being interpreted
-    try {
-      var meta = document.querySelector('meta[name="viewport"]');
-      if (!meta) { meta = document.createElement('meta'); meta.setAttribute('name','viewport'); document.head && document.head.appendChild(meta); }
-      meta.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
-    } catch(e){}
-
-    run();
-    new MutationObserver(run).
-    observe(document.documentElement, { childList: true, subtree: true });
-  } catch(e){}
-})();
-true;
-`;
-
-const VideoPlayer: React.FC<VideoPlayerProps> = ({
-  url,
-  style,
-  autoplay = false,
-  muted = false,
-  isFullscreen = false,
-  setIsFullscreen = () => {},
-}) => {
-  usePreventScreenCapture();
-
-  const insets = useSafeAreaInsets();
-  const containerRef = useRef<View>(null);
-  const [containerOffset, setContainerOffset] = useState({ x: 0, y: 0 });
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const unlockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isAndroid = Platform.OS === 'android';
-
-  const measureContainerInWindow = useCallback(() => {
-    return new Promise<{ x: number; y: number }>((resolve) => {
-      if (!containerRef.current) return resolve({ x: 0, y: 0 });
-      try {
-        // @ts-ignore measureInWindow exists at runtime
-        containerRef.current.measureInWindow((x: number, y: number) => {
-          resolve({ x, y });
-        });
-      } catch {
-        resolve({ x: 0, y: 0 });
-      }
-    });
-  }, []);
-
-  useEffect(() => {
-    let isMounted = true;
-    let subscription: ScreenOrientation.Subscription | null = null;
-
-    const enterFullscreen = async () => {
-      const coords = await measureContainerInWindow();
-      if (!isMounted) return;
-      setContainerOffset(coords);
-      setIsFullscreen(true);
-    };
-
-    const exitFullscreen = () => setIsFullscreen(false);
-
-    const handleOrientationState = (o: ScreenOrientation.Orientation) => {
-      if (!isMounted) return;
-      if (o === ScreenOrientation.Orientation.LANDSCAPE_LEFT || o === ScreenOrientation.Orientation.LANDSCAPE_RIGHT) {
-        enterFullscreen();
-      } else if (o === ScreenOrientation.Orientation.PORTRAIT_UP || o === ScreenOrientation.Orientation.PORTRAIT_DOWN) {
-        exitFullscreen();
-      }
-    };
-
-    (async () => {
-      try {
-        const current = await ScreenOrientation.getOrientationAsync();
-        handleOrientationState(current);
-      } catch {}
-      subscription = ScreenOrientation.addOrientationChangeListener(({ orientationInfo }) => {
-        handleOrientationState(orientationInfo.orientation);
-      });
-    })();
-
-    return () => {
-      isMounted = false;
-      if (subscription) ScreenOrientation.removeOrientationChangeListener(subscription);
-      if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
-    };
-  }, [measureContainerInWindow, setIsFullscreen]);
-
-  if (!url) return null;
-
-  // If it's not a Bunny URL, just open it in a WebView
-  if (!isBunnyUrl(url)) {
-    return (
-      <WebView
-        source={{ uri: url }}
-        style={[{ flex: 1, backgroundColor: 'black' }, style]}
-        allowsFullscreenVideo={false}
-        allowsInlineMediaPlayback
-        javaScriptEnabled
-        domStorageEnabled
-        startInLoadingState
-        mediaPlaybackRequiresUserAction={false}
-      />
-    );
-  }
-
-  const embedUrl = toBunnyEmbedUrl(url);
-  const queryParams = new URLSearchParams({
-    autoplay: String(autoplay),
-    muted: String(muted),
-  });
-
-  const absoluteFullscreenStyle = isFullscreen && !isAndroid
-    ? {
-        position: 'absolute' as const,
-        left: -containerOffset.x,
-        top: -containerOffset.y,
-        width: windowWidth,
-        height: windowHeight,
-        zIndex: 9999,
-        elevation: 9999,
-        backgroundColor: 'black',
-      }
-    : null;
-
-  if (isAndroid) {
-    return (
-      <>
-        <View ref={containerRef} style={[{ position: 'relative' }, style]}>
-          {!isFullscreen && (
-            <WebView
-              source={{ uri: `${embedUrl}?${queryParams.toString()}` }}
-              style={{ width: '100%', height: '100%', backgroundColor: 'black' }}
-              originWhitelist={['*']}
-              allowsFullscreenVideo={false}
-              allowsInlineMediaPlayback
-              injectedJavaScriptBeforeContentLoaded={disableIOSFullscreenJS}
-              injectedJavaScript={disableIOSFullscreenJS}
-              javaScriptEnabled
-              domStorageEnabled
-              startInLoadingState
-              mediaPlaybackRequiresUserAction={false}
-              allowsPictureInPictureMediaPlayback={false}
-            />
-          )}
-        </View>
-
-        <Modal
-          visible={!!isFullscreen}
-          presentationStyle="fullScreen"
-          animationType="none"
-          hardwareAccelerated
-          statusBarTranslucent
-          onRequestClose={async () => {
+          const detectControlsVisibility = () => {
             try {
-              await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
-            } catch {}
-            if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
-            unlockTimerRef.current = setTimeout(() => {
-              ScreenOrientation.unlockAsync().catch(() => {});
-            }, 600);
-          }}
-        >
-          <View style={{ flex: 1, backgroundColor: 'black' }}>
-            <StatusBar hidden animated />
-            <WebView
-              source={{ uri: `${embedUrl}?${queryParams.toString()}` }}
-              style={{ width: windowWidth, height: windowHeight, backgroundColor: 'black' }}
-              originWhitelist={['*']}
-              allowsFullscreenVideo={false}
-              allowsInlineMediaPlayback
-              injectedJavaScriptBeforeContentLoaded={disableIOSFullscreenJS}
-              injectedJavaScript={disableIOSFullscreenJS}
-              javaScriptEnabled
-              domStorageEnabled
-              startInLoadingState
-              mediaPlaybackRequiresUserAction={false}
-              allowsPictureInPictureMediaPlayback={false}
-            />
+              const possibleSelectors = [
+                '.plyr__controls',
+                '[class*="controls"]',
+                '[class*="control-bar"]',
+                '.vjs-control-bar',
+                '#player-controls',
+                '.player-controls'
+              ];
+              
+              let controlsElement = null;
+              for (const selector of possibleSelectors) {
+                controlsElement = document.querySelector(selector);
+                if (controlsElement) break;
+              }
+              
+              if (!controlsElement) {
+                const allElements = document.querySelectorAll('[class*="control"]');
+                for (let i = 0; i < allElements.length; i++) {
+                  if (allElements[i].offsetHeight > 0 && allElements[i].offsetWidth > 0) {
+                    controlsElement = allElements[i];
+                    break;
+                  }
+                }
+              }
+              
+              if (!controlsElement) return false;
+              
+              const style = window.getComputedStyle(controlsElement);
+              const isVisible = controlsElement.offsetHeight > 0 && 
+                                controlsElement.offsetWidth > 0 &&
+                                style.display !== 'none' &&
+                                style.visibility !== 'hidden' &&
+                                parseFloat(style.opacity) > 0;
+              
+              return isVisible;
+            } catch (e) {
+              return false;
+            }
+          };
 
-            <Pressable
-              onPress={async () => {
+          const getHlsInstance = () => {
+            // Try to find HLS.js instance
+            if (window.Hls && window.Hls.instances && window.Hls.instances.length > 0) {
+              return window.Hls.instances[0];
+            }
+            // Check for hls property on video element
+            const video = document.querySelector('video');
+            if (video && video.hls) {
+              return video.hls;
+            }
+            // Check window.hls
+            if (window.hls) {
+              return window.hls;
+            }
+            return null;
+          };
+
+          const getQualityInfo = (v) => {
+            if (!v) return { current: null, available: [], autoEnabled: true };
+            
+            try {
+              const hls = getHlsInstance();
+              
+              if (hls && hls.levels && hls.levels.length > 0) {
+                const levels = hls.levels;
+                const currentLevel = hls.currentLevel;
+                const autoLevel = hls.autoLevelEnabled;
+                
+                const available = levels.map((level, index) => ({
+                  height: level.height || 0,
+                  width: level.width || 0,
+                  bitrate: level.bitrate || 0,
+                  label: (level.height || 0) + 'p',
+                  index: index
+                }));
+                
+                const current = currentLevel >= 0 && currentLevel < levels.length
+                  ? available[currentLevel]
+                  : (available[0] || null);
+                
+                return {
+                  current: current,
+                  available: available,
+                  autoEnabled: autoLevel || currentLevel === -1
+                };
+              }
+              
+              // Fallback to video dimensions
+              if (v.videoHeight && v.videoWidth) {
+                const current = {
+                  height: v.videoHeight,
+                  width: v.videoWidth,
+                  bitrate: 0,
+                  label: v.videoHeight + 'p',
+                  index: 0
+                };
+                
+                return {
+                  current: current,
+                  available: [current],
+                  autoEnabled: true
+                };
+              }
+            } catch (e) {
+              console.error('Quality detection error:', e);
+            }
+            
+            return { current: null, available: [], autoEnabled: true };
+          };
+
+          const formatTime = (s) => {
+            if (!isFinite(s) || isNaN(s)) s = 0;
+            s = Math.max(0, Math.floor(s));
+            const hours = Math.floor(s / 3600);
+            const minutes = Math.floor((s % 3600) / 60);
+            const seconds = s % 60;
+            const pad = (n) => n < 10 ? '0' + n : '' + n;
+            if (hours > 0) return hours + ':' + pad(minutes) + ':' + pad(seconds);
+            return pad(minutes) + ':' + pad(seconds);
+          };
+
+          const collectRanges = (tr) => {
+            const arr = [];
+            try {
+              for (let i = 0; i < tr.length; i++) {
+                arr.push({ start: tr.start(i), end: tr.end(i) });
+              }
+            } catch(e) {}
+            return arr;
+          };
+
+          const computeInfo = (v) => {
+            if (!v) return null;
+            const duration = (typeof v.duration === 'number' && !isNaN(v.duration) && v.duration > 0) ? v.duration : 0;
+            const current = (typeof v.currentTime === 'number' && !isNaN(v.currentTime)) ? v.currentTime : 0;
+            const progress = duration === 0 ? 0 : Math.max(0, Math.min(1, current / duration));
+            const textTracks = [];
+            try {
+              if (v.textTracks && v.textTracks.length) {
+                for (let i = 0; i < v.textTracks.length; i++) {
+                  const t = v.textTracks[i];
+                  textTracks.push({ label: t.label || null, language: t.language || null, kind: t.kind || null, mode: t.mode || null });
+                }
+              }
+            } catch(e) {}
+            
+            const isGradientVisible = detectControlsVisibility();
+            const qualityInfo = getQualityInfo(v);
+            
+            return {
+              currentTimeSeconds: current,
+              currentTimeFormatted: formatTime(current),
+              durationSeconds: duration,
+              durationFormatted: formatTime(duration),
+              progress: progress,
+              paused: !!v.paused,
+              ended: !!v.ended,
+              seeking: !!v.seeking,
+              volume: typeof v.volume === 'number' ? v.volume : null,
+              muted: !!v.muted,
+              playbackRate: typeof v.playbackRate === 'number' ? v.playbackRate : null,
+              readyState: typeof v.readyState === 'number' ? v.readyState : null,
+              networkState: typeof v.networkState === 'number' ? v.networkState : null,
+              videoWidth: typeof v.videoWidth === 'number' ? v.videoWidth : 0,
+              videoHeight: typeof v.videoHeight === 'number' ? v.videoHeight : 0,
+              currentSrc: v.currentSrc || v.src || null,
+              buffered: collectRanges(v.buffered),
+              played: collectRanges(v.played),
+              seekable: collectRanges(v.seekable),
+              textTracks: textTracks,
+              isGradientVisible: isGradientVisible,
+              currentQuality: qualityInfo.current,
+              availableQualities: qualityInfo.available,
+              autoQualityEnabled: qualityInfo.autoEnabled
+            };
+          };
+
+          const setup = () => {
+            const v = document.querySelector('video');
+            if (!v) return;
+
+            try { v.removeAttribute('controls'); } catch(e){}
+            try { v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); } catch(e){}
+
+            try {
+              v.addEventListener('dblclick', (e) => { e.preventDefault(); e.stopPropagation(); }, { passive:false });
+              let lastTap = 0;
+              v.addEventListener('touchend', function(e){ const now = Date.now(); if (now - lastTap < 300){ e.preventDefault(); e.stopPropagation(); } lastTap = now; }, { passive:false });
+              document.addEventListener('gesturestart', function(e){ e.preventDefault(); }, { passive:false });
+            } catch(e){}
+
+            window.__rn_get_video_info_request_handler = function(requestId) {
+              try {
+                const info = computeInfo(v);
+                post({ type: 'getVideoInfoResponse', requestId: requestId, info: info });
+              } catch(e) {
+                post({ type: 'getVideoInfoResponse', requestId: requestId, error: true });
+              }
+            };
+
+            window.__rn_get_progress_request_handler = function(requestId) {
+              try {
+                const info = computeInfo(v);
+                const p = (info && typeof info.progress === 'number') ? info.progress : 0;
+                post({ type: 'getProgressResponse', requestId: requestId, progress: p });
+              } catch(e) {
+                post({ type: 'getProgressResponse', requestId: requestId, progress: 0 });
+              }
+            };
+
+            window.__rn_get_qualities_request_handler = function(requestId) {
+              try {
+                const qualityInfo = getQualityInfo(v);
+                post({ type: 'getQualitiesResponse', requestId: requestId, qualities: qualityInfo.available });
+              } catch(e) {
+                post({ type: 'getQualitiesResponse', requestId: requestId, qualities: [] });
+              }
+            };
+
+            // Quality control handlers
+            window.__rn_set_quality_handler = function(height) {
+              try {
+                const hls = getHlsInstance();
+                
+                if (hls && hls.levels && hls.levels.length > 0) {
+                  // Find the level with matching height
+                  let targetLevel = -1;
+                  for (let i = 0; i < hls.levels.length; i++) {
+                    if (hls.levels[i].height === height) {
+                      targetLevel = i;
+                      break;
+                    }
+                  }
+                  
+                  if (targetLevel >= 0) {
+                    // Disable auto quality
+                    hls.currentLevel = targetLevel;
+                    post({ type: 'qualityChanged', height: height, auto: false });
+                  } else {
+                    post({ type: 'qualityError', message: 'Quality level not found' });
+                  }
+                } else {
+                  post({ type: 'qualityError', message: 'HLS instance not available' });
+                }
+              } catch(e) {
+                post({ type: 'qualityError', message: 'Error setting quality: ' + e.message });
+                console.error('Set quality error:', e);
+              }
+            };
+
+            window.__rn_set_auto_quality_handler = function(enabled) {
+              try {
+                const hls = getHlsInstance();
+                
+                if (hls) {
+                  if (enabled) {
+                    // Enable auto quality by setting currentLevel to -1
+                    hls.currentLevel = -1;
+                    post({ type: 'qualityChanged', auto: true });
+                  } else {
+                    // Lock to current level
+                    const currentLevel = hls.currentLevel >= 0 ? hls.currentLevel : hls.levels.length - 1;
+                    hls.currentLevel = currentLevel;
+                    post({ type: 'qualityChanged', auto: false, level: currentLevel });
+                  }
+                } else {
+                  post({ type: 'qualityError', message: 'HLS instance not available' });
+                }
+              } catch(e) {
+                post({ type: 'qualityError', message: 'Error setting auto quality: ' + e.message });
+                console.error('Set auto quality error:', e);
+              }
+            };
+
+            if (!window.__rn_progress_interval) {
+              window.__rn_progress_interval = setInterval(function(){
                 try {
-                  await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
-                } catch {}
-                if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
-                unlockTimerRef.current = setTimeout(() => {
-                  ScreenOrientation.unlockAsync().catch(() => {});
-                }, 600);
-              }}
-              accessibilityLabel="Exit fullscreen"
-              style={{
-                position: 'absolute',
-                top: Math.max(insets.top, 10),
-                right: 12,
-                padding: 10,
-                borderRadius: 9999,
-                backgroundColor: 'rgba(0,0,0,0.45)',
-              }}
-              hitSlop={8}
-            >
-              <X color="#ffffff" size={22} />
-            </Pressable>
-          </View>
-        </Modal>
-      </>
+                  const info = computeInfo(v);
+                  post({ type: 'progress', progress: (info && typeof info.progress === 'number') ? info.progress : 0 });
+                } catch(e){}
+              }, 1000);
+            }
+          };
+
+          setup();
+          const observer = new MutationObserver(setup);
+          observer.observe(document, { childList: true, subtree: true });
+          setTimeout(setup, 1000);
+          setTimeout(setup, 2000);
+        } catch(e){}
+      })();
+      true;
+    `;
+
+    const injectCommand = useCallback((cmd: string) => {
+      if (!webViewRef.current) return;
+      const wrapped = `(function(){ try { ${cmd} } catch(e){ console.error('Inject error:', e); } })(); true;`;
+      // @ts-ignore
+      webViewRef.current.injectJavaScript(wrapped);
+    }, []);
+
+    useImperativeHandle(
+      ref,
+      (): VideoPlayerHandle => ({
+        play: () => {
+          const cmd = `const v = document.querySelector('video'); if (v) v.play();`;
+          injectCommand(cmd);
+        },
+        pause: () => {
+          const cmd = `const v = document.querySelector('video'); if (v) v.pause();`;
+          injectCommand(cmd);
+        },
+        seek: (seekPercent: number) => {
+          const clamped = Math.max(0, Math.min(1, seekPercent));
+          const cmd = `
+          const v = document.querySelector('video');
+          if (v && typeof v.duration === 'number' && !isNaN(v.duration)) {
+            v.currentTime = Math.min(Math.max(0, ${clamped} * v.duration), v.duration);
+          }
+        `;
+          injectCommand(cmd);
+        },
+        setQuality: (height: number) => {
+          currentQualityRef.current = height;
+          autoQualityRef.current = false;
+          const cmd = `
+            if (window && typeof window.__rn_set_quality_handler === 'function') {
+              window.__rn_set_quality_handler(${height});
+            }
+          `;
+          injectCommand(cmd);
+        },
+        setAutoQuality: (enabled: boolean) => {
+          autoQualityRef.current = enabled;
+          if (enabled) {
+            currentQualityRef.current = null;
+          }
+          const cmd = `
+            if (window && typeof window.__rn_set_auto_quality_handler === 'function') {
+              window.__rn_set_auto_quality_handler(${enabled});
+            }
+          `;
+          injectCommand(cmd);
+        },
+        getAvailableQualities: () => {
+          return new Promise<QualityLevel[]>((resolve, reject) => {
+            if (!webViewRef.current) {
+              reject(new Error("WebView not ready"));
+              return;
+            }
+            const requestId = `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+            const timeout = setTimeout(() => {
+              if (pendingRef.current[requestId]) {
+                pendingRef.current[requestId].reject(
+                  new Error("getAvailableQualities timeout")
+                );
+                delete pendingRef.current[requestId];
+              }
+            }, 3000);
+            pendingRef.current[requestId] = { resolve, reject, timeout };
+            const cmd = `
+            if (window && typeof window.__rn_get_qualities_request_handler === 'function') {
+              window.__rn_get_qualities_request_handler('${requestId}');
+            } else {
+              // Fallback: directly get qualities
+              (function(){
+                try {
+                  const v = document.querySelector('video');
+                  const getHlsInstance = () => {
+                    if (window.Hls && window.Hls.instances && window.Hls.instances.length > 0) {
+                      return window.Hls.instances[0];
+                    }
+                    if (v && v.hls) return v.hls;
+                    if (window.hls) return window.hls;
+                    return null;
+                  };
+                  const hls = getHlsInstance();
+                  const qualities = [];
+                  if (hls && hls.levels && hls.levels.length > 0) {
+                    for (let i = 0; i < hls.levels.length; i++) {
+                      qualities.push({
+                        height: hls.levels[i].height || 0,
+                        width: hls.levels[i].width || 0,
+                        bitrate: hls.levels[i].bitrate || 0,
+                        label: (hls.levels[i].height || 0) + 'p',
+                        index: i
+                      });
+                    }
+                  }
+                  window.ReactNativeWebView.postMessage(JSON.stringify({ 
+                    type: 'getQualitiesResponse', 
+                    requestId: '${requestId}', 
+                    qualities: qualities 
+                  }));
+                } catch(e) {
+                  window.ReactNativeWebView.postMessage(JSON.stringify({ 
+                    type: 'getQualitiesResponse', 
+                    requestId: '${requestId}', 
+                    qualities: [] 
+                  }));
+                }
+              })();
+            }
+          `;
+            injectCommand(cmd);
+          });
+        },
+        getVideoInfo: () => {
+          return new Promise<VideoInfo>((resolve, reject) => {
+            if (!webViewRef.current) {
+              reject(new Error("WebView not ready"));
+              return;
+            }
+            const requestId = `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+            const timeout = setTimeout(() => {
+              if (pendingRef.current[requestId]) {
+                pendingRef.current[requestId].reject(
+                  new Error("getVideoInfo timeout")
+                );
+                delete pendingRef.current[requestId];
+              }
+            }, 3000);
+            pendingRef.current[requestId] = { resolve, reject, timeout };
+            const cmd = `
+            if (window && typeof window.__rn_get_video_info_request_handler === 'function') {
+              window.__rn_get_video_info_request_handler('${requestId}');
+            } else {
+              // Fallback with inline implementation
+              (function(){
+                try {
+                  const v = document.querySelector('video');
+                  if (!v) {
+                    window.ReactNativeWebView.postMessage(JSON.stringify({ 
+                      type: 'getVideoInfoResponse', 
+                      requestId: '${requestId}', 
+                      error: true 
+                    }));
+                    return;
+                  }
+                  
+                  const formatTime = (s) => {
+                    if (!isFinite(s) || isNaN(s)) s = 0;
+                    s = Math.max(0, Math.floor(s));
+                    const hours = Math.floor(s / 3600);
+                    const minutes = Math.floor((s % 3600) / 60);
+                    const seconds = s % 60;
+                    const pad = (n) => n < 10 ? '0' + n : '' + n;
+                    if (hours > 0) return hours + ':' + pad(minutes) + ':' + pad(seconds);
+                    return pad(minutes) + ':' + pad(seconds);
+                  };
+                  
+                  const duration = (typeof v.duration === 'number' && !isNaN(v.duration) && v.duration > 0) ? v.duration : 0;
+                  const current = (typeof v.currentTime === 'number' && !isNaN(v.currentTime)) ? v.currentTime : 0;
+                  const progress = duration === 0 ? 0 : Math.max(0, Math.min(1, current / duration));
+                  
+                  const info = {
+                    currentTimeSeconds: current,
+                    currentTimeFormatted: formatTime(current),
+                    durationSeconds: duration,
+                    durationFormatted: formatTime(duration),
+                    progress: progress,
+                    paused: !!v.paused,
+                    ended: !!v.ended,
+                    seeking: !!v.seeking,
+                    volume: typeof v.volume === 'number' ? v.volume : null,
+                    muted: !!v.muted,
+                    playbackRate: typeof v.playbackRate === 'number' ? v.playbackRate : null,
+                    readyState: typeof v.readyState === 'number' ? v.readyState : null,
+                    networkState: typeof v.networkState === 'number' ? v.networkState : null,
+                    videoWidth: typeof v.videoWidth === 'number' ? v.videoWidth : 0,
+                    videoHeight: typeof v.videoHeight === 'number' ? v.videoHeight : 0,
+                    currentSrc: v.currentSrc || v.src || null,
+                    buffered: [],
+                    played: [],
+                    seekable: [],
+                    textTracks: [],
+                    isGradientVisible: false,
+                    currentQuality: v.videoHeight ? {
+                      height: v.videoHeight,
+                      width: v.videoWidth,
+                      bitrate: 0,
+                      label: v.videoHeight + 'p'
+                    } : null,
+                    availableQualities: [],
+                    autoQualityEnabled: true
+                  };
+                  
+                  window.ReactNativeWebView.postMessage(JSON.stringify({ 
+                    type: 'getVideoInfoResponse', 
+                    requestId: '${requestId}', 
+                    info: info 
+                  }));
+                } catch(e) {
+                  window.ReactNativeWebView.postMessage(JSON.stringify({ 
+                    type: 'getVideoInfoResponse', 
+                    requestId: '${requestId}', 
+                    error: true 
+                  }));
+                }
+              })();
+            }
+          `;
+            injectCommand(cmd);
+          });
+        },
+        getProgress: () => {
+          return new Promise<number>((resolve, reject) => {
+            if (!webViewRef.current) {
+              reject(new Error("WebView not ready"));
+              return;
+            }
+            const requestId = `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+            const timeout = setTimeout(() => {
+              if (pendingRef.current[requestId]) {
+                pendingRef.current[requestId].reject(
+                  new Error("getProgress timeout")
+                );
+                delete pendingRef.current[requestId];
+              }
+            }, 2000);
+            pendingRef.current[requestId] = { resolve, reject, timeout };
+            const cmd = `
+            if (window && typeof window.__rn_get_progress_request_handler === 'function') {
+              window.__rn_get_progress_request_handler('${requestId}');
+            } else {
+              // Fallback
+              (function(){
+                try {
+                  const v = document.querySelector('video');
+                  const p = (v && v.duration && !isNaN(v.duration) && v.duration !== 0) ? (v.currentTime / v.duration) : 0;
+                  window.ReactNativeWebView.postMessage(JSON.stringify({ 
+                    type: 'getProgressResponse', 
+                    requestId: '${requestId}', 
+                    progress: p 
+                  }));
+                } catch(e) {
+                  window.ReactNativeWebView.postMessage(JSON.stringify({ 
+                    type: 'getProgressResponse', 
+                    requestId: '${requestId}', 
+                    progress: 0 
+                  }));
+                }
+              })();
+            }
+          `;
+            injectCommand(cmd);
+          });
+        },
+      }),
+      [injectCommand]
+    );
+
+    const handleMessage = useCallback(
+      (event: any) => {
+        try {
+          const data = JSON.parse(event.nativeEvent.data);
+          if (!data || typeof data !== "object") return;
+
+          if (data.type === "qualityChanged") {
+            console.log("Quality changed:", data);
+            return;
+          }
+
+          if (data.type === "qualityError") {
+            console.error("Quality error:", data.message);
+            return;
+          }
+
+          if (data.type === "getQualitiesResponse" && data.requestId) {
+            const entry = pendingRef.current[data.requestId];
+            if (entry) {
+              clearTimeout(entry.timeout);
+              entry.resolve(data.qualities || []);
+              delete pendingRef.current[data.requestId];
+            }
+            return;
+          }
+
+          if (data.type === "getVideoInfoResponse" && data.requestId) {
+            const entry = pendingRef.current[data.requestId];
+            if (entry) {
+              clearTimeout(entry.timeout);
+              if (data.error) entry.reject(new Error("getVideoInfo failed"));
+              else entry.resolve(data.info);
+              delete pendingRef.current[data.requestId];
+            }
+            return;
+          }
+
+          if (data.type === "getProgressResponse" && data.requestId) {
+            const entry = pendingRef.current[data.requestId];
+            if (entry) {
+              clearTimeout(entry.timeout);
+              entry.resolve(
+                typeof data.progress === "number" ? data.progress : 0
+              );
+              delete pendingRef.current[data.requestId];
+            }
+            return;
+          }
+
+          if (data.type === "progress" && typeof data.progress === "number") {
+            if (typeof onProgress === "function") {
+              try {
+                onProgress(data.progress);
+              } catch (e) {}
+            }
+            return;
+          }
+        } catch (err) {
+          // ignore
+        }
+      },
+      [onProgress]
+    );
+
+    return (
+      <View className="flex-1 relative bg-black">
+        <WebView
+          key={reloadKey}
+          ref={webViewRef}
+          source={{ uri: embedUrl }}
+          javaScriptEnabled
+          domStorageEnabled
+          injectedJavaScriptBeforeContentLoaded={injectedBefore}
+          injectedJavaScript={injectedAfter}
+          onMessage={handleMessage}
+          allowsInlineMediaPlayback={true}
+          allowsFullscreenVideo={false}
+          mediaPlaybackRequiresUserAction={false}
+          startInLoadingState
+          renderLoading={() => (
+            <View className="absolute bg-black w-full h-full justify-center items-center">
+              <ActivityIndicator size="large" color="#fff" />
+            </View>
+          )}
+          style={{ flex: 1 }}
+        />
+      </View>
     );
   }
+);
 
-  return (
-    <View ref={containerRef} style={[{ position: 'relative' }, style, absoluteFullscreenStyle]}>
-      {isFullscreen && <StatusBar hidden animated />}
-
-      <WebView
-        source={{ uri: `${embedUrl}?${queryParams.toString()}` }}
-        style={
-          isFullscreen
-            ? { width: windowWidth, height: windowHeight, backgroundColor: 'black' }
-            : { width: '100%', height: '100%', backgroundColor: 'black' }
-        }
-        originWhitelist={['*']}
-        allowsFullscreenVideo={false}
-        allowsInlineMediaPlayback
-        injectedJavaScriptBeforeContentLoaded={disableIOSFullscreenJS}
-        injectedJavaScript={disableIOSFullscreenJS}
-        javaScriptEnabled
-        domStorageEnabled
-        startInLoadingState
-        mediaPlaybackRequiresUserAction={false}
-        allowsPictureInPictureMediaPlayback={false}
-      />
-
-      {isFullscreen && (
-        <Pressable
-          onPress={async () => {
-            try {
-              await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
-            } catch {}
-            if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
-            unlockTimerRef.current = setTimeout(() => {
-              ScreenOrientation.unlockAsync().catch(() => {});
-            }, 600);
-          }}
-          accessibilityLabel="Exit fullscreen"
-          style={{
-            position: 'absolute',
-            top: Math.max(insets.top, 10),
-            right: 12,
-            padding: 10,
-            borderRadius: 9999,
-            backgroundColor: 'rgba(0,0,0,0.45)',
-          }}
-          hitSlop={8}
-        >
-          <X color="#ffffff" size={22} />
-        </Pressable>
-      )}
-    </View>
-  );
-};
+VideoPlayer.displayName = "VideoPlayer";
 
 export default VideoPlayer;

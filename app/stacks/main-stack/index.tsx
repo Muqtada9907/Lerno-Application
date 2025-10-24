@@ -9,12 +9,14 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import * as Network from "expo-network";
 import {
   BookOpen,
+  ChevronLeft,
   Home as HomeIcon,
   Search as SearchIcon,
   User,
 } from "lucide-react-native";
 import { Text } from "react-native";
 
+import Button from "@/components/Button";
 import { useNotify } from "@/components/Notifys";
 import { useEffect, useState } from "react";
 import CoursePage from "./pages/course-page";
@@ -177,18 +179,27 @@ function MainStack() {
       <Stack.Screen
         name="CoursePage"
         component={CoursePage}
-        options={{
+        options={({ navigation }) => ({
           headerTitle: "",
-          headerBackTitle: "العودة",
+          headerLeft: () => (
+            <Button
+              title="عودة"
+              color={"transparent"}
+              className="pr-md"
+              size="small"
+              leftIcon={<ChevronLeft />}
+              onPress={() => navigation.goBack()}
+            />
+          ),
           headerRight: () => (
             <Text className="text-text-primary font-semibold text-lg px-sm">
               تفاصيل الدورة
             </Text>
           ),
           headerShown: true,
-          headerBackVisible: true,
+          headerBackVisible: false,
           headerShadowVisible: false,
-        }}
+        })}
       />
       <Stack.Screen
         name="WatchPage"

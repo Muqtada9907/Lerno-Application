@@ -47,9 +47,25 @@ export function BookMarkIcon({
   );
 }
 
-export function Logo({ color, props, size = 175 }: { color: string, props?: any, size?: number }) {
+export function Logo({
+  color,
+  props,
+  size = 175,
+}: {
+  color: string;
+  props?: any;
+  size?: number;
+}) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 163 175" preserveAspectRatio="xMidYMid meet" fill="none" color={color} {...props}>
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 163 175"
+      preserveAspectRatio="xMidYMid meet"
+      fill="none"
+      color={color}
+      {...props}
+    >
       <Path
         fill={color}
         d="M.16 14.588c0-7.732 6.268-14 14-14h30c7.732 0 14 6.268 14 14v28.013c0 .794-.067 1.587-.202 2.369l-.718 4.184a131 131 0 0 1-30.524 64.099L23 117.5 34.5 139 50 121l17.5-18a108.604 108.604 0 0 1 77.967-33h6.839C158.212 70 163 74.788 163 80.694v42.21c0 3.35-3.149 5.809-6.399 4.996a60.086 60.086 0 0 0-55.467 14.269l-18.669 17.342a52 52 0 0 1-35.39 13.901H19.16c-10.493 0-19-8.507-19-19V14.588Z"
@@ -58,7 +74,15 @@ export function Logo({ color, props, size = 175 }: { color: string, props?: any,
   );
 }
 
-export function WavingHand({ color, props, size = 24 }: { color: string, props?: any, size?: number }) {
+export function WavingHand({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  props?: any;
+  size?: number;
+}) {
   return (
     <Svg
       xmlns="http://www.w3.org/2000/svg"
@@ -86,7 +110,15 @@ export function WavingHand({ color, props, size = 24 }: { color: string, props?:
   );
 }
 
-export function ScreenRotationIcon({ color, props, size = 24 }: { color: string, props?: any, size?: number }) {
+export function ScreenRotationIcon({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  props?: any;
+  size?: number;
+}) {
   return (
     <Svg
       xmlns="http://www.w3.org/2000/svg"
@@ -102,6 +134,118 @@ export function ScreenRotationIcon({ color, props, size = 24 }: { color: string,
         strokeLinecap="round"
         strokeWidth={1.5}
         d="M2 12c.131 3.194 2.198 9.442 9.3 9.978.418.031.627.047.687-.08.06-.126-.091-.273-.393-.567l-1.356-1.32M22 12c-.131-3.193-2.198-9.442-9.3-9.978-.418-.031-.627-.047-.687.08-.06.126.091.273.393.567l1.356 1.32M8.076 13.446C6.713 12.083 6.03 11.4 6 10.585c-.03-.817.603-1.45 1.868-2.716 1.266-1.265 1.899-1.898 2.716-1.868.816.03 1.498.712 2.86 2.075l2.48 2.478c1.362 1.363 2.044 2.045 2.074 2.862.03.816-.603 1.449-1.868 2.715-1.266 1.265-1.899 1.898-2.716 1.868-.816-.03-1.498-.712-2.86-2.075l-2.48-2.478Z"
+      />
+    </Svg>
+  );
+}
+
+export function Play({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={color}
+      {...props}
+    >
+      <Path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z"
+        fill={color}
+      />
+    </Svg>
+  );
+}
+
+export function Pause({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={color}
+      {...props}
+    >
+      <Path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M6.75 5.25a.75.75 0 0 1 .75-.75H9a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75V5.25Zm7.5 0A.75.75 0 0 1 15 4.5h1.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V5.25Z"
+        fill={color}
+      />
+    </Svg>
+  );
+}
+
+export function Expand({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={color}
+      {...props}
+    >
+      <Path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M15 3.75a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0V5.56l-3.97 3.97a.75.75 0 1 1-1.06-1.06l3.97-3.97h-2.69a.75.75 0 0 1-.75-.75Zm-12 0A.75.75 0 0 1 3.75 3h4.5a.75.75 0 0 1 0 1.5H5.56l3.97 3.97a.75.75 0 0 1-1.06 1.06L4.5 5.56v2.69a.75.75 0 0 1-1.5 0v-4.5Zm11.47 11.78a.75.75 0 1 1 1.06-1.06l3.97 3.97v-2.69a.75.75 0 0 1 1.5 0v4.5a.75.75 0 0 1-.75.75h-4.5a.75.75 0 0 1 0-1.5h2.69l-3.97-3.97Zm-4.94-1.06a.75.75 0 0 1 0 1.06L5.56 19.5h2.69a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 1 1.5 0v2.69l3.97-3.97a.75.75 0 0 1 1.06 0Z"
+        fill={color}
+      />
+    </Svg>
+  );
+}
+
+export function Cog({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={color}
+      {...props}
+    >
+      <Path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 0 0-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 0 0-2.282.819l-.922 1.597a1.875 1.875 0 0 0 .432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 0 0 0 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 0 0-.432 2.385l.922 1.597a1.875 1.875 0 0 0 2.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 0 0 2.28-.819l.923-1.597a1.875 1.875 0 0 0-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 0 0 0-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 0 0-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 0 0-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 0 0-1.85-1.567h-1.843ZM12 15.75a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z"
+        fill={color}
       />
     </Svg>
   );

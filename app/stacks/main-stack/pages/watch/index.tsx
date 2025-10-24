@@ -1,24 +1,24 @@
-import { BookMarkIcon, ScreenRotationIcon } from "@/assets/custom-icons";
+import { BookMarkIcon } from "@/assets/custom-icons";
+import Button from "@/components/Button";
 import MCQCard from "@/components/Cards/MCQCard";
 import Chapter from "@/components/Chapter";
 import Empty from "@/components/Empty";
 import Tabs from "@/components/Tabs";
-import Tutorial from "@/components/Tutorial/Index";
-import VideoPlayer from "@/components/VideoPlayer";
+import { VideoPlayerHandle } from "@/components/VideoPlayer";
+import VideoPlayerContext from "@/components/VideoPlayer/VideoContext";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { usePreventScreenCapture } from "expo-screen-capture";
 import {
-  BookmarkIcon,
   BookOpenIcon,
   ChevronLeft,
   CircleQuestionMark,
   Eye,
-  InfoIcon,
+  InfoIcon
 } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -31,6 +31,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 function WatchPage() {
   usePreventScreenCapture();
   const navigation = useNavigation();
+  const playerRef = useRef<VideoPlayerHandle | null>(null);
+  const [aspectRatio, setAspectRatio] = useState(16 / 9);
   const route = useRoute();
   const { id } = route.params as { id: string };
   const { profile, setProfile } = useStore();
@@ -43,6 +45,15 @@ function WatchPage() {
   const [mcqsRows, setMcqsRows] = useState<any>(null);
   const [activeTab, setActiveTab] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Disable gesture when in fullscreen mode
+  useFocusEffect(
+    useCallback(() => {
+      navigation.setOptions({
+        gestureEnabled: !isFullscreen,
+      });
+    }, [navigation, isFullscreen])
+  );
   const tabs = [
     {
       label: "المحتوى",
@@ -76,7 +87,7 @@ function WatchPage() {
               index={index}
             />
           ))}
-          {mcqRows && mcqRows.length === 0 && <Empty message="لا يوجد اسآلة"/>}
+          {mcqRows && mcqRows.length === 0 && <Empty message="لا يوجد اسآلة" />}
         </View>
       ),
     },
@@ -110,6 +121,22 @@ function WatchPage() {
       ),
     },
   ];
+
+  useEffect(() => {
+    const updateAspectRatio = async () => {
+      try {
+        const vInfo = await playerRef.current?.getVideoInfo();
+        if (vInfo?.videoWidth && vInfo?.videoHeight) {
+          setAspectRatio(vInfo.videoWidth / vInfo.videoHeight);
+        }
+      } catch {}
+    };
+
+    const interval = setInterval(updateAspectRatio, 1000);
+    updateAspectRatio(); // Run once immediately
+
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -313,86 +340,47 @@ function WatchPage() {
 
   return (
     <SafeAreaView edges={isFullscreen ? [] : ["bottom", "top"]} className="flex-1">
-      {!isFullscreen && (
-        <View className="flex-row-reverse items-center justify-end">
-          <Pressable
-            className="flex-row-reverse items-center p-4 bg-background-primary"
-            onPress={() => navigation.goBack()}
-          >
-            <Text className="text-text-primary text-md font-bold">العودة</Text>
-            <ChevronLeft size={24} color={getThemeColors().text.primary} />
+    {!isFullscreen && (
+      <Button
+        title="عودة"
+        color={getThemeColors().background.primary}
+        className="mr-auto"
+        leftIcon={<ChevronLeft />}
+        onPress={() => navigation.goBack()}
+      />
+    )}
+      <VideoPlayerContext
+        playerRef={playerRef}
+        aspectRatio={aspectRatio}
+        videoUrl={videoUrl}
+        setFullScreen={setIsFullscreen}
+        onFullScreenChange={setIsFullscreen}
+      />
+      <ScrollView className="flex-1">
+        <View className="flex-row items-start justify-between p-md gap-md">
+          <Pressable onPress={handleBookmark}>
+            {loading === "bookmark" ? (
+              <ActivityIndicator
+                size="small"
+                color={getThemeColors().secondary}
+              />
+            ) : (
+              <BookMarkIcon
+                filled={profile?.bookmark_videos?.includes(id)}
+                color={
+                  profile?.bookmark_videos?.includes(id)
+                    ? getThemeColors().secondary
+                    : getThemeColors().text.primary
+                }
+              />
+            )}
           </Pressable>
+          <Text className="text-text-primary text-right flex-1 text-2xl font-bold">
+            {video?.title}
+          </Text>
         </View>
-      )}
-      {!isFullscreen && (
-        <Tutorial
-          title="ميزات صفحة المشاهدة"
-          content={[
-            {
-              title: "مشاهدة بوضع ملئ الشاشة",
-              icon: (
-                <ScreenRotationIcon size={32} color={getThemeColors().white} />
-              ),
-              description:
-                "يمكنك المشاهدة بوضع ملئ الشاشة عن طريق تدوير الشاشة الى الجانب",
-            },
-            {
-              title: "حفظ الفيديوهات",
-              icon: (
-                <BookmarkIcon size={32} color={getThemeColors().white} />
-              ),
-              description:
-                "يمكنك حفظ الفيديوهات التي ترغب في مشاهدتها لاحقاً",
-            },
-          ]}
-        />
-      )}
-      <View
-        style={{
-          shadowColor: getThemeColors().background.secondary,
-          shadowOpacity: 1,
-          shadowRadius: 50,
-        }}
-        className="aspect-video w-full bg-gray-500"
-      >
-        <VideoPlayer
-          url={videoUrl}
-          style={{
-            width: "100%",
-            height: "100%",
-            backgroundColor: getThemeColors().background.primary,
-          }}
-          isFullscreen={isFullscreen}
-          setIsFullscreen={setIsFullscreen}
-        />
-      </View>
-      {!isFullscreen && (
-        <ScrollView className="flex-1">
-          <View className="flex-row items-center justify-between p-4">
-            <Pressable onPress={handleBookmark}>
-              {loading === "bookmark" ? (
-                <ActivityIndicator
-                  size="small"
-                  color={getThemeColors().secondary}
-                />
-              ) : (
-                <BookMarkIcon
-                  filled={profile?.bookmark_videos?.includes(id)}
-                  color={
-                    profile?.bookmark_videos?.includes(id)
-                      ? getThemeColors().secondary
-                      : getThemeColors().text.primary
-                  }
-                />
-              )}
-            </Pressable>
-            <Text className="text-text-primary text-right text-2xl font-bold">
-              {video?.title}
-            </Text>
-          </View>
-          <Tabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
-        </ScrollView>
-      )}
+        <Tabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
+      </ScrollView>
     </SafeAreaView>
   );
 }

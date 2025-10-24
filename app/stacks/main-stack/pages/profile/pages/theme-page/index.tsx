@@ -1,6 +1,5 @@
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
-import { Slider } from "@miblanchard/react-native-slider";
 import * as Haptics from "expo-haptics";
 import { Moon, Sun } from "lucide-react-native";
 import { useState } from "react";
@@ -51,7 +50,7 @@ export default function ThemePage() {
         حجم الخط
       </Text>
       <View style={{ width: "100%", height: 40 }}>
-        <Slider
+        {/* <Slider
           value={value}
           minimumValue={1}
           maximumValue={5}
@@ -68,7 +67,7 @@ export default function ThemePage() {
           minimumTrackTintColor={getThemeColors().text.primary}
           maximumTrackTintColor={getThemeColors().text.primary}
           thumbTintColor={getThemeColors().text.primary}
-        />
+        /> */}
         <View className="flex-row gap-sm items-center justify-between bg-background-secondary rounded-lg p-sm">
           <Text className="text-text-primary text-center text-[12px]">Aa</Text>
           <Text className="text-text-primary text-center text-[14px]">Aa</Text>

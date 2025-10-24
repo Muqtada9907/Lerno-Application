@@ -306,10 +306,34 @@ export default function MCQPage() {
               <ChevronLeftIcon size={24} color={getThemeColors().white} />
             }
             onPress={handleNext}
-            className="m-xl"
-            color={getThemeColors().primary[500]}
-            contentColor={getThemeColors().white}
-            disabled={currentResult === null && selectedAnswer === null}
+            className={`m-xl  ${
+                currentResult === null
+                  ? selectedAnswer === null
+                    ? "pointer-events-none"
+                    : ""
+                  : ""
+            }`}
+            color={
+              currentResult === null
+                ? selectedAnswer === null
+                  ? getThemeColors().gray[500]
+                  : getThemeColors().primary[800]
+                : getThemeColors().primary[800]
+              }
+            contentColor={
+              currentResult === null
+                ? selectedAnswer === null
+                  ? getThemeColors().black
+                  : getThemeColors().white
+                : getThemeColors().white
+              }
+            variant={
+              currentResult === null
+                ? selectedAnswer === null
+                  ? "outlined"
+                  : "primary"
+                : "primary"
+              }
           />
         </View>
       )}
@@ -356,15 +380,15 @@ export default function MCQPage() {
                         : "bg-error"
                   }`}
                 >
-                  <Text className="text-text-primary text-lg font-semibold">
+                  <Text className="text-white text-lg font-semibold">
                     مستوى {MCQ.difficulty}
                   </Text>
                   {MCQ.difficulty === "سهل" ? (
-                    <Smile size={24} color={getThemeColors().text.primary} />
+                    <Smile size={24} color={getThemeColors().white} />
                   ) : MCQ.difficulty === "متوسط" ? (
-                    <Meh size={24} color={getThemeColors().text.primary} />
+                    <Meh size={24} color={getThemeColors().white} />
                   ) : (
-                    <Frown size={24} color={getThemeColors().text.primary} />
+                    <Frown size={24} color={getThemeColors().white} />
                   )}
                 </View>
               </View>
@@ -379,18 +403,18 @@ export default function MCQPage() {
                 return (
                   <View
                     key={index}
-                    className={`border-2 mb-sm rounded-lg p-3 ${isCorrect ? "border-success bg-success-50" : "border-error bg-error-50"}`}
+                    className={`border-[0.2px] mb-sm rounded-lg p-3 ${isCorrect ? "bg-green-50 border-success" : "bg-red-50 border-error"}`}
                   >
                     <View className="flex-row-reverse items-center justify-between mb-xs">
                       <View className="flex-row items-center gap-sm">
+                        <Text className="text-text-primary text-lg font-semibold">
+                          السؤال {index + 1}
+                        </Text>
                         {isCorrect ? (
                           <Check size={20} color={getThemeColors().success} />
                         ) : (
                           <X size={20} color={getThemeColors().error} />
                         )}
-                        <Text className="text-text-primary text-lg font-semibold">
-                          السؤال {index + 1}
-                        </Text>
                       </View>
                       <Text
                         className={`font-bold ${isCorrect ? "text-success" : "text-error"}`}

@@ -57,7 +57,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "black",
+          "backgroundColor": "#4840a3",
           "image": "./assets/images/mini-lerno-logo.png",
           "imageWidth": 100,
           "resizeMode": "contain"
@@ -95,7 +95,7 @@
     "updates": {
       "url": "https://u.expo.dev/666f0392-7a8f-4486-aca7-334d015893f2",
       "requestHeaders": {
-        "expo-channel-name": "preview"
+        "expo-channel-name": "production"
       }
     },
     "owner": "muqtada_muhsin"
