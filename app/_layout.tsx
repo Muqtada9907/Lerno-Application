@@ -11,6 +11,7 @@ import { I18nManager, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { NotifyProvider } from "@/components/Notifys";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
 
 export default function RootLayout() {
@@ -36,11 +37,10 @@ export default function RootLayout() {
     }
   }, []);
 
-  // Hide splash screen after a timeout as fallback
   useEffect(() => {
     const timer = setTimeout(() => {
       SplashScreen.hideAsync();
-    }, 3000); // Hide after 3 seconds maximum
+    }, 3000);
 
     return () => clearTimeout(timer);
   }, []);
@@ -74,7 +74,6 @@ export default function RootLayout() {
       } catch (error) {
         console.error("Error checking session:", error);
       } finally {
-        // Hide the splash screen after session check is complete
         SplashScreen.hideAsync();
       }
     };
@@ -96,28 +95,30 @@ export default function RootLayout() {
     colors.text.primary.toLowerCase() === "#ffffff" ? "light" : "dark";
 
   return (
-    <SafeAreaProvider>
-      <StatusBar
-        style={statusBarStyle}
-        backgroundColor={colors.background.primary}
-      />
-      <NotifyProvider>
-        <View style={themeVars} className="flex-1">
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              gestureEnabled: false,
-              contentStyle: {
-                backgroundColor: getThemeColors().background.primary,
-              },
-            }}
-          >
-            <Stack.Screen name="stacks/auth-stack/index" />
-            <Stack.Screen name="stacks/main-stack/index" />
-            <Stack.Screen name="stacks/guests-stack/index" />
-          </Stack>
-        </View>
-      </NotifyProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView>
+      <SafeAreaProvider>
+        <StatusBar
+          style={statusBarStyle}
+          backgroundColor={colors.background.primary}
+        />
+        <NotifyProvider>
+          <View style={themeVars} className="flex-1">
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                gestureEnabled: false,
+                contentStyle: {
+                  backgroundColor: getThemeColors().background.primary,
+                },
+              }}
+            >
+              <Stack.Screen name="stacks/auth-stack/index" />
+              <Stack.Screen name="stacks/main-stack/index" />
+              <Stack.Screen name="stacks/guests-stack/index" />
+            </Stack>
+          </View>
+        </NotifyProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

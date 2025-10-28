@@ -23,7 +23,7 @@ export default function WebPage({
             onPress={() => setVisible(false)}
             className="flex-row items-center m-md rounded-lg p-sm bg-background-secondary"
           >
-            <Text>خروج</Text>
+            <Text className="text-text-primary">خروج</Text>
             <X size={24} color={getThemeColors().text.primary} />
           </Pressable>
           <Text className="text-text-primary text-base font-semibold">{title}</Text>

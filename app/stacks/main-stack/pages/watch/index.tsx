@@ -10,7 +10,6 @@ import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
-import { usePreventScreenCapture } from "expo-screen-capture";
 import {
   BookOpenIcon,
   ChevronLeft,
@@ -29,7 +28,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 function WatchPage() {
-  usePreventScreenCapture();
+  // usePreventScreenCapture();
   const navigation = useNavigation();
   const playerRef = useRef<VideoPlayerHandle | null>(null);
   const [aspectRatio, setAspectRatio] = useState(16 / 9);
@@ -45,8 +44,6 @@ function WatchPage() {
   const [mcqsRows, setMcqsRows] = useState<any>(null);
   const [activeTab, setActiveTab] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
-
-  // Disable gesture when in fullscreen mode
   useFocusEffect(
     useCallback(() => {
       navigation.setOptions({

@@ -1,7 +1,6 @@
 import HomeStack from "@/app/stacks/main-stack/pages/home";
 import MyCourses from "@/app/stacks/main-stack/pages/my-courses";
 import ProfileStack from "@/app/stacks/main-stack/pages/profile";
-import Search from "@/app/stacks/main-stack/pages/search";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -9,25 +8,22 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import * as Network from "expo-network";
 import {
   BookOpen,
-  ChevronLeft,
   Home as HomeIcon,
-  Search as SearchIcon,
-  User,
+  User
 } from "lucide-react-native";
-import { Text } from "react-native";
 
-import Button from "@/components/Button";
+import { QuestionMarkIcon } from "@/assets/custom-icons";
 import { useNotify } from "@/components/Notifys";
 import { useEffect, useState } from "react";
 import CoursePage from "./pages/course-page";
+import MCQBankPage from "./pages/MCQ-bank";
 import MCQPage from "./pages/MCQ-page";
 import WatchPage from "./pages/watch";
 
 export type MainStackParamList = {
   MainTabs: undefined;
   Home: undefined;
-  Skills: undefined;
-  Search: undefined;
+  MCQ_Bank: undefined;
   MyCourses: undefined;
   Profile: undefined;
   CoursePage: { id: string };
@@ -80,13 +76,13 @@ function MainTabs() {
         }}
       />
       <Tab.Screen
-        name="Search"
-        component={Search}
+        name="MCQ_Bank"
+        component={MCQBankPage}
         options={{
-          title: "البحث",
+          title: "بنك الاسئلة",
           headerShown: false,
           tabBarIcon: ({ color, size }) => (
-            <SearchIcon color={color} size={size} />
+            <QuestionMarkIcon color={color} size={size} />
           ),
         }}
       />
@@ -150,8 +146,8 @@ function MainStack() {
         title: "استعدت اتصالك",
         type: "success",
         with_timeout: true,
-      })
-      removeItem(0)
+      });
+      removeItem(0);
     }
   }, [connected]);
 
@@ -179,26 +175,8 @@ function MainStack() {
       <Stack.Screen
         name="CoursePage"
         component={CoursePage}
-        options={({ navigation }) => ({
-          headerTitle: "",
-          headerLeft: () => (
-            <Button
-              title="عودة"
-              color={"transparent"}
-              className="pr-md"
-              size="small"
-              leftIcon={<ChevronLeft />}
-              onPress={() => navigation.goBack()}
-            />
-          ),
-          headerRight: () => (
-            <Text className="text-text-primary font-semibold text-lg px-sm">
-              تفاصيل الدورة
-            </Text>
-          ),
-          headerShown: true,
-          headerBackVisible: false,
-          headerShadowVisible: false,
+        options={() => ({
+          headerShown: false,
         })}
       />
       <Stack.Screen

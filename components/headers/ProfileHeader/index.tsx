@@ -39,12 +39,11 @@ export default function ProfileHeader() {
               </Text>
             )}
           </View>
-          <Image
-            source={{ uri: profile?.avatar_url }}
-            cachePolicy="memory-disk"
+          <Image source={{ uri: profile?.avatar_url }}
+            style={{ width: 56, height: 56, borderRadius: 28 }}
             contentFit="cover"
-            style={{ width: 64, height: 64, borderRadius: 32 }}
-          />
+            cachePolicy="memory-disk"
+            />
         </View>
       </TouchableOpacity>
     </RNSafeAreaView>

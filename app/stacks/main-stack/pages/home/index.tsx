@@ -1,13 +1,12 @@
 import Header from '@/components/headers/HomeHeader';
 import { getThemeColors } from '@/theme';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Text } from 'react-native';
 import Home from './home-page';
-import MCQBankPage from './MCQ-bank';
+import Search from './search';
 
 export type HomeStackParamList = {
     HomePage: undefined;
-    MCQ_Bank: undefined;
+    Search: undefined;
 };
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
@@ -39,14 +38,11 @@ export default function HomeStack() {
                 }}
             />
             <Stack.Screen
-                name="MCQ_Bank"
-                component={MCQBankPage}
+                name="Search"
+                component={Search}
                 options={{
                     headerTitle: "",
-                    headerBackTitle: "العودة",
-                    headerRight: () => <Text className="text-text-primary font-semibold text-lg px-sm">بنك الاسئلة</Text>,
-                    headerShown: true,
-                    headerBackVisible: true,
+                    headerShown: false,
                 }}
             />
         </Stack.Navigator>

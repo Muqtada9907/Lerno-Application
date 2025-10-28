@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useRef } from "react";
-import { LayoutAnimation, View, ViewProps } from "react-native";
+import React, { memo, useMemo } from "react";
+import { ViewProps } from "react-native";
+import Animated, { Easing, Layout, LinearTransition } from "react-native-reanimated";
 
 type LayoutPreset = "easeInEaseOut" | "linear" | "spring";
 
@@ -10,50 +11,33 @@ type LayoutListProps = ViewProps & {
   enabled?: boolean;
 };
 
-export default function LayoutList({
+function LayoutList({
   dependencies = [],
   preset = "easeInEaseOut",
   children,
   enabled = true,
   ...viewProps
 }: LayoutListProps) {
-  const childrenCount = React.Children.count(children);
-  const prevCountRef = useRef(childrenCount);
-  const prevDepsRef = useRef<string>("");
-
-  const depsKey = useMemo(() => JSON.stringify(dependencies), [dependencies]);
-
-  // Handle layout animation when children count changes
-  useEffect(() => {
-    if (!enabled) return;
-    
-    if (prevCountRef.current !== childrenCount) {
-      try {
-        LayoutAnimation.configureNext(LayoutAnimation.Presets[preset]);
-        prevCountRef.current = childrenCount;
-      } catch (error) {
-        console.warn("LayoutAnimation failed:", error);
-      }
+  // Map preset to a Reanimated layout transition
+  const layoutTransition = useMemo(() => {
+    switch (preset) {
+      case "linear":
+        return LinearTransition.duration(200).easing(Easing.linear);
+      case "spring":
+        return Layout.springify().damping(18).stiffness(220);
+      case "easeInEaseOut":
+      default:
+        return Layout.duration(250).easing(Easing.inOut(Easing.quad));
     }
-  }, [childrenCount, preset, enabled]);
-
-  // Handle layout animation when dependencies change
-  useEffect(() => {
-    if (!enabled || prevDepsRef.current === depsKey) return;
-    
-    try {
-      LayoutAnimation.configureNext(LayoutAnimation.Presets[preset]);
-      prevDepsRef.current = depsKey;
-    } catch (error) {
-      console.warn("LayoutAnimation failed:", error);
-    }
-  }, [depsKey, preset, enabled]);
+  }, [preset]);
 
   return (
-    <View {...viewProps}>
+    <Animated.View {...viewProps} layout={enabled ? layoutTransition : undefined}>
       {children}
-    </View>
+    </Animated.View>
   );
 }
+
+export default memo(LayoutList);
 
 

@@ -4,14 +4,11 @@ import { getThemeColors } from "@/theme";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import {
-    ChevronLeft,
-    Home as HomeIcon,
-    Search as SearchIcon,
-    UserIcon,
+  Home as HomeIcon,
+  Search as SearchIcon,
+  UserIcon
 } from "lucide-react-native";
-import { Text } from "react-native";
 
-import Button from "@/components/Button";
 import CoursePage from "./pages/course-page";
 import Profile from "./pages/profile";
 import WatchPage from "./pages/watch";
@@ -122,26 +119,9 @@ function GuestStack() {
       <Stack.Screen
         name="CoursePage"
         component={CoursePage}
-        options={({ navigation }) => ({
+        options={() => ({
           headerTitle: "",
-          headerLeft: () => (
-            <Button
-              title="عودة"
-              color={"transparent"}
-              className="pr-md"
-              size="small"
-              leftIcon={<ChevronLeft />}
-              onPress={() => navigation.goBack()}
-            />
-          ),
-          headerRight: () => (
-            <Text className="text-text-primary font-semibold text-lg px-sm">
-              تفاصيل الدورة
-            </Text>
-          ),
-          headerShown: true,
-          headerBackVisible: false,
-          headerShadowVisible: false,
+          headerShown: false,
         })}
       />
       <Stack.Screen

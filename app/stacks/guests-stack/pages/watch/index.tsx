@@ -1,4 +1,3 @@
-import { BookMarkIcon } from "@/assets/custom-icons";
 import Button from "@/components/Button";
 import Chapter from "@/components/Chapter";
 import Tabs from "@/components/Tabs";
@@ -16,11 +15,9 @@ import { usePreventScreenCapture } from "expo-screen-capture";
 import { BookOpenIcon, ChevronLeft, Eye, InfoIcon } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
-  Pressable,
   ScrollView,
   Text,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -239,51 +236,6 @@ function WatchPage() {
     };
   }, [id, profile, setProfile]);
 
-  const handleBookmark = async () => {
-    if (!profile) return;
-    if (profile.bookmark_videos?.includes(id)) {
-      // Remove bookmark
-      setLoading("bookmark");
-      const updatedBookmarks = profile.bookmark_videos.filter(
-        (vid: string) => vid !== id
-      );
-      try {
-        const { error } = await supabase
-          .from("profiles")
-          .update({ bookmark_videos: updatedBookmarks })
-          .eq("id", profile.id);
-        if (error) {
-          console.error("Error removing bookmark:", error.message);
-        } else {
-          setProfile({ ...profile, bookmark_videos: updatedBookmarks });
-        }
-      } catch (err) {
-        console.error("Unexpected error removing bookmark:", err);
-      } finally {
-        setLoading("");
-      }
-    } else {
-      // Add bookmark
-      setLoading("bookmark");
-      const updatedBookmarks = [...(profile.bookmark_videos || []), id];
-      try {
-        const { error } = await supabase
-          .from("profiles")
-          .update({ bookmark_videos: updatedBookmarks })
-          .eq("id", profile.id);
-        if (error) {
-          console.error("Error adding bookmark:", error.message);
-        } else {
-          setProfile({ ...profile, bookmark_videos: updatedBookmarks });
-        }
-      } catch (err) {
-        console.error("Unexpected error adding bookmark:", err);
-      } finally {
-        setLoading("");
-      }
-    }
-  };
-
   return (
     <SafeAreaView
       edges={isFullscreen ? [] : ["bottom", "top"]}
@@ -307,23 +259,6 @@ function WatchPage() {
       />
       <ScrollView className="flex-1">
         <View className="flex-row items-start justify-between p-md gap-md">
-          <Pressable onPress={handleBookmark}>
-            {loading === "bookmark" ? (
-              <ActivityIndicator
-                size="small"
-                color={getThemeColors().secondary}
-              />
-            ) : (
-              <BookMarkIcon
-                filled={profile?.bookmark_videos?.includes(id)}
-                color={
-                  profile?.bookmark_videos?.includes(id)
-                    ? getThemeColors().secondary
-                    : getThemeColors().text.primary
-                }
-              />
-            )}
-          </Pressable>
           <Text className="text-text-primary text-right flex-1 text-2xl font-bold">
             {video?.title}
           </Text>

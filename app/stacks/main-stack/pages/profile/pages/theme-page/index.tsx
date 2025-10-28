@@ -2,12 +2,15 @@ import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import * as Haptics from "expo-haptics";
 import { Moon, Sun } from "lucide-react-native";
-import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 export default function ThemePage() {
   const { theme, setTheme, fontSizePreset, setFontSizePreset } = useStore();
-  const [value, setValue] = useState(fontSizePreset ?? 3);
+
+  const handleFontSizePreset = (preset: number) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    setFontSizePreset(preset);
+  };
 
   return (
     <View className="flex-1 p-md items-end">
@@ -49,32 +52,22 @@ export default function ThemePage() {
       <Text className="text-text-primary text-lg font-bold mb-sm mt-lg">
         حجم الخط
       </Text>
-      <View style={{ width: "100%", height: 40 }}>
-        {/* <Slider
-          value={value}
-          minimumValue={1}
-          maximumValue={5}
-          step={1}
-          onValueChange={(value) => setValue(value[0])}
-          onSlidingComplete={(finalValue) => {
-            const idx = Array.isArray(finalValue) ? finalValue[0] : finalValue;
-            if (idx !== fontSizePreset) {
-              setFontSizePreset(idx);
-            }
-          }}
-          thumbStyle={{backgroundColor: getThemeColors().text.primary}}
-          trackStyle={{backgroundColor: getThemeColors().text.primary}}
-          minimumTrackTintColor={getThemeColors().text.primary}
-          maximumTrackTintColor={getThemeColors().text.primary}
-          thumbTintColor={getThemeColors().text.primary}
-        /> */}
-        <View className="flex-row gap-sm items-center justify-between bg-background-secondary rounded-lg p-sm">
+      <View className="flex-row gap-sm items-center justify-between bg-background-secondary rounded-lg p-sm">
+        <Pressable onPress={() => handleFontSizePreset(1)} className={`flex-1 p-md rounded-lg ${fontSizePreset === 1 ? "bg-secondary" : ""}`}>
           <Text className="text-text-primary text-center text-[12px]">Aa</Text>
+        </Pressable>
+        <Pressable onPress={() => handleFontSizePreset(2)} className={`flex-1 p-md rounded-lg ${fontSizePreset === 2 ? "bg-secondary" : ""}`}>
           <Text className="text-text-primary text-center text-[14px]">Aa</Text>
+        </Pressable>
+        <Pressable onPress={() => handleFontSizePreset(3)} className={`flex-1 p-md rounded-lg ${fontSizePreset === 3 ? "bg-secondary" : ""}`}>
           <Text className="text-text-primary text-center text-[16px]">Aa</Text>
+        </Pressable>
+        <Pressable onPress={() => handleFontSizePreset(4)} className={`flex-1 p-md rounded-lg ${fontSizePreset === 4 ? "bg-secondary" : ""}`}>
           <Text className="text-text-primary text-center text-[18px]">Aa</Text>
+        </Pressable>
+        <Pressable onPress={() => handleFontSizePreset(5)} className={`flex-1 p-md rounded-lg ${fontSizePreset === 5 ? "bg-secondary" : ""}`}>
           <Text className="text-text-primary text-center text-[20px]">Aa</Text>
-        </View>
+        </Pressable>
       </View>
     </View>
   );

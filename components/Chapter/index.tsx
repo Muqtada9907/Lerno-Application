@@ -14,6 +14,7 @@ import {
 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import Animated, { FadeIn, FadeOut, Layout } from "react-native-reanimated";
 
 interface ChapterProps {
   title: string;
@@ -59,7 +60,7 @@ export default function Chapter({ title, items }: ChapterProps) {
       }
     };
     fetchVideos();
-  }, []);
+  }, [items]);
 
   return (
     <View>
@@ -93,45 +94,57 @@ export default function Chapter({ title, items }: ChapterProps) {
           />
         )}
       </Pressable>
-      {expanded && (
-        <View className="gap-md">
-          {items.length === 0 ? (
-            <Text className="text-text-secondary text-lg text-center py-xs">
-              لا يوجد عناصر
-            </Text>
-          ) : (
-            loading ? (
-              <ActivityIndicator size="large" color={getThemeColors().text.primary} />
+        {expanded && (
+          <Animated.View
+            entering={FadeIn.duration(300)}
+            exiting={FadeOut.duration(200)}
+            layout={Layout.springify().damping(100)}
+            className="gap-md overflow-hidden"
+          >
+            {items.length === 0 ? (
+              <Text className="text-text-secondary text-lg text-center py-xs">
+                لا يوجد عناصر
+              </Text>
             ) : (
-            videos.filter((item) => (item.accessable && isTester) || (!isTester)).map((item, idx) => (
-              <Pressable
-                onPress={() =>
-                  item.accessable
-                    ? navigation.navigate("WatchPage", { id: item.id })
-                    : null
-                }
-                key={item.id || idx}
-                className="flex-row items-center justify-end gap-sm p-4 mx-sm bg-background-tertiary rounded-lg"
-              >
-                {!item.accessable ? (
-                  <Lock color={getThemeColors().text.primary} size={20} />
-                ) : profile?.views?.includes(item.id) ? (
-                  <CheckCircleIcon color={getThemeColors().success} size={20} />
-                ) : (
-                  <ChevronLeft
-                    color={getThemeColors().text.primary}
-                    size={20}
-                  />
-                )}
-                <Text className="text-text-primary text-lg text-right flex-1">
-                  {item.title || String(item)}
-                </Text>
-                <VideoIcon color={getThemeColors().text.primary} size={20} />
-              </Pressable>
-            )))
-          )}
-        </View>
-      )}
+              loading ? (
+                <ActivityIndicator size="large" color={getThemeColors().text.primary} />
+              ) : (
+                videos.filter((item) => (item.accessable && isTester) || (!isTester)).map((item, idx) => (
+                  <Animated.View
+                    key={item.id || idx}
+                    entering={FadeIn.delay(idx * 50).duration(300)}
+                    exiting={FadeOut.duration(200)}
+                    layout={Layout.springify().damping(100)}
+                  >
+                    <Pressable
+                      onPress={() =>
+                        item.accessable
+                          ? navigation.navigate("WatchPage", { id: item.id })
+                          : null
+                      }
+                      className="flex-row items-center justify-end gap-sm p-4 mx-sm bg-background-tertiary rounded-lg"
+                    >
+                      {!item.accessable ? (
+                        <Lock color={getThemeColors().text.primary} size={20} />
+                      ) : profile?.views?.includes(item.id) ? (
+                        <CheckCircleIcon color={getThemeColors().success} size={20} />
+                      ) : (
+                        <ChevronLeft
+                          color={getThemeColors().text.primary}
+                          size={20}
+                        />
+                      )}
+                      <Text className="text-text-primary text-lg text-right flex-1">
+                        {item.title || String(item)}
+                      </Text>
+                      <VideoIcon color={getThemeColors().text.primary} size={20} />
+                    </Pressable>
+                  </Animated.View>
+                ))
+              )
+            )}
+          </Animated.View>
+        )}
     </View>
   );
 }

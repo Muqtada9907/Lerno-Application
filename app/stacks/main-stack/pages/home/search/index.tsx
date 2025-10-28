@@ -1,9 +1,11 @@
+import Button from "@/components/Button";
 import Card from "@/components/Cards/CourseCard";
 import Empty from "@/components/Empty";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
 import { getThemeColors } from "@/theme";
-import { Book, Brain, SearchIcon } from "lucide-react-native";
+import { useNavigation } from "@react-navigation/native";
+import { Book, Brain, ChevronLeft, SearchIcon } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -17,6 +19,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Search() {
+  const navigation = useNavigation();
   const [search, setSearch] = useState("");
   const [searchType, setSearchType] = useState("الكل");
   const [allResults, setAllResults] = useState<any[]>([]); 
@@ -130,9 +133,17 @@ export default function Search() {
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <SafeAreaView edges={["top"]} className="flex-1">
+        <View className="flex-row gap-sm items-end justify-between mx-md">
+          <Button
+            title="عودة"
+            color="transparent"
+            leftIcon={<ChevronLeft color={getThemeColors().text.primary} />}
+            onPress={() => navigation.goBack()}
+          />
         <Text className="text-text-primary text-2xl text-right mx-xl mt-lg mb-sm font-bold">
           البحث
         </Text>
+        </View>
         <View className="mx-md">
           <Input
             placeholder="ابحث عن الكورس..."

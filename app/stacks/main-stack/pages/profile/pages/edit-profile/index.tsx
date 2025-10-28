@@ -7,17 +7,17 @@ import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { useNavigation } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
-import * as ImagePicker from "expo-image-picker";
+import { Image } from "expo-image";
 import {
   AtSign,
-  Camera,
   GlobeIcon,
   MapPinIcon,
   PhoneIcon,
   UserIcon,
 } from "lucide-react-native";
-import { useCallback, useMemo, useState } from "react";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import Animated, { Easing, Layout, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 export default function EditProfile() {
   const navigation = useNavigation();
@@ -36,9 +36,9 @@ export default function EditProfile() {
       name: user?.user_metadata?.display_name ?? "",
       phone: user?.user_metadata?.phone ?? "",
       username: profile?.username ?? "",
-      avatar_url: profile?.avatar_url ?? "",
       country: profile?.country ?? "",
       governorate: profile?.governorate ?? "",
+      avatar_url: profile?.avatar_url ?? "",
     }),
     [profile, user]
   );
@@ -51,6 +51,36 @@ export default function EditProfile() {
   }>({});
   const [loading, setLoading] = useState(false);
 
+  // Avatar size animation setup
+  const maleUrl = "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/avatars/MaleCharacter.png";
+  const femaleUrl = "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/avatars/femaleCharacter.png";
+
+  const maleProgress = useSharedValue(form.avatar_url === maleUrl ? 1 : 0);
+  const femaleProgress = useSharedValue(form.avatar_url === femaleUrl ? 1 : 0);
+
+  useEffect(() => {
+    maleProgress.value = withTiming(form.avatar_url === maleUrl ? 1 : 0, {
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+    });
+    femaleProgress.value = withTiming(form.avatar_url === femaleUrl ? 1 : 0, {
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [form.avatar_url, maleProgress, femaleProgress]);
+
+  const AnimatedImage = Animated.createAnimatedComponent(Image);
+
+  const maleImageStyle = useAnimatedStyle(() => {
+    const size = 100 + maleProgress.value * 50; // 100 -> 150
+    return { width: size, height: size, borderRadius: size / 2 } as const;
+  });
+
+  const femaleImageStyle = useAnimatedStyle(() => {
+    const size = 100 + femaleProgress.value * 50; // 100 -> 150
+    return { width: size, height: size, borderRadius: size / 2 } as const;
+  });
+
   const hasChanges = useMemo(() => {
     return (
       form.name !== initialForm.name ||
@@ -61,35 +91,6 @@ export default function EditProfile() {
       form.governorate !== initialForm.governorate
     );
   }, [form, initialForm]);
-
-  const pickAvatarFromLibrary = useCallback(async () => {
-    try {
-      const permission =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (permission.status !== "granted") {
-        console.warn("Media library permission not granted");
-        return;
-      }
-
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: "images",
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.8,
-        exif: false,
-        selectionLimit: 1,
-      });
-
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        const selected = result.assets[0];
-        if (selected.uri) {
-          setForm((prev) => ({ ...prev, avatar_url: selected.uri }));
-        }
-      }
-    } catch (error) {
-      console.warn("Failed to pick image", error);
-    }
-  }, []);
 
   const validate = useCallback((current: typeof form) => {
     const nextErrors: { name?: string; username?: string; phone?: string } = {};
@@ -107,41 +108,6 @@ export default function EditProfile() {
     return Object.keys(nextErrors).length === 0;
   }, []);
 
-  const uploadAvatarIfNeeded = useCallback(async (): Promise<string | null> => {
-    try {
-      const uri = form.avatar_url;
-      const currentRemote = profile?.avatar_url ?? null;
-      if (!uri) return currentRemote;
-      if (uri.startsWith("http")) return uri; // already remote
-      if (!user?.id) return currentRemote;
-
-      const fileResponse = await fetch(uri);
-      const arrayBuffer = await fileResponse.arrayBuffer();
-
-      const lower = uri.toLowerCase();
-      const isPng = lower.endsWith(".png");
-      const isWebp = lower.endsWith(".webp");
-      const ext = isPng ? "png" : isWebp ? "webp" : "jpg";
-      const contentType = isPng
-        ? "image/png"
-        : isWebp
-          ? "image/webp"
-          : "image/jpeg";
-
-      const path = `${user.id}/${Date.now()}.${ext}`;
-      const { error: uploadError } = await supabase.storage
-        .from("avatars")
-        .upload(path, arrayBuffer, { contentType, upsert: true });
-      if (uploadError) throw uploadError;
-
-      const { data } = supabase.storage.from("avatars").getPublicUrl(path);
-      return data.publicUrl ?? currentRemote;
-    } catch (e) {
-      console.warn("Avatar upload failed:", e);
-      return profile?.avatar_url ?? null;
-    }
-  }, [form.avatar_url, profile?.avatar_url, user?.id]);
-
   const handleSave = useCallback(async () => {
     if (loading) return;
     const isValid = validate(form);
@@ -156,8 +122,6 @@ export default function EditProfile() {
     try {
       setLoading(true);
 
-      const avatarPublicUrl = await uploadAvatarIfNeeded();
-
       const updateAuthPromise = supabase.auth.updateUser({
         data: {
           display_name: form.name || "",
@@ -169,9 +133,9 @@ export default function EditProfile() {
         .from("profiles")
         .update({
           username: form.username || null,
-          avatar_url: avatarPublicUrl || null,
           country: form.country || null,
           governorate: form.governorate || null,
+          avatar_url: form.avatar_url || null,
         })
         .eq("id", user?.id)
         .select("*")
@@ -208,13 +172,13 @@ export default function EditProfile() {
     }
   }, [
     form,
-    uploadAvatarIfNeeded,
     setUser,
     setProfile,
     navigation,
     user?.id,
     loading,
     validate,
+    notify,
   ]);
 
   const handleCancel = useCallback(() => {
@@ -248,7 +212,15 @@ export default function EditProfile() {
         navigation.navigate("stacks/auth-stack/index" as never);
       }, 2000);
     }
-  }, [navigation]);
+  }, [
+    navigation,
+    confirm,
+    user?.id,
+    setUser,
+    setProfile,
+    setIsVerified,
+    setIsCompleteProfile,
+  ]);
 
   return (
     <ScrollView
@@ -256,27 +228,34 @@ export default function EditProfile() {
       contentContainerStyle={{ paddingVertical: 24 }}
     >
       <View className="flex-1 items-stretch justify-start px-sm pb-8 gap-md">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="تغيير الصورة الشخصية"
-          accessibilityHint="افتح معرض الصور لتحديث الصورة الشخصية"
-          onPress={pickAvatarFromLibrary}
-          className="self-center"
-        >
-          <View className="w-40 mt-8 mb-6 aspect-square rounded-full overflow-hidden bg-background-secondary relative border-2 border-primary-700">
-            {form.avatar_url ? (
-              <Image
-                source={{ uri: form.avatar_url }}
-                className="w-full h-full"
+        <View className="flex-row items-center justify-center gap-sm">
+          <Pressable
+            onPress={() => setForm((prev) => ({ ...prev, avatar_url: maleUrl }))}
+          >
+            <Animated.View layout={Layout.springify().damping(18).stiffness(220)}>
+              <AnimatedImage
+                source={{ uri: maleUrl }}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+                style={maleImageStyle}
+                blurRadius={form.avatar_url === maleUrl ? 0 : 200}
               />
-            ) : (
-              <View className="bg-gray-700 w-full h-full" />
-            )}
-            <View className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/40 rounded-full p-4">
-              <Camera size={32} color={getThemeColors().white} />
-            </View>
-          </View>
-        </Pressable>
+            </Animated.View>
+          </Pressable>
+
+          <Pressable onPress={() => setForm((prev) => ({ ...prev, avatar_url: femaleUrl }))}>
+            <Animated.View layout={Layout.springify().damping(18).stiffness(220)}>
+              <AnimatedImage
+                source={{ uri: femaleUrl }}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+                style={femaleImageStyle}
+                blurRadius={form.avatar_url === femaleUrl ? 0 : 200}
+              />
+            </Animated.View>
+          </Pressable>
+        </View>
+
         <Text className="w-full text-right text-text-primary text-xl font-semibold mb-xs">
           عام
         </Text>
