@@ -1,5 +1,6 @@
 import { Accordion } from "@/components/Accordion";
 import MCQCard from "@/components/Cards/MCQCard";
+import CText from "@/components/CustomTextCom";
 import LayoutList from "@/components/LayoutList";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
@@ -21,9 +22,8 @@ import {
   Platform,
   RefreshControl,
   ScrollView,
-  Text,
   UIManager,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -100,9 +100,9 @@ function MCQBankPage() {
     <SafeAreaView edges={["top"]} className="flex-1">
       <View className="flex-row items-center gap-sm mx-xl mt-lg mb-sm ">
         <View className="flex-1">
-          <Text className="text-text-primary text-right text-xl font-semibold">
+          <CText className="text-text-primary text-right text-xl font-semibold">
             بنك الأسئلة
-          </Text>
+          </CText>
         </View>
         <MessageCircleQuestion
           size={36}
@@ -173,11 +173,11 @@ function MCQBankPage() {
                   }
                   style={{ marginLeft: 4, marginRight: 2 }}
                 />
-                <Text
+                <CText
                   className={`text-sm font-semibold text-center ${type === "الكل" ? "text-text-dark" : "text-text-primary"}`}
                 >
                   الكل
-                </Text>
+                </CText>
               </View>
               <View
                 className={`rounded-lg gap-sm py-md flex-1 flex-col items-center justify-center ${type === "أكاديمي" ? "bg-secondary" : "bg-background-secondary"}`}
@@ -197,11 +197,11 @@ function MCQBankPage() {
                   }
                   style={{ marginLeft: 4, marginRight: 2 }}
                 />
-                <Text
+                <CText
                   className={`text-sm font-semibold text-center ${type === "أكاديمي" ? "text-text-dark" : "text-text-primary"}`}
                 >
                   الاكاديمية
-                </Text>
+                </CText>
               </View>
               <View
                 className={`rounded-lg gap-sm py-md flex-1 flex-col items-center justify-center ${type === "مهارات" ? "bg-secondary" : "bg-background-secondary"}`}
@@ -221,18 +221,18 @@ function MCQBankPage() {
                   }
                   style={{ marginLeft: 4, marginRight: 2 }}
                 />
-                <Text
+                <CText
                   className={`text-sm font-semibold text-center ${type === "مهارات" ? "text-text-dark" : "text-text-primary"}`}
                 >
                   المهارات
-                </Text>
+                </CText>
               </View>
             </LayoutList>
           </>
         )}
-        <Text className="text-text-secondary mx-md mt-sm text-right text-sm font-semibold">
+        <CText className="text-text-secondary mx-md mt-sm text-right text-sm font-semibold">
           الكورسات: {coursesToRender.length}
-        </Text>
+        </CText>
         {loading && (
           <View className="items-center h-full justify-center">
             <ActivityIndicator />
@@ -282,13 +282,13 @@ function MCQBankPage() {
                       />
                     }
                     leftContent={
-                      <Text
+                      <CText
                         className={`text-sm font-semibold ${courseMCQs.length > 0 ? "text-text-primary" : "text-gray-500"}`}
                       >
                         {courseMCQs.length > 0
                           ? courseMCQs.length
                           : "لا يوجد أسئلة"}
-                      </Text>
+                      </CText>
                     }
                   >
                     {mcqsForDisplay.map((mcq: any, index: number) => (
@@ -302,9 +302,9 @@ function MCQBankPage() {
                       />
                     ))}
                     {mcqsForDisplay.length === 0 && (
-                      <Text className="text-text-secondary text-sm text-center font-semibold">
+                      <CText className="text-text-secondary text-sm text-center font-semibold">
                         لا يوجد أسئلة
-                      </Text>
+                      </CText>
                     )}
                   </Accordion>
                 </LayoutList>
@@ -312,9 +312,9 @@ function MCQBankPage() {
             })}
         {!loading && coursesToRender.length === 0 && (
           <View className="items-center mt-lg">
-            <Text className="text-text-secondary text-sm font-semibold">
+            <CText className="text-text-secondary text-sm font-semibold">
               لا توجد نتائج مطابقة
-            </Text>
+            </CText>
           </View>
         )}
       </ScrollView>

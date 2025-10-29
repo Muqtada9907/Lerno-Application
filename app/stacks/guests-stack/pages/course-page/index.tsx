@@ -1,5 +1,6 @@
 import Button from "@/components/Button";
 import Chapter from "@/components/Chapter";
+import CText from "@/components/CustomTextCom";
 import Empty from "@/components/Empty";
 import Tabs from "@/components/Tabs";
 import { supabase } from "@/hooks/supabase";
@@ -24,7 +25,6 @@ import { useCallback, useEffect, useState } from "react";
 import {
   RefreshControl,
   ScrollView,
-  Text,
   View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -107,7 +107,7 @@ export default function CoursePage() {
           <View className="flex-row-reverse items-center gap-sm">
             <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
               <Eye size={24} color={getThemeColors().text.primary} />
-              <Text className="text-text-primary text-lg font-bold mb-1">
+              <CText className="text-text-primary text-lg font-bold mb-1">
                 {(videos && videos.length > 0
                   ? videos.reduce(
                       (acc: number, video: any) => acc + (video.views || 0),
@@ -115,13 +115,13 @@ export default function CoursePage() {
                     )
                   : 0
                 ).toLocaleString()}
-              </Text>
+              </CText>
             </View>
             <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
               <Tag size={24} color={getThemeColors().text.primary} />
-              <Text className="text-text-primary text-lg font-bold mb-1">
+              <CText className="text-text-primary text-lg font-bold mb-1">
                 {course?.category}
-              </Text>
+              </CText>
             </View>
             <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
               {course?.type === "مهارات" ? (
@@ -129,18 +129,18 @@ export default function CoursePage() {
               ) : (
                 <Book size={24} color={getThemeColors().text.primary} />
               )}
-              <Text className="text-text-primary text-lg font-bold mb-1">
+              <CText className="text-text-primary text-lg font-bold mb-1">
                 {course?.type}
-              </Text>
+              </CText>
             </View>
           </View>
-          <Text className="text-text-primary text-lg font-bold mb-1 text-right">
+          <CText className="text-text-primary text-lg font-bold mb-1 text-right">
             الوصف
-          </Text>
-          <Text className="text-text-secondary text-md mb-1 text-right">
+          </CText>
+          <CText className="text-text-secondary text-md mb-1 text-right">
             {course?.description}
-          </Text>
-          <Text className="text-text-secondary text-md mb-1 text-right">
+          </CText>
+          <CText className="text-text-secondary text-md mb-1 text-right">
             {course?.created_at
               ? new Date(course.created_at).toLocaleDateString("ar-EG", {
                   year: "numeric",
@@ -148,7 +148,7 @@ export default function CoursePage() {
                   day: "numeric",
                 })
               : ""}
-          </Text>
+          </CText>
         </View>
       ),
     },
@@ -296,9 +296,9 @@ export default function CoursePage() {
               />
             </View>
             <View className="flex-row items-center justify-between gap-sm mx-md">
-              <Text className="text-text-primary flex-1 text-right text-lg font-bold">
+              <CText className="text-text-primary flex-1 text-right text-lg font-bold">
                 {course?.title}
-              </Text>
+              </CText>
             </View>
             <Tabs
               tabs={tabs}

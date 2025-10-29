@@ -1,11 +1,11 @@
+import CText from "@/components/CustomTextCom";
 import { getThemeColors } from "@/theme";
 import React from "react";
 import {
   ActivityIndicator,
   GestureResponderEvent,
-  Text,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -114,12 +114,12 @@ export default function Button({
             />
           )}
           {leftIcon && leftIcon}
-          <Text 
-            className={["font-semibold text-base", textClassName].join(" ")}
+          <CText 
+            className={["font-semibold", textClassName].join(" ")}
             style={{ color: contentColor }}
           >
             {title}
-          </Text>
+          </CText>
           {rightIcon && rightIcon}
           {children && children}
         </View>

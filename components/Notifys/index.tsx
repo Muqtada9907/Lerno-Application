@@ -6,11 +6,12 @@ import {
   TriangleAlert,
   XIcon,
 } from "lucide-react-native";
-import React, { createContext, ReactNode, useContext, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { createContext, ReactNode, useContext, useState } from "react";
+import { TouchableOpacity, View } from "react-native";
 import Animated, { FadeInUp, FadeOutUp, Layout } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Button from "../Button";
+import CText from "../CustomTextCom";
 
 interface itemProps {
   id: number;
@@ -121,17 +122,9 @@ const Notifys = ({
               .damping(75)}
             exiting={FadeOutUp.springify().damping(75)}
             layout={Layout.springify().damping(75)}
-            className="rounded-lg shadow-lg border-[2px] shadow-gray-500 mx-md p-md flex-row-reverse items-center gap-md"
+            className="rounded-lg shadow-lg shadow-gray-500 mx-md p-md flex-row-reverse items-center gap-md"
             style={{
               backgroundColor: getThemeColors().background.primary,
-              borderColor:
-                item.type === "error"
-                  ? getThemeColors().error
-                  : item.type === "success"
-                    ? getThemeColors().success
-                    : item.type === "warning"
-                      ? getThemeColors().warning
-                      : getThemeColors().gray[100],
             }}
           >
             {item.type === "error" ? (
@@ -143,16 +136,16 @@ const Notifys = ({
             ) : (
               <Info color={getThemeColors().text.dark} />
             )}
-            <Text className="text-text-dark text-right font-bold flex-1">
+            <CText className="text-text-primary text-right flex-1">
               {item.title}
-            </Text>
-            <Pressable
+            </CText>
+            <TouchableOpacity
               onPress={() => {
                 removeItem(item.id);
               }}
             >
-              <XIcon color={getThemeColors().text.dark} />
-            </Pressable>
+              <XIcon color={getThemeColors().text.primary} />
+            </TouchableOpacity>
           </Animated.View>
         ))}
         {items.length > 2 && (
@@ -162,9 +155,9 @@ const Notifys = ({
             className="items-center justify-center flex-row-reverse gap-sm"
           >
             <View className="w-2 h-2 bg-warning rounded-sm" />
-            <Text className="text-lg font-semibold text-gray-500">
+            <CText className="text-lg font-semibold text-gray-500">
               +{items.length - 2} اشعارات
-            </Text>
+            </CText>
           </Animated.View>
         )}
       </View>
@@ -210,13 +203,13 @@ const Confirmation = ({
           ) : (
             <Info color={getThemeColors().text.dark} size={32} />
           )}
-          <Text className="text-text-dark text-right font-bold">
+          <CText style={{ color: getThemeColors().text.primary }} className="text-right font-bold">
             {item.title}
-          </Text>
+          </CText>
           {item.desc && (
-            <Text className="text-text-dark max-w-[200px] text-center font-normal">
+            <CText style={{ color: getThemeColors().text.primary }} className="max-w-[200px] text-center font-normal">
               {item.desc}
-            </Text>
+            </CText>
           )}
           <View className="flex-row-reverse items-center gap-md">
             <Button

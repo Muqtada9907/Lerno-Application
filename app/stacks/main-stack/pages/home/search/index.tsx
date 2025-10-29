@@ -1,5 +1,6 @@
 import Button from "@/components/Button";
 import Card from "@/components/Cards/CourseCard";
+import CText from "@/components/CustomTextCom";
 import Empty from "@/components/Empty";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
@@ -10,11 +11,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Keyboard,
-  Pressable,
   ScrollView,
-  Text,
+  TouchableOpacity,
   TouchableWithoutFeedback,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -140,9 +140,9 @@ export default function Search() {
             leftIcon={<ChevronLeft color={getThemeColors().text.primary} />}
             onPress={() => navigation.goBack()}
           />
-        <Text className="text-text-primary text-2xl text-right mx-xl mt-lg mb-sm font-bold">
+        <CText className="text-text-primary text-2xl text-right mx-xl mt-lg mb-sm font-bold">
           البحث
-        </Text>
+        </CText>
         </View>
         <View className="mx-md">
           <Input
@@ -161,33 +161,33 @@ export default function Search() {
           />
         </View>
         <View className="flex-row-reverse gap-sm m-md mb-0 pb-md border-b-2 border-background-secondary">
-          <Pressable
+          <TouchableOpacity
             onPress={() => handleSearchTypeChange("الكل")}
             className={`bg-background-secondary flex-1 rounded-lg p-md items-center justify-center
           ${searchType === "الكل" ? "bg-secondary" : "bg-background-secondary"}`}
           >
-            <Text className="text-text-primary text-center text-lg">الكل</Text>
-          </Pressable>
-          <Pressable
+            <CText className="text-text-primary text-center text-lg">الكل</CText>
+          </TouchableOpacity>
+          <TouchableOpacity
             onPress={() => handleSearchTypeChange("المهارات")}
             className={`bg-background-secondary flex-1 rounded-lg p-md items-center justify-center gap-sm
           ${searchType === "المهارات" ? "bg-secondary" : "bg-background-secondary"}`}
           >
             <Brain size={24} color={getThemeColors().text.primary} />
-            <Text className="text-text-primary text-center text-lg">
+            <CText className="text-text-primary text-center text-lg">
               المهارات
-            </Text>
-          </Pressable>
-          <Pressable
+            </CText>
+          </TouchableOpacity>
+          <TouchableOpacity
             onPress={() => handleSearchTypeChange("آكاديمي")}
             className={`bg-background-secondary flex-1 rounded-lg p-md items-center justify-center gap-sm
           ${searchType === "آكاديمي" ? "bg-secondary" : "bg-background-secondary"}`}
           >
             <Book size={24} color={getThemeColors().text.primary} />
-            <Text className="text-text-primary text-center text-lg">
+            <CText className="text-text-primary text-center text-lg">
               آكاديمي
-            </Text>
-          </Pressable>
+            </CText>
+          </TouchableOpacity>
         </View>
         <View className="flex-1">
           {loading && (
@@ -196,19 +196,19 @@ export default function Search() {
                 size="large"
                 color={getThemeColors().primary[500]}
               />
-              <Text className="text-text-secondary mt-md">جاري البحث...</Text>
+              <CText className="text-text-secondary mt-md">جاري البحث...</CText>
             </View>
           )}
 
           {error && !loading && (
             <View className="flex-1 items-center justify-center px-xl">
               <Empty message={error} />
-              <Pressable
+              <TouchableOpacity
                 onPress={() => performSearch(search)}
                 className="bg-primary mt-lg px-xl py-md rounded-lg"
               >
-                <Text className="text-white font-medium">إعادة المحاولة</Text>
-              </Pressable>
+                <CText className="text-white font-medium">إعادة المحاولة</CText>
+              </TouchableOpacity>
             </View>
           )}
 

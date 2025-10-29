@@ -24,8 +24,8 @@ const memoryStorage: KeyValueStore = (() => {
   }
 })()
 
-const supabaseUrl = "https://jezcvcmrwkkmumslewdp.supabase.co"
-const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplemN2Y21yd2trbXVtc2xld2RwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQyMDcxNjIsImV4cCI6MjA2OTc4MzE2Mn0.UVZ2Bhrd_ebvs6iTHcZEG-hN2xvQ4fo1naqMb0iQnKg"
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL as string
+const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY as string
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {

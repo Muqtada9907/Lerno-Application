@@ -1,8 +1,9 @@
+import CText from "@/components/CustomTextCom";
 import { getThemeColors } from "@/theme";
 import * as Haptics from "expo-haptics";
 import { ChevronLeftIcon } from "lucide-react-native";
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
 
 type Option = {
     label: string;
@@ -26,7 +27,7 @@ function ProfileOptions({
     return (
         <View className="bg-background-secondary mx-md rounded-lg mb-md">
             {options.map((option) => (
-                <Pressable
+                <TouchableOpacity
                     key={option.label}
                     onPress={() => {
                         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -39,9 +40,9 @@ function ProfileOptions({
                         {option.leftContent !== undefined ? option.leftContent : defaultLeftContent}
                     </View>
                     }
-                    <Text className="text-text-primary text-base flex-1 text-right">{option.label}</Text>
+                    <CText className="text-text-primary flex-1 text-base text-right">{option.label}</CText>
                     {option.icon}
-                </Pressable>
+                </TouchableOpacity>
             ))}
         </View>
     );

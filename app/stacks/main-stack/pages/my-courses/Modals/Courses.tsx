@@ -1,12 +1,13 @@
 import Button from "@/components/Button";
 import Card from "@/components/Cards/CourseCard";
+import CText from "@/components/CustomTextCom";
 import Empty from "@/components/Empty";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { Bookmark, ChevronLeft } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { FlatList, Modal, Text, View } from "react-native";
+import { FlatList, Modal, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Courses({
@@ -50,7 +51,7 @@ export default function Courses({
       animationType="slide"
       onRequestClose={onRequestClose}
     >
-      <SafeAreaView>
+      <SafeAreaView className="flex-1 bg-background-primary">
         <FlatList
           data={[...courses]}
           ListHeaderComponent={() => (
@@ -62,9 +63,9 @@ export default function Courses({
                 onPress={onRequestClose}
                 size="small"
               />
-              <Text className="text-text-primary flex-1 text-right text-lg font-bold">
+              <CText className="text-text-primary flex-1 text-right text-lg font-bold">
                 الكورسات المحفوظة
-              </Text>
+              </CText>
               <Bookmark size={32} color={getThemeColors().text.primary} />
             </View>
           )}

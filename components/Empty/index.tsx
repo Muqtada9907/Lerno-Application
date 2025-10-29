@@ -1,5 +1,6 @@
+import CText from "@/components/CustomTextCom";
 import { Image } from "expo-image";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 interface EmptyProps {
   message?: string;
@@ -19,7 +20,7 @@ export default function Empty({
           height: 160,
         }}
       />
-      <Text className="text-center text-gray-500">{message}</Text>
+      <CText className="text-center text-gray-500">{message}</CText>
     </View>
   );
 }

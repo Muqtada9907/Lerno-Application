@@ -1,5 +1,6 @@
 import { Logo } from "@/assets/custom-icons";
 import Button from "@/components/Button";
+import CText from "@/components/CustomTextCom";
 import { useNotify } from "@/components/Notifys";
 import Input from "@/components/TextInput";
 import WebPage from "@/components/WebPage";
@@ -18,7 +19,6 @@ import {
   ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
-  Text,
   TouchableWithoutFeedback,
   View
 } from "react-native";
@@ -214,11 +214,11 @@ export default function SignUpPage({
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <View className="items-center mx-lg gap-sm flex-1">
           <View className="flex-row flex-1 items-center gap-sm m-lg">
-            <Text className="text-primary-800 text-2xl font-bold">ليرنو</Text>
+            <CText className="text-primary-800 text-2xl font-bold">ليرنو</CText>
             <Logo size={40} color={getThemeColors().primary[800]} />
           </View>
 
-          <Text className="text-primary-500 text-center mx-2xl text-lg font-light">انضم لتجربتنا المميزة واستكشف عالم مليء بمتعة المعرفة.</Text>
+          <CText className="text-primary-500 text-center mx-2xl text-lg font-light">انضم لتجربتنا المميزة واستكشف عالم مليء بمتعة المعرفة.</CText>
 
           <Input
             rightIcon={
@@ -270,9 +270,9 @@ export default function SignUpPage({
             editable={!loading}
           />
           <View className="w-full items-end gap-sm">
-            <Text className="text-text-primary text-right text-sm">
+            <CText className="text-text-primary text-right text-sm">
               عند تسجيلك فانت توافق على:
-            </Text>
+            </CText>
             <Button
               title="سياسة الخصوصية وشروط الاستخدام"
               leftIcon={

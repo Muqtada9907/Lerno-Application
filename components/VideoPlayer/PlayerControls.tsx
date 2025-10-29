@@ -3,7 +3,7 @@ import { getThemeColors } from "@/theme";
 import { LinearGradient } from "expo-linear-gradient";
 import { ChevronLeft, Gauge, Proportions } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, TouchableOpacity, View } from "react-native";
 import Animated, {
   FadeIn,
   FadeOut,
@@ -13,8 +13,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { VideoInfo, VideoPlayerHandle } from ".";
 import Button from "../Button";
+import CText from "../CustomTextCom";
 import Slider from "../Slider";
-
 const VideoControls = ({
   playerRef,
   onFullScreen,
@@ -36,22 +36,22 @@ const VideoControls = ({
       case null:
         return (
           <View className="gap-sm">
-            <Pressable
+            <TouchableOpacity
               onPress={() => setSettingTab("quality")}
               className="p-sm rounded-lg bg-background-secondary flex-row gap-sm items-center"
             >
               <ChevronLeft size={24} color={getThemeColors().text.primary} />
-              <Text className="text-text-primary flex-1 text-right text-sm font-bold">الجودة</Text>
+              <CText className="text-text-primary flex-1 text-right text-sm font-bold">الجودة</CText>
               <Proportions size={24} color={getThemeColors().text.primary} />
-            </Pressable>
-            <Pressable
+            </TouchableOpacity>
+            <TouchableOpacity
               onPress={() => setSettingTab("speed")}
               className="p-sm bg-background-secondary rounded-lg flex-row gap-sm items-center"
             >
               <ChevronLeft size={24} color={getThemeColors().text.primary} />
-              <Text className="text-text-primary flex-1 text-right text-sm font-bold">السرعة</Text>
+              <CText className="text-text-primary flex-1 text-right text-sm font-bold">السرعة</CText>
               <Gauge size={24} color={getThemeColors().text.primary} />
-            </Pressable>
+            </TouchableOpacity>
           </View>
         );
       case "quality":
@@ -193,7 +193,7 @@ const VideoControls = ({
           }}
         >
           <View className="flex-row items-center gap-xl">
-            <Pressable
+            <TouchableOpacity
               onPress={() => {
                 playerRef.current?.seek(
                   (info?.currentTimeSeconds - 10) / info?.durationSeconds
@@ -202,8 +202,8 @@ const VideoControls = ({
               className="p-sm bg-[rgba(72,64,163,0.8)] rounded-full"
             >
               <Back size={24} color="white" />
-            </Pressable>
-            <Pressable
+            </TouchableOpacity>
+            <TouchableOpacity
               onPress={() => {
                 if (info?.paused) {
                   play();
@@ -221,9 +221,9 @@ const VideoControls = ({
               ) : (
                 <Pause size={24} color={getThemeColors().white} />
               )}
-            </Pressable>
+            </TouchableOpacity>
 
-            <Pressable
+            <TouchableOpacity
               onPress={() => {
                 playerRef.current?.seek(
                   (info?.currentTimeSeconds + 10) / info?.durationSeconds
@@ -232,7 +232,7 @@ const VideoControls = ({
               className="p-sm bg-[rgba(72,64,163,0.8)] rounded-full"
             >
               <Forward size={24} color="white" />
-            </Pressable>
+            </TouchableOpacity>
           </View>
         </Animated.View>
       )}
@@ -244,19 +244,19 @@ const VideoControls = ({
             className="flex-row items-center"
           >
             <View className="flex-row items-center flex-1">
-              <Text className="text-white m-sm text-sm flex-1">
+              <CText className="text-white m-sm text-sm flex-1">
                 {info?.currentTimeFormatted || "0:00"} /{" "}
                 {info?.durationFormatted || "0:00"}
-              </Text>
+              </CText>
             </View>
 
             <View className="relative">
-              <Pressable
+              <TouchableOpacity
                 onPress={() => setSettingsVisible(!settingsVisible)}
                 className="p-sm"
               >
                 <Cog size={24} color="white" />
-              </Pressable>
+              </TouchableOpacity>
               {settingsVisible && (
                 <View className="absolute top-0 left-full w-[150px] max-h-[150px] p-sm bg-background-primary rounded-lg"
                   style={{
@@ -271,11 +271,11 @@ const VideoControls = ({
                   <ScrollView>
                   <View className="flex-row items-center gap-sm w-full justify-end mb-sm">
                     {settingTab !== null && (
-                      <Pressable onPress={() => setSettingTab(null)}>
+                      <TouchableOpacity onPress={() => setSettingTab(null)}>
                         <ChevronLeft size={24} color={getThemeColors().text.primary} />
-                      </Pressable>
+                      </TouchableOpacity>
                     )}
-                    <Text className="text-text-primary text-right text-sm font-bold flex-1">الاعدادات</Text>
+                    <CText className="text-text-primary text-right text-sm font-bold flex-1">الاعدادات</CText>
                     <Cog size={24} color={getThemeColors().text.primary} />
                   </View>
                   {renderSettingTab()}
@@ -283,9 +283,9 @@ const VideoControls = ({
                 </View>
               )}
             </View>
-            <Pressable onPress={onFullScreen} className="p-sm">
+            <TouchableOpacity onPress={onFullScreen} className="p-sm">
               <Expand size={24} color="white" />
-            </Pressable>
+            </TouchableOpacity>
           </Animated.View>
         )}
         <Animated.View style={animatedHeightStyle}>

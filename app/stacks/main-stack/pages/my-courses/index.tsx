@@ -1,12 +1,13 @@
 import { BookMarkIcon } from "@/assets/custom-icons";
 import SubscriptionCard from "@/components/Cards/SubscriptionCard";
+import CText from "@/components/CustomTextCom";
 import Empty from "@/components/Empty";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { BookOpen, ChevronLeftIcon, Video } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { RefreshControl, ScrollView, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Courses from "./Modals/Courses";
 import Videos from "./Modals/Videos";
@@ -46,9 +47,9 @@ export default function MyCourses() {
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1">
-      <Text className="text-text-primary text-2xl text-right mx-xl mt-lg mb-sm font-bold">
+      <CText className="text-text-primary text-2xl text-right mx-xl mt-lg mb-sm font-bold">
         دوراتي
-      </Text>
+      </CText>
       <ScrollView 
       refreshControl={
         <RefreshControl
@@ -62,7 +63,7 @@ export default function MyCourses() {
         />
       }>
         <View className="flex-row-reverse gap-sm m-md">
-          <Pressable onPress={() => setCoursesModalVisible(true)} className="relative flex-1 gap-sm items-center justify-center bg-background-secondary border border-primary-500 rounded-lg p-lg">
+          <TouchableOpacity onPress={() => setCoursesModalVisible(true)} className="relative flex-1 gap-sm items-center justify-center bg-background-secondary border border-primary-500 rounded-lg p-lg">
             <View className="absolute top-0 left-md">
               <BookMarkIcon
                 filled={true}
@@ -71,36 +72,36 @@ export default function MyCourses() {
             </View>
             <BookOpen size={32} color={getThemeColors().text.primary} />
             <View className="flex-row-reverse gap-sm items-center">
-              <Text className="text-text-primary text-md font-semibold">
+              <CText className="text-text-primary text-md font-semibold">
                 الكورسات المحفوظة
-              </Text>
+              </CText>
               <ChevronLeftIcon
                 size={24}
                 color={getThemeColors().text.primary}
               />
             </View>
-          </Pressable>
-          <Pressable onPress={() => setVideosModalVisible(true)} className="relative flex-1 gap-sm items-center justify-center bg-background-secondary border border-secondary rounded-lg p-lg">
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => setVideosModalVisible(true)} className="relative flex-1 gap-sm items-center justify-center bg-background-secondary border border-secondary rounded-lg p-lg">
             <View className="absolute top-0 left-md">
               <BookMarkIcon filled={true} color={getThemeColors().secondary} />
             </View>
             <Video size={32} color={getThemeColors().text.primary} />
             <View className="flex-row-reverse gap-sm items-center">
-              <Text className="text-text-primary text-md font-semibold">
+              <CText className="text-text-primary text-md font-semibold">
                 الفيديوهات المحفوظة
-              </Text>
+              </CText>
               <ChevronLeftIcon
                 size={24}
                 color={getThemeColors().text.primary}
               />
             </View>
-          </Pressable>
+          </TouchableOpacity>
         </View>
         
         {!isTester && (
-          <Text className="text-text-primary text-xl text-right mx-md">
+          <CText className="text-text-primary text-xl text-right mx-md">
             اشتراكاتي
-          </Text>
+          </CText>
         )}
         {loading && !isTester && (
           <View className="mx-md pb-2xl gap-md mt-md">

@@ -1,5 +1,6 @@
 import { MainStackParamList } from "@/app/stacks/main-stack";
 import CircleProgress from "@/components/CircleProgress";
+import CText from "@/components/CustomTextCom";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
@@ -13,7 +14,7 @@ import {
   VideoIcon,
 } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import Animated, { FadeIn, FadeOut, Layout } from "react-native-reanimated";
 
 interface ChapterProps {
@@ -64,7 +65,7 @@ export default function Chapter({ title, items }: ChapterProps) {
 
   return (
     <View>
-      <Pressable
+      <TouchableOpacity
         onPress={() => setExpanded((prev) => !prev)}
         className="flex-row items-center justify-between px-sm py-3 gap-md bg-background-secondary rounded-lg my-md"
       >
@@ -73,9 +74,9 @@ export default function Chapter({ title, items }: ChapterProps) {
         ) : (
           <ChevronDown color={getThemeColors().text.primary} size={20} />
         )}
-        <Text className="text-lg font-bold text-text-primary text-right flex-1">
+        <CText className="text-lg font-bold text-text-primary text-right flex-1">
           {title}
-        </Text>
+        </CText>
         {items.length > 0 &&
         items.every((item) => profile?.views?.includes(item.id)) ? (
           <CheckCircleIcon color={getThemeColors().success} size={20} />
@@ -93,7 +94,7 @@ export default function Chapter({ title, items }: ChapterProps) {
             props={{ className: "mr-xs" }}
           />
         )}
-      </Pressable>
+      </TouchableOpacity>
         {expanded && (
           <Animated.View
             entering={FadeIn.duration(300)}
@@ -102,9 +103,9 @@ export default function Chapter({ title, items }: ChapterProps) {
             className="gap-md overflow-hidden"
           >
             {items.length === 0 ? (
-              <Text className="text-text-secondary text-lg text-center py-xs">
+              <CText className="text-text-secondary text-lg text-center py-xs">
                 لا يوجد عناصر
-              </Text>
+              </CText>
             ) : (
               loading ? (
                 <ActivityIndicator size="large" color={getThemeColors().text.primary} />
@@ -116,7 +117,7 @@ export default function Chapter({ title, items }: ChapterProps) {
                     exiting={FadeOut.duration(200)}
                     layout={Layout.springify().damping(100)}
                   >
-                    <Pressable
+                    <TouchableOpacity
                       onPress={() =>
                         item.accessable
                           ? navigation.navigate("WatchPage", { id: item.id })
@@ -134,11 +135,11 @@ export default function Chapter({ title, items }: ChapterProps) {
                           size={20}
                         />
                       )}
-                      <Text className="text-text-primary text-lg text-right flex-1">
+                      <CText className="text-text-primary text-lg text-right flex-1">
                         {item.title || String(item)}
-                      </Text>
+                      </CText>
                       <VideoIcon color={getThemeColors().text.primary} size={20} />
-                    </Pressable>
+                    </TouchableOpacity>
                   </Animated.View>
                 ))
               )

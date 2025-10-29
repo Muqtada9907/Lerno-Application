@@ -1,6 +1,7 @@
 import HomeStack from "@/app/stacks/main-stack/pages/home";
 import MyCourses from "@/app/stacks/main-stack/pages/my-courses";
 import ProfileStack from "@/app/stacks/main-stack/pages/profile";
+import CText from "@/components/CustomTextCom";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -70,6 +71,11 @@ function MainTabs() {
         options={{
           title: "الرئيسية",
           headerShown: false,
+          tabBarLabel: ({ color }) => (
+            <CText style={{ color }} className="text-xs font-fsalbert-bold">
+              الرئيسية
+            </CText>
+          ),
           tabBarIcon: ({ color, size }) => (
             <HomeIcon color={color} size={size} />
           ),
@@ -81,6 +87,11 @@ function MainTabs() {
         options={{
           title: "بنك الاسئلة",
           headerShown: false,
+          tabBarLabel: ({ color }) => (
+            <CText style={{ color }} className="text-xs font-fsalbert-bold">
+              بنك الاسئلة
+            </CText>
+          ),
           tabBarIcon: ({ color, size }) => (
             <QuestionMarkIcon color={color} size={size} />
           ),
@@ -92,6 +103,11 @@ function MainTabs() {
         options={{
           title: "دوراتي",
           headerShown: false,
+          tabBarLabel: ({ color }) => (
+            <CText style={{ color }} className="text-xs font-fsalbert-bold">
+              دوراتي
+            </CText>
+          ),
           tabBarIcon: ({ color, size }) => (
             <BookOpen color={color} size={size} />
           ),
@@ -103,6 +119,11 @@ function MainTabs() {
         options={{
           title: "شخصي",
           headerShown: false,
+          tabBarLabel: ({ color }) => (
+            <CText style={{ color }} className="text-xs font-fsalbert-bold">
+              شخصي
+            </CText>
+          ),
           tabBarIcon: ({ color, size }) => <User color={color} size={size} />,
         }}
       />

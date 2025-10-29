@@ -1,5 +1,6 @@
 import Button from "@/components/Button";
 import Chapter from "@/components/Chapter";
+import CText from "@/components/CustomTextCom";
 import Tabs from "@/components/Tabs";
 import { VideoPlayerHandle } from "@/components/VideoPlayer";
 import VideoPlayerContext from "@/components/VideoPlayer/VideoContext";
@@ -16,7 +17,6 @@ import { BookOpenIcon, ChevronLeft, Eye, InfoIcon } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ScrollView,
-  Text,
   View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -70,17 +70,17 @@ function WatchPage() {
         <View className="m-md gap-sm">
           <View className="flex-row-reverse bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
             <Eye size={24} color={getThemeColors().text.primary} />
-            <Text className="text-text-primary text-lg font-bold mb-1">
+            <CText className="text-text-primary text-lg font-bold mb-1">
               {(video && video.views > 0 ? video.views : 0).toLocaleString()}
-            </Text>
+            </CText>
           </View>
-          <Text className="text-text-primary text-lg font-bold mb-1 text-right">
+          <CText className="text-text-primary text-lg font-bold mb-1 text-right">
             الوصف
-          </Text>
-          <Text className="text-text-secondary text-md mb-1 text-right">
+          </CText>
+          <CText className="text-text-secondary text-md mb-1 text-right">
             {video?.description}
-          </Text>
-          <Text className="text-text-secondary text-md mb-1 text-right">
+          </CText>
+          <CText className="text-text-secondary text-md mb-1 text-right">
             {video?.created_at
               ? new Date(video.created_at).toLocaleDateString("ar-EG", {
                   year: "numeric",
@@ -88,7 +88,7 @@ function WatchPage() {
                   day: "numeric",
                 })
               : ""}
-          </Text>
+          </CText>
         </View>
       ),
     },
@@ -246,7 +246,7 @@ function WatchPage() {
           title="عودة"
           color={getThemeColors().background.primary}
           className="mr-auto"
-          leftIcon={<ChevronLeft />}
+          leftIcon={<ChevronLeft color={getThemeColors().text.primary} />}
           onPress={() => navigation.goBack()}
         />
       )}
@@ -259,9 +259,9 @@ function WatchPage() {
       />
       <ScrollView className="flex-1">
         <View className="flex-row items-start justify-between p-md gap-md">
-          <Text className="text-text-primary text-right flex-1 text-2xl font-bold">
+          <CText className="text-text-primary text-right flex-1 text-2xl font-bold">
             {video?.title}
-          </Text>
+          </CText>
         </View>
         <Tabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
       </ScrollView>

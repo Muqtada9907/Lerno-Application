@@ -2,6 +2,7 @@ import Button from "@/components/Button";
 import MCQCard from "@/components/Cards/MCQCard";
 import Chapter from "@/components/Chapter";
 import CircleProgress from "@/components/CircleProgress";
+import CText from "@/components/CustomTextCom";
 import Empty from "@/components/Empty";
 import { useNotify } from "@/components/Notifys";
 import Tabs from "@/components/Tabs";
@@ -34,11 +35,10 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   RefreshControl,
   ScrollView,
-  Text,
-  View,
+  TouchableOpacity,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MainStackParamList } from "../../index";
@@ -186,28 +186,28 @@ export default function CoursePage() {
                         color={getThemeColors().success}
                         size={16}
                       />
-                      <Text className="text-success text-sm font-bold">
+                      <CText className="text-success text-sm font-bold">
                         الخطة الحالية
-                      </Text>
+                      </CText>
                     </View>
                   ) : (
-                    <Text className="text-text-dark text-lg font-bold">
+                    <CText className="text-text-dark text-lg font-bold">
                       {plan.price
                         ? `${plan.price.toLocaleString()} د.ع`
                         : "مجاني"}
-                    </Text>
+                    </CText>
                   )}
                 </View>
                 <View className="p-4 items-end justify-center gap-sm">
-                  <Text className="text-text-primary text-lg font-bold mb-1">
+                  <CText className="text-text-primary text-lg font-bold mb-1">
                     {plan.title}
-                  </Text>
-                  <Text className="text-text-secondary mb-1">
+                  </CText>
+                  <CText className="text-text-secondary mb-1">
                     عدد الفصول: {plan.chapters?.length}
-                  </Text>
-                  <Text className="text-text-secondary">
+                  </CText>
+                  <CText className="text-text-secondary">
                     عدد الفيديوهات: {plan.videos?.length}
-                  </Text>
+                  </CText>
                   <Button
                     title="اشتراك"
                     variant="outlined"
@@ -256,7 +256,7 @@ export default function CoursePage() {
           <View className="flex-row-reverse items-center gap-sm">
             <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
               <Eye size={24} color={getThemeColors().text.primary} />
-              <Text className="text-text-primary text-lg font-bold mb-1">
+              <CText className="text-text-primary text-lg font-bold mb-1">
                 {(videos && videos.length > 0
                   ? videos.reduce(
                       (acc: number, video: any) => acc + (video.views || 0),
@@ -264,13 +264,13 @@ export default function CoursePage() {
                     )
                   : 0
                 ).toLocaleString()}
-              </Text>
+              </CText>
             </View>
             <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
               <Tag size={24} color={getThemeColors().text.primary} />
-              <Text className="text-text-primary text-lg font-bold mb-1">
+              <CText className="text-text-primary text-lg font-bold mb-1">
                 {course?.category}
-              </Text>
+              </CText>
             </View>
             <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
               {course?.type === "مهارات" ? (
@@ -278,18 +278,18 @@ export default function CoursePage() {
               ) : (
                 <Book size={24} color={getThemeColors().text.primary} />
               )}
-              <Text className="text-text-primary text-lg font-bold mb-1">
+              <CText className="text-text-primary text-lg font-bold mb-1">
                 {course?.type}
-              </Text>
+              </CText>
             </View>
           </View>
-          <Text className="text-text-primary text-lg font-bold mb-1 text-right">
+          <CText className="text-text-primary text-lg font-bold mb-1 text-right">
             الوصف
-          </Text>
-          <Text className="text-text-secondary text-md mb-1 text-right">
+          </CText>
+          <CText className="text-text-secondary text-md mb-1 text-right">
             {course?.description}
-          </Text>
-          <Text className="text-text-secondary text-md mb-1 text-right">
+          </CText>
+          <CText className="text-text-secondary text-md mb-1 text-right">
             {course?.created_at
               ? new Date(course.created_at).toLocaleDateString("ar-EG", {
                   year: "numeric",
@@ -297,7 +297,7 @@ export default function CoursePage() {
                   day: "numeric",
                 })
               : ""}
-          </Text>
+          </CText>
         </View>
       ),
     },
@@ -624,7 +624,7 @@ export default function CoursePage() {
                 style={{ width: "100%", height: "100%", borderRadius: 24 }}
               />
               {!isTester && (
-                <View className="absolute bottom-sm left-sm flex-row items-center justify-end gap-sm bg-background-secondary p-sm rounded-full">
+                <View className="absolute bottom-sm left-sm flex-row items-center justify-end gap-sm bg-background-secondary p-sm rounded-lg">
                   {subscription ? (
                     <CheckCircleIcon
                       color={getThemeColors().success}
@@ -633,12 +633,12 @@ export default function CoursePage() {
                   ) : (
                     <Lock color={getThemeColors().text.primary} size={16} />
                   )}
-                  <Text className="text-text-primary text-right">
+                  <CText className="text-text-primary text-right">
                     {subscription ? "مشترك" : "غير مشترك"}
-                  </Text>
+                  </CText>
                 </View>
               )}
-              <Pressable
+              <TouchableOpacity
                 className="items-center absolute bottom-sm right-sm flex-row-reverse gap-sm p-sm rounded-lg"
                 style={{
                   backgroundColor: profile?.bookmark_courses.includes(id) ? getThemeColors().secondary : getThemeColors().background.secondary
@@ -655,10 +655,10 @@ export default function CoursePage() {
                 ) : (
                   <Bookmark color={getThemeColors().text.primary} size={16} />
                 )}
-                <Text className="text-text-primary text-sm">
+                <CText className="text-text-primary text-sm">
                   مفضلة
-                </Text>
-              </Pressable>
+                </CText>
+              </TouchableOpacity>
             </View>
             <View className="flex-row items-center justify-between gap-sm mx-md">
               {profile?.views?.filter((view: string) =>
@@ -676,17 +676,17 @@ export default function CoursePage() {
                 ) : (
                   <CheckCircleIcon size={24} color={getThemeColors().success} />
                 )}
-                <Text className="text-text-secondary text-right text-sm font-bold">
+                <CText className="text-text-secondary text-right text-sm font-bold">
                   {
                     profile?.views?.filter((view: string) =>
                       videos?.map((video: Video) => video.id).includes(view)
                     ).length
                   }
                   \{videos?.length}
-                </Text>
-              <Text className="text-text-primary flex-1 text-right text-lg font-bold">
+                </CText>
+              <CText className="text-text-primary flex-1 text-right text-lg font-bold">
                 {course?.title}
-              </Text>
+              </CText>
             </View>
             <Tabs
               tabs={tabs.filter((tab) => !isTester || tab.label !== "الحزم")}

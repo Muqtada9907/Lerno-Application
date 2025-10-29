@@ -1,4 +1,5 @@
 import Button from "@/components/Button";
+import CText from "@/components/CustomTextCom";
 import { useNotify } from "@/components/Notifys";
 import Steps from "@/components/Steps";
 import Input from "@/components/TextInput";
@@ -18,10 +19,9 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Keyboard,
-  Pressable,
-  Text,
+  TouchableOpacity,
   TouchableWithoutFeedback,
-  View,
+  View
 } from "react-native";
 import Animated, { Easing, Layout, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -189,13 +189,13 @@ export default function CompleteProfile({
       content: (
         <View className="px-lg py-md flex-1 items-center justify-center">
           <View className="flex-2 items-end justify-center gap-sm">
-            <Text className="text-text-primary text-center text-xl font-bold my-md">
+            <CText className="text-text-primary text-center text-xl font-bold my-md">
               اختر الجنس
-            </Text>
+            </CText>
           </View>
 
           <View className="flex-row flex-1 items-center justify-center gap-sm">
-            <Pressable onPress={() => setGender("male")}>
+            <TouchableOpacity onPress={() => setGender("male")}>
               <Animated.View layout={Layout.springify().damping(18).stiffness(220)}>
                 <AnimatedImage
                   source={{
@@ -207,12 +207,12 @@ export default function CompleteProfile({
                   blurRadius={gender === "male" ? 0 : 200}
                 />
               </Animated.View>
-              <Text className="text-text-primary text-center text-lg my-md">
+              <CText className="text-text-primary text-center text-lg my-md">
                 الذكر
-              </Text>
-            </Pressable>
+              </CText>
+            </TouchableOpacity>
 
-            <Pressable onPress={() => setGender("female")}>
+            <TouchableOpacity onPress={() => setGender("female")}>
               <Animated.View layout={Layout.springify().damping(18).stiffness(220)}>
                 <AnimatedImage
                   source={{
@@ -224,10 +224,10 @@ export default function CompleteProfile({
                   blurRadius={gender === "female" ? 0 : 50}
                 />
               </Animated.View>
-              <Text className="text-text-primary text-center text-lg my-md">
+              <CText className="text-text-primary text-center text-lg my-md">
                 الأنثى
-              </Text>
-            </Pressable>
+              </CText>
+            </TouchableOpacity>
           </View>
           <Button
             title={loading ? "جاري التحميل..." : "التالي"}
@@ -247,9 +247,9 @@ export default function CompleteProfile({
           <View className="bg-background-secondary rounded-full p-md">
             <AtSignIcon size={48} color={getThemeColors().text.primary} />
           </View>
-          <Text className="text-text-primary text-center text-lg my-md">
+          <CText className="text-text-primary text-center text-lg my-md">
             اسم المستخدم
-          </Text>
+          </CText>
           <View className="flex-1 items-end justify-center gap-sm">
             <Input
               placeholder="اسم المستخدم"
@@ -276,16 +276,16 @@ export default function CompleteProfile({
               onSubmitEditing={checkUsername}
             />
             <View className="bg-background-secondary rounded-lg p-md gap-md">
-              <Text className="text-text-secondary text-right text-md">
+              <CText className="text-text-secondary text-right text-md">
                 *اسم المستخدم يساعد الآخرين في التعرف عليك. استخدم حروف وأرقام
                 فقط (3-20 حرف)
-              </Text>
-              <Text className="text-text-secondary text-right text-md">
+              </CText>
+              <CText className="text-text-secondary text-right text-md">
                 *اسم المستخدم يجب أن يكون أقل من 20 حرف
-              </Text>
-              <Text className="text-text-secondary text-right text-md">
+              </CText>
+              <CText className="text-text-secondary text-right text-md">
                 *اسم المستخدم يجب أن يكون أكثر من 3 حرف
-              </Text>
+              </CText>
             </View>
           </View>
           <Button
@@ -319,9 +319,9 @@ export default function CompleteProfile({
           <View className="bg-background-secondary rounded-full p-md">
             <Phone size={48} color={getThemeColors().text.primary} />
           </View>
-          <Text className="text-text-primary text-center text-lg my-md">
+          <CText className="text-text-primary text-center text-lg my-md">
             رقم الهاتف
-          </Text>
+          </CText>
           <View className="flex-1 items-end justify-center gap-sm">
             <Input
               placeholder="رقم الهاتف"

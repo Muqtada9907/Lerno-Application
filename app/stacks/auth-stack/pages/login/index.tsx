@@ -1,5 +1,6 @@
 import { Logo } from "@/assets/custom-icons";
 import Button from "@/components/Button";
+import CText from "@/components/CustomTextCom";
 import { useNotify } from "@/components/Notifys";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
@@ -13,9 +14,8 @@ import {
   AppState,
   Keyboard,
   KeyboardAvoidingView,
-  Text,
   TouchableWithoutFeedback,
-  View,
+  View
 } from "react-native";
 
 type NavigationProp = {
@@ -350,10 +350,10 @@ export default function LoginPage({
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <View className="items-center gap-sm flex-1">
           <View className="flex-row flex-1 w-full justify-center items-center gap-sm">
-            <Text className="text-primary-500 text-center mx-xl text-xl font-normal">
+            <CText className="text-primary-500 text-center mx-xl text-xl font-normal">
               مرحبا بعودتك.
-            </Text>
-            <Text className="text-primary-800 text-2xl font-bold">ليرنو</Text>
+            </CText>
+            <CText className="text-primary-800 text-2xl font-bold">ليرنو</CText>
             <Logo size={40} color={getThemeColors().primary[800]} />
           </View>
           <Input

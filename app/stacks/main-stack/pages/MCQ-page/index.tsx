@@ -1,5 +1,6 @@
 import MCQAnswerPage from "@/app/stacks/main-stack/pages/MCQ-page/MCQ-answer";
 import Button from "@/components/Button";
+import CText from "@/components/CustomTextCom";
 import Steps from "@/components/Steps";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
@@ -22,7 +23,7 @@ import {
   X,
 } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function MCQPage() {
@@ -181,9 +182,9 @@ export default function MCQPage() {
               size={48}
               color={getThemeColors().text.primary}
             />
-            <Text className="text-text-primary w-4/5 text-lg text-center font-semibold">
+            <CText className="text-text-primary w-4/5 text-lg text-center font-semibold">
               {MCQ.title}
-            </Text>
+            </CText>
             <View
               className={`flex-row items-center justify-center gap-sm rounded-full pr-xs pl-4 py-xs ${
                 MCQs.length > 15
@@ -193,9 +194,9 @@ export default function MCQPage() {
                     : "bg-success"
               }`}
             >
-              <Text className="text-text-primary text-lg font-semibold">
+              <CText className="text-text-primary text-lg font-semibold">
                 {MCQs.length} سؤال
-              </Text>
+              </CText>
               <CircleQuestionMark
                 size={24}
                 color={getThemeColors().text.primary}
@@ -210,9 +211,9 @@ export default function MCQPage() {
                     : "bg-error"
               }`}
             >
-              <Text className="text-text-primary text-lg font-semibold">
+              <CText className="text-text-primary text-lg font-semibold">
                 {MCQ.difficulty}
-              </Text>
+              </CText>
               {MCQ.difficulty === "سهل" ? (
                 <Smile size={24} color={getThemeColors().text.primary} />
               ) : MCQ.difficulty === "متوسط" ? (
@@ -222,13 +223,13 @@ export default function MCQPage() {
               )}
             </View>
             <View className="flex-row items-center justify-center gap-sm rounded-full pr-xs pl-4 py-xs bg-background-secondary">
-              <Text className="text-text-primary text-lg font-semibold">
+              <CText className="text-text-primary text-lg font-semibold">
                 {MCQs.map((MCQ: any) => MCQ.points).reduce(
                   (a: number, b: number) => a + b,
                   0
                 )}{" "}
                 نقاط
-              </Text>
+              </CText>
               <Flag size={24} color={getThemeColors().text.primary} />
             </View>
           </View>
@@ -276,10 +277,10 @@ export default function MCQPage() {
             setSelectedAnswer={setSelectedAnswer}
           />
           <View className="flex-row items-center gap-smjustify-end mx-xl">
-            <Text className="text-text-secondary mr-auto text-md font-semibold">
+            <CText className="text-text-secondary mr-auto text-md font-semibold">
               {MCQs[currentStep].points} نقطة
-            </Text>
-            <Text className="text-text-primary text-lg font-semibold">
+            </CText>
+            <CText className="text-text-primary text-lg font-semibold">
               السؤال -
               {currentStep === 0
                 ? " الاول"
@@ -288,7 +289,7 @@ export default function MCQPage() {
                   : currentStep === 2
                     ? " الثالث"
                     : currentStep + 1}
-            </Text>
+            </CText>
             <CircleQuestionMark
               size={24}
               color={getThemeColors().text.primary}
@@ -323,7 +324,7 @@ export default function MCQPage() {
             contentColor={
               currentResult === null
                 ? selectedAnswer === null
-                  ? getThemeColors().black
+                  ? getThemeColors().text.primary
                   : getThemeColors().white
                 : getThemeColors().white
               }
@@ -341,14 +342,14 @@ export default function MCQPage() {
         <View className="flex-1">
           <View className="flex-row items-center justify-center gap-sm mb-sm">
             <Trophy size={32} color={getThemeColors().warning} />
-            <Text className="text-warning text-2xl font-bold">
+            <CText className="text-warning text-2xl font-bold">
               النتيجة النهائية
-            </Text>
+            </CText>
           </View>
           <View className="flex-1 justify-center">
             <View className="flex-row-reverse justify-between mx-xl mb-sm items-center">
               <View className="items-center">
-                <Text className="text-warning text-3xl font-bold">
+                <CText className="text-warning text-3xl font-bold">
                   {results
                     .filter(
                       (result) =>
@@ -363,10 +364,10 @@ export default function MCQPage() {
                     (total: number, mcq: any) => total + mcq.points,
                     0
                   )}
-                </Text>
+                </CText>
                 <View className="flex-row items-center gap-1">
                   <Target size={16} color={getThemeColors().warning} />
-                  <Text className="text-text-secondary">نقطة</Text>
+                  <CText className="text-text-secondary">نقطة</CText>
                 </View>
               </View>
 
@@ -380,9 +381,9 @@ export default function MCQPage() {
                         : "bg-error"
                   }`}
                 >
-                  <Text className="text-white text-lg font-semibold">
+                  <CText className="text-white text-lg font-semibold">
                     مستوى {MCQ.difficulty}
-                  </Text>
+                  </CText>
                   {MCQ.difficulty === "سهل" ? (
                     <Smile size={24} color={getThemeColors().white} />
                   ) : MCQ.difficulty === "متوسط" ? (
@@ -407,37 +408,37 @@ export default function MCQPage() {
                   >
                     <View className="flex-row-reverse items-center justify-between mb-xs">
                       <View className="flex-row items-center gap-sm">
-                        <Text className="text-text-primary text-lg font-semibold">
+                        <CText className="text-text-dark font-fsalbert-bold text-lg">
                           السؤال {index + 1}
-                        </Text>
+                        </CText>
                         {isCorrect ? (
                           <Check size={20} color={getThemeColors().success} />
                         ) : (
                           <X size={20} color={getThemeColors().error} />
                         )}
                       </View>
-                      <Text
+                      <CText
                         className={`font-bold ${isCorrect ? "text-success" : "text-error"}`}
                       >
                         {isCorrect ? questionPoints : 0} / {questionPoints} نقاط
-                      </Text>
+                      </CText>
                     </View>
 
-                    <Text className="text-text-primary text-right text-sm mb-xs">
+                    <CText className="text-text-dark font-fsalbert text-right text-sm mb-xs">
                       {result.question}
-                    </Text>
+                    </CText>
 
                     <View className="gap-xs">
-                      <Text
+                      <CText
                         className={`text-sm text-right font-medium ${isCorrect ? "text-success" : "text-error"}`}
                       >
                         إجابتك: {MCQs[index]?.choices[result.answer_index]}
-                      </Text>
+                      </CText>
                       {!isCorrect && (
-                        <Text className="text-success text-sm text-right font-medium">
+                        <CText className="text-success text-sm text-right font-medium">
                           الإجابة الصحيحة:{" "}
                           {MCQs[index]?.choices[result.correct_answer_index]}
-                        </Text>
+                        </CText>
                       )}
                     </View>
                   </View>

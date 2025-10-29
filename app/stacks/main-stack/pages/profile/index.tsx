@@ -1,7 +1,7 @@
+import CText from "@/components/CustomTextCom";
 import ProfileHeader from '@/components/headers/ProfileHeader';
 import { getThemeColors } from '@/theme';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Text } from 'react-native';
 import EditProfile from './pages/edit-profile';
 import MyMCQs from './pages/my-mcqs';
 import Notifications from './pages/notifications';
@@ -51,7 +51,7 @@ export default function ProfileStack() {
                 options={{
                     headerTitle: "",
                     headerBackTitle: "العودة",
-                    headerRight: () => <Text className="text-text-primary font-semibold text-lg px-sm">تعديل الملف الشخصي</Text>,
+                    headerRight: () => <CText className="text-text-primary font-semibold text-lg px-sm">تعديل الملف الشخصي</CText>,
                     headerShown: true,
                     headerBackVisible: true,
                 }}
@@ -62,7 +62,7 @@ export default function ProfileStack() {
                 options={{
                     headerTitle: "",
                     headerBackTitle: "العودة",
-                    headerRight: () => <Text className="text-text-primary font-semibold text-lg px-sm">المضهر</Text>,
+                    headerRight: () => <CText className="text-text-primary font-semibold text-lg px-sm">المضهر</CText>,
                     headerShown: true,
                     headerBackVisible: true,
                 }}
@@ -73,7 +73,7 @@ export default function ProfileStack() {
                 options={{
                     headerTitle: "",
                     headerBackTitle: "العودة",
-                    headerRight: () => <Text className="text-text-primary font-semibold text-lg px-sm">الاشعارات</Text>,
+                    headerRight: () => <CText className="text-text-primary font-semibold text-lg px-sm">الاشعارات</CText>,
                     headerShown: true,
                     headerBackVisible: true,
                 }}
@@ -84,7 +84,7 @@ export default function ProfileStack() {
                 options={{
                     headerTitle: "",
                     headerBackTitle: "العودة",
-                    headerRight: () => <Text className="text-text-primary font-semibold text-lg px-sm">الاختبارات</Text>,
+                    headerRight: () => <CText className="text-text-primary font-semibold text-lg px-sm">الاختبارات</CText>,
                     headerShown: true,
                     headerBackVisible: true,
                 }}

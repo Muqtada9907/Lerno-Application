@@ -1,17 +1,17 @@
+import CText from "@/components/CustomTextCom";
 import { getThemeColors } from "@/theme";
 import { useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    Pressable,
-    ScrollView,
-    Text,
-    View,
+  ActivityIndicator,
+  ScrollView,
+  TouchableOpacity,
+  View
 } from "react-native";
 import Animated, {
-    SlideInLeft,
-    SlideInRight,
-    SlideOutLeft,
-    SlideOutRight,
+  SlideInLeft,
+  SlideInRight,
+  SlideOutLeft,
+  SlideOutRight,
 } from "react-native-reanimated";
 
 interface TabsProps {
@@ -52,7 +52,7 @@ export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
         style={{ direction: "rtl" }}
       >
         {tabs.map((tab, index) => (
-          <Pressable key={index} onPress={() => handleTabChange(index)}>
+          <TouchableOpacity key={index} onPress={() => handleTabChange(index)}>
             <View
               className={`flex-row items-center justify-center gap-sm py-sm px-8 ${
                 activeTab === index
@@ -61,11 +61,11 @@ export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
               }`}
             >
               {tab.icon}
-              <Text className="text-text-primary font-semibold text-lg">
+              <CText className="text-text-primary font-semibold text-lg">
                 {tab.label}
-              </Text>
+              </CText>
             </View>
-          </Pressable>
+          </TouchableOpacity>
         ))}
       </ScrollView>
 

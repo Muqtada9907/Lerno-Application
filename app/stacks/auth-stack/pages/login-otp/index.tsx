@@ -1,5 +1,6 @@
 import { Logo } from "@/assets/custom-icons";
 import Button from "@/components/Button";
+import CText from "@/components/CustomTextCom";
 import { useNotify } from "@/components/Notifys";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
@@ -10,9 +11,8 @@ import { useEffect, useState } from "react";
 import {
   Keyboard,
   KeyboardAvoidingView,
-  Text,
   TouchableWithoutFeedback,
-  View,
+  View
 } from "react-native";
 import { AuthStackParamList } from "../../index";
 
@@ -174,18 +174,18 @@ export default function LoginOTP({ navigation, route }: Props) {
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <View className="items-center mx-lg gap-sm flex-1">
           <View className="flex-row flex-1 items-center gap-sm m-lg">
-            <Text className="text-primary-800 text-2xl font-bold">ليرنو</Text>
+            <CText className="text-primary-800 text-2xl font-bold">ليرنو</CText>
             <Logo size={40} color={getThemeColors().primary[800]} />
           </View>
-          <Text className="text-text-primary text-2xl font-bold mb-xs">
+          <CText className="text-text-primary text-2xl font-bold mb-xs">
             تحقق من البريد الإلكتروني
-          </Text>
-          <Text className="text-text-secondary text-center mb-sm">
+          </CText>
+          <CText className="text-text-secondary text-center mb-sm">
             تم إرسال رمز التحقق إلى
-          </Text>
-          <Text className="text-text-primary text-center font-semibold mb-6">
+          </CText>
+          <CText className="text-text-primary text-center font-semibold mb-6">
             {route.params.email}
-          </Text>
+          </CText>
           <Input
             placeholder="أدخل رمز التحقق (6 أرقام)"
             value={otp}

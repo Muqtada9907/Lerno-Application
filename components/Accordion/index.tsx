@@ -1,7 +1,8 @@
 import { getThemeColors } from "@/theme";
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react-native";
 import { useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import CText from "../CustomTextCom";
 
 interface AccordionProps {
   title: string;
@@ -22,9 +23,9 @@ export function Accordion({ title, children, className, rightIcon, leftContent }
         activeOpacity={0.8}
       >
         {rightIcon}
-        <Text className="text-text-primary flex-1 text-right text-base font-semibold">
+        <CText className="text-text-primary flex-1 text-right text-base font-semibold">
           {title}
-        </Text>
+        </CText>
         {leftContent}
         {open ? <ChevronUpIcon size={24} color={getThemeColors().text.primary} /> : <ChevronDownIcon size={24} color={getThemeColors().text.primary} />}
       </TouchableOpacity>

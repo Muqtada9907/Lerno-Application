@@ -8,6 +8,14 @@ module.exports = {
   darkMode: 'class', // Enable class-based dark mode
   theme: {
     extend: {
+      fontFamily: {
+        fsalbert: ["FSAlbertArabicRegular"],
+        sans: ["FSAlbertArabicRegular"],
+        "fsalbert-bold": ["FSAlbertArabicBold"],
+        "fsalbert-light": ["FSAlbertArabicLight"],
+        "fsalbert-extrabold": ["FSAlbertArabicExtraBold"],
+        "fsalbert-thin": ["FSAlbertArabicThin"],
+      },
       colors: {
         // Primary colors
         primary: theme.colors.primary,

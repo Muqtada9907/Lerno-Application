@@ -2,14 +2,17 @@ import { BookMarkIcon } from "@/assets/custom-icons";
 import Button from "@/components/Button";
 import MCQCard from "@/components/Cards/MCQCard";
 import Chapter from "@/components/Chapter";
+import CText from "@/components/CustomTextCom";
 import Empty from "@/components/Empty";
 import Tabs from "@/components/Tabs";
 import { VideoPlayerHandle } from "@/components/VideoPlayer";
 import VideoPlayerContext from "@/components/VideoPlayer/VideoContext";
+import { updateStreak } from "@/hooks/functions/streak";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
+import { usePreventScreenCapture } from "expo-screen-capture";
 import {
   BookOpenIcon,
   ChevronLeft,
@@ -20,21 +23,20 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   ScrollView,
-  Text,
-  View,
+  TouchableOpacity,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 function WatchPage() {
-  // usePreventScreenCapture();
+  usePreventScreenCapture();
   const navigation = useNavigation();
   const playerRef = useRef<VideoPlayerHandle | null>(null);
   const [aspectRatio, setAspectRatio] = useState(16 / 9);
   const route = useRoute();
   const { id } = route.params as { id: string };
-  const { profile, setProfile } = useStore();
+  const { profile, setProfile, setStreak, setHighestStreak, streak, highestStreak } = useStore();
   const [loading, setLoading] = useState("video");
   const [video, setVideo] = useState<any>(null);
   const [videoUrl, setVideoUrl] = useState<string>("");
@@ -95,17 +97,17 @@ function WatchPage() {
         <View className="m-md gap-sm">
           <View className="flex-row-reverse bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
             <Eye size={24} color={getThemeColors().text.primary} />
-            <Text className="text-text-primary text-lg font-bold mb-1">
+            <CText className="text-text-primary text-lg font-bold mb-1">
               {(video && video.views > 0 ? video.views : 0).toLocaleString()}
-            </Text>
+            </CText>
           </View>
-          <Text className="text-text-primary text-lg font-bold mb-1 text-right">
+          <CText className="text-text-primary text-lg font-bold mb-1 text-right">
             الوصف
-          </Text>
-          <Text className="text-text-secondary text-md mb-1 text-right">
+          </CText>
+          <CText className="text-text-secondary text-md mb-1 text-right">
             {video?.description}
-          </Text>
-          <Text className="text-text-secondary text-md mb-1 text-right">
+          </CText>
+          <CText className="text-text-secondary text-md mb-1 text-right">
             {video?.created_at
               ? new Date(video.created_at).toLocaleDateString("ar-EG", {
                   year: "numeric",
@@ -113,7 +115,7 @@ function WatchPage() {
                   day: "numeric",
                 })
               : ""}
-          </Text>
+          </CText>
         </View>
       ),
     },
@@ -244,6 +246,17 @@ function WatchPage() {
       } finally {
         setLoading("");
         if (profile && id) {
+          // Update daily learning streak locally (idempotent per day)
+          try {
+            updateStreak({
+              streak,
+              highestStreak,
+              setStreak,
+              setHighestStreak,
+            });
+          } catch (streakErr) {
+            console.error("Error updating streak:", streakErr);
+          }
           const isNewView = Array.isArray(profile.views)
             ? !profile.views.includes(id)
             : true;
@@ -288,7 +301,7 @@ function WatchPage() {
     return () => {
       isMounted = false;
     };
-  }, [id, profile, setProfile]);
+  }, [id, profile, setProfile, streak, highestStreak, setStreak, setHighestStreak]);
 
   const handleBookmark = async () => {
     if (!profile) return;
@@ -342,7 +355,7 @@ function WatchPage() {
         title="عودة"
         color={getThemeColors().background.primary}
         className="mr-auto"
-        leftIcon={<ChevronLeft />}
+        leftIcon={<ChevronLeft color={getThemeColors().text.primary} />}
         onPress={() => navigation.goBack()}
       />
     )}
@@ -355,7 +368,7 @@ function WatchPage() {
       />
       <ScrollView className="flex-1">
         <View className="flex-row items-start justify-between p-md gap-md">
-          <Pressable onPress={handleBookmark}>
+          <TouchableOpacity onPress={handleBookmark}>
             {loading === "bookmark" ? (
               <ActivityIndicator
                 size="small"
@@ -371,10 +384,10 @@ function WatchPage() {
                 }
               />
             )}
-          </Pressable>
-          <Text className="text-text-primary text-right flex-1 text-2xl font-bold">
+          </TouchableOpacity>
+          <CText className="text-text-primary text-right flex-1 text-md font-bold">
             {video?.title}
-          </Text>
+          </CText>
         </View>
         <Tabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
       </ScrollView>

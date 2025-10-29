@@ -1,4 +1,5 @@
 import Button from "@/components/Button";
+import CText from "@/components/CustomTextCom";
 import { useNotify } from "@/components/Notifys";
 import Select from "@/components/Select";
 import Input from "@/components/TextInput";
@@ -16,7 +17,7 @@ import {
   UserIcon,
 } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, TouchableOpacity, View } from "react-native";
 import Animated, { Easing, Layout, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 export default function EditProfile() {
@@ -229,7 +230,7 @@ export default function EditProfile() {
     >
       <View className="flex-1 items-stretch justify-start px-sm pb-8 gap-md">
         <View className="flex-row items-center justify-center gap-sm">
-          <Pressable
+          <TouchableOpacity
             onPress={() => setForm((prev) => ({ ...prev, avatar_url: maleUrl }))}
           >
             <Animated.View layout={Layout.springify().damping(18).stiffness(220)}>
@@ -241,9 +242,9 @@ export default function EditProfile() {
                 blurRadius={form.avatar_url === maleUrl ? 0 : 200}
               />
             </Animated.View>
-          </Pressable>
+          </TouchableOpacity>
 
-          <Pressable onPress={() => setForm((prev) => ({ ...prev, avatar_url: femaleUrl }))}>
+          <TouchableOpacity onPress={() => setForm((prev) => ({ ...prev, avatar_url: femaleUrl }))}>
             <Animated.View layout={Layout.springify().damping(18).stiffness(220)}>
               <AnimatedImage
                 source={{ uri: femaleUrl }}
@@ -253,12 +254,12 @@ export default function EditProfile() {
                 blurRadius={form.avatar_url === femaleUrl ? 0 : 200}
               />
             </Animated.View>
-          </Pressable>
+          </TouchableOpacity>
         </View>
 
-        <Text className="w-full text-right text-text-primary text-xl font-semibold mb-xs">
+        <CText className="w-full text-right text-text-primary text-xl font-semibold mb-xs">
           عام
-        </Text>
+        </CText>
         <Input
           placeholder="الاسم"
           value={form.name}
@@ -273,12 +274,12 @@ export default function EditProfile() {
           }
         />
         {errors.name ? (
-          <Text
+          <CText
             className="mx-sm -mt-xs text-right"
             style={{ color: getThemeColors().error, fontSize: 12 }}
           >
             {errors.name}
-          </Text>
+          </CText>
         ) : null}
         <Input
           placeholder="اسم المستخدم"
@@ -292,16 +293,16 @@ export default function EditProfile() {
           rightIcon={<AtSign size={24} color={getThemeColors().text.primary} />}
         />
         {errors.username ? (
-          <Text
+          <CText
             className="mx-sm -mt-xs text-right"
             style={{ color: getThemeColors().error, fontSize: 12 }}
           >
             {errors.username}
-          </Text>
+          </CText>
         ) : null}
-        <Text className="w-full text-right text-text-primary text-xl font-semibold mt-sm mb-xs">
+        <CText className="w-full text-right text-text-primary text-xl font-semibold mt-sm mb-xs">
           خاص
-        </Text>
+        </CText>
         <Input
           placeholder="رقم الهاتف"
           value={form.phone}
@@ -316,12 +317,12 @@ export default function EditProfile() {
           }
         />
         {errors.phone ? (
-          <Text
+          <CText
             className="mx-sm text-right"
             style={{ color: getThemeColors().error, fontSize: 12 }}
           >
             {errors.phone}
-          </Text>
+          </CText>
         ) : null}
         <Select
           placeholder="الدولة"

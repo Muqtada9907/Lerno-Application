@@ -1,5 +1,6 @@
 import { Logo } from "@/assets/custom-icons";
 import Button from "@/components/Button";
+import CText from "@/components/CustomTextCom";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import * as Haptics from "expo-haptics";
@@ -7,7 +8,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -37,7 +38,7 @@ export default function Auth({ navigation }: { navigation: NavigationProp }) {
           color={getThemeColors().white}
           props={{ style: { zIndex: 10 } }}
         />
-        <Text className="text-white text-2xl font-bold mb-6 z-10">ليرنو</Text>
+        <CText className="text-white text-2xl font-bold mb-6 z-10">ليرنو</CText>
         <View
           className="absolute top-0 left-0 right-0 bottom-0 flex-row gap-sm mx-sm overflow-hidden"
           pointerEvents="none"

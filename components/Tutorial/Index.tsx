@@ -4,9 +4,9 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { CheckIcon } from "lucide-react-native";
 import { useState } from "react";
-import { Modal, Text, View } from "react-native";
+import { Modal, View } from "react-native";
 import Button from "../Button";
-
+import CText from "../CustomTextCom";
 interface TutorialContent {
   title: string;
   icon: React.ReactNode;
@@ -40,7 +40,7 @@ export default function Tutorial({
 
       <View className="flex-1 items-center justify-center">
         <View className="flex-1 items-center justify-center">
-          <Text className="text-2xl font-bold text-white">{title}</Text>
+          <CText className="text-2xl font-bold text-white">{title}</CText>
         </View>
         {content.map((item, index) => (
           <View
@@ -49,13 +49,13 @@ export default function Tutorial({
           >
             <View className="">{item.icon}</View>
             <View className="flex-1">
-              <Text className="text-white text-right font-bold text-lg">
+              <CText className="text-white text-right font-bold text-lg">
                 {item.title}
-              </Text>
+              </CText>
               {item.description && (
-                <Text className="text-white/50 text-right font-bold text-sm">
+                <CText className="text-white/50 text-right font-bold text-sm">
                   {item.description}
-                </Text>
+                </CText>
               )}
             </View>
           </View>
@@ -63,7 +63,7 @@ export default function Tutorial({
 
         <View className="flex-1 items-center justify-center gap-sm">
           {description && (
-            <Text className="text-white font-bold mb-lg">{description}</Text>
+            <CText className="text-white font-bold mb-lg">{description}</CText>
           )}
           <Button
             title="فهمت"

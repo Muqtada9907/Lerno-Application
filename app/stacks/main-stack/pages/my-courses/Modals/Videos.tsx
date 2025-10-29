@@ -1,4 +1,5 @@
 import Button from "@/components/Button";
+import CText from "@/components/CustomTextCom";
 import Empty from "@/components/Empty";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
@@ -7,7 +8,7 @@ import { NavigationProp, useNavigation } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 import { Bookmark, ChevronLeft, Play } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { FlatList, Modal, Pressable, Text, View } from "react-native";
+import { FlatList, Modal, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MainStackParamList } from "../../..";
 
@@ -53,7 +54,7 @@ export default function Videos({
       animationType="slide"
       onRequestClose={onRequestClose}
     >
-      <SafeAreaView>
+      <SafeAreaView className="flex-1 bg-background-primary">
         <FlatList
           data={[...videos]}
           ListHeaderComponent={() => (
@@ -66,14 +67,14 @@ export default function Videos({
                 size="small"
                 className="mr-auto"
               />
-              <Text className="text-text-primary flex-1 text-right text-lg font-bold">
+              <CText className="text-text-primary flex-1 text-right text-lg font-bold">
                 الفيديوهات المحفوظة
-              </Text>
+              </CText>
               <Bookmark size={32} color={getThemeColors().text.primary} />
             </View>
           )}
           renderItem={({ item }: { item: any }) => (
-            <Pressable
+            <TouchableOpacity
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 onRequestClose();
@@ -82,11 +83,11 @@ export default function Videos({
               className="flex-row items-center gap-md p-md mx-md mb-md bg-background-secondary rounded-lg"
             >
               <ChevronLeft size={24} color={getThemeColors().text.primary} />
-              <Text className="text-text-primary text-lg flex-1 text-right">
+              <CText className="text-text-primary text-lg flex-1 text-right">
                 {item.title}
-              </Text>
+              </CText>
               <Play size={24} color={getThemeColors().text.primary} />
-            </Pressable>
+            </TouchableOpacity>
           )}
           keyExtractor={(item) => item.id}
           ListEmptyComponent={<Empty message="لا يوجد فيديوهات محفوظة" />}

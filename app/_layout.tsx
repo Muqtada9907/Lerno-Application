@@ -2,6 +2,7 @@ import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { createCSSVariables, getThemeColors } from "@/theme";
 import * as Crypto from "expo-crypto";
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -26,6 +27,15 @@ export default function RootLayout() {
   } = useStore();
   useStore((state) => state.theme);
   useStore((state) => state.fontSizePreset);
+
+  const [fontsLoaded] = useFonts({
+    FSAlbertArabic: require("../assets/Font/alfont_com_AlFont_com_FSAlbertArabic-Regular.ttf"),
+    FSAlbertArabicRegular: require("../assets/Font/alfont_com_AlFont_com_FSAlbertArabic-Regular.ttf"),
+    FSAlbertArabicBold: require("../assets/Font/alfont_com_AlFont_com_FSAlbertArabic-Bold.ttf"),
+    FSAlbertArabicLight: require("../assets/Font/alfont_com_AlFont_com_FSAlbertArabic-Light.ttf"),
+    FSAlbertArabicExtraBold: require("../assets/Font/alfont_com_AlFont_com_FSAlbertArabic-ExtraBold.ttf"),
+    FSAlbertArabicThin: require("../assets/Font/alfont_com_AlFont_com_FSAlbertArabic-Thin.ttf"),
+  });
 
   useEffect(() => {
     try {
@@ -93,6 +103,10 @@ export default function RootLayout() {
   const colors = getThemeColors();
   const statusBarStyle: "light" | "dark" =
     colors.text.primary.toLowerCase() === "#ffffff" ? "light" : "dark";
+
+  if (!fontsLoaded) {
+    return null;
+  }
 
   return (
     <GestureHandlerRootView>

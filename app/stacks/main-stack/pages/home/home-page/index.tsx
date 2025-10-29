@@ -1,5 +1,6 @@
 import Card from "@/components/Cards/CourseCard";
 import { Carousel } from "@/components/carousel";
+import CText from "@/components/CustomTextCom";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
@@ -11,11 +12,10 @@ import {
   ActivityIndicator,
   FlatList,
   ListRenderItem,
-  Pressable,
   RefreshControl,
-  Text,
+  TouchableOpacity,
   useWindowDimensions,
-  View,
+  View
 } from "react-native";
 import { MainStackParamList } from "../../../index";
 
@@ -117,10 +117,10 @@ export default function Home() {
               ) : (
                 <Brain size={24} color={getThemeColors().text.primary} />
               )}
-              <Text className="text-text-primary flex-1 text-right text-xl font-bold">
+              <CText className="text-text-primary flex-1 text-right text-xl font-bold">
                 {type !== "أكاديمي" ? "كورسات المهارات" : "الكورسات الأكاديمية"}
-              </Text>
-              <Pressable
+              </CText>
+              <TouchableOpacity
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   setType(type === "أكاديمي" ? "مهارات" : "أكاديمي");
@@ -132,21 +132,21 @@ export default function Home() {
                 ) : (
                   <Brain size={16} color={getThemeColors().text.dark} />
                 )}
-                <Text className="text-text-dark text-right text-sm">
+                <CText className="text-text-dark text-right text-sm">
                   {type === "أكاديمي"
                     ? "كورسات المهارات"
                     : "الكورسات الأكاديمية"}
-                </Text>
-              </Pressable>
+                </CText>
+              </TouchableOpacity>
             </View>
 
-            <Pressable
+            <TouchableOpacity
               onPress={() => navigation.navigate("Search" as never)}
               className="bg-background-secondary rounded-lg p-md mx-md mt-md flex-row items-center gap-sm"
             >
-              <Text className="text-text-primary text-right flex-1 font-bold">ابحث</Text>
+              <CText className="text-text-primary text-right flex-1 font-bold">ابحث</CText>
               <SearchIcon size={24} color={getThemeColors().text.dark} />
-            </Pressable>
+            </TouchableOpacity>
           </>
         ),
         [
@@ -165,7 +165,7 @@ export default function Home() {
             {loading ? (
               <ActivityIndicator />
             ) : (
-              <Text className="text-text-secondary text-md">لا توجد نتائج</Text>
+              <CText className="text-text-secondary text-md">لا توجد نتائج</CText>
             )}
           </View>
         ),

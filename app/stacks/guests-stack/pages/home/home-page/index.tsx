@@ -1,5 +1,6 @@
 import Card from "@/components/Cards/CourseCard";
 import { Carousel } from "@/components/carousel";
+import CText from "@/components/CustomTextCom";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
@@ -11,11 +12,10 @@ import {
   ActivityIndicator,
   FlatList,
   ListRenderItem,
-  Pressable,
   RefreshControl,
-  Text,
+  TouchableOpacity,
   useWindowDimensions,
-  View,
+  View
 } from "react-native";
 
 export default function Home() {
@@ -93,10 +93,10 @@ export default function Home() {
             ) : (
               <Brain size={24} color={getThemeColors().text.primary} />
             )}
-            <Text className="text-text-primary flex-1 text-right text-xl font-bold">
+            <CText className="text-text-primary flex-1 text-right text-xl font-bold">
               {type !== "أكاديمي" ? "كورسات المهارات" : "الكورسات الأكاديمية"}
-            </Text>
-            <Pressable
+            </CText>
+            <TouchableOpacity
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 setType(type === "أكاديمي" ? "مهارات" : "أكاديمي");
@@ -108,12 +108,12 @@ export default function Home() {
               ) : (
                 <Brain size={16} color={getThemeColors().text.dark} />
               )}
-              <Text className="text-text-dark text-right text-sm">
+              <CText className="text-text-dark text-right text-sm">
                 {type === "أكاديمي"
                   ? "كورسات المهارات"
                   : "الكورسات الأكاديمية"}
-              </Text>
-            </Pressable>
+              </CText>
+            </TouchableOpacity>
           </View>
           {loading && (
             <View className="flex h-[100vw] items-center justify-center">

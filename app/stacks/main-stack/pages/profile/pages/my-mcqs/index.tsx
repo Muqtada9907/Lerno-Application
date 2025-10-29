@@ -1,5 +1,6 @@
 import { MainStackParamList } from "@/app/stacks/main-stack";
 import Button from "@/components/Button";
+import CText from "@/components/CustomTextCom";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
@@ -10,8 +11,7 @@ import {
   ActivityIndicator,
   RefreshControl,
   ScrollView,
-  Text,
-  View,
+  View
 } from "react-native";
 
 interface MCQ {
@@ -130,11 +130,11 @@ export default function MyMCQs() {
       <View className="flex-row-reverse items-center gap-sm mx-md">
         <View className="flex-1 items-center gap-sm bg-background-secondary rounded-lg p-sm py-lg">
             <Flag color={getThemeColors().primary[800]} size={32} />
-          <Text className="text-text-primary">لديك {profile?.points} نقطة</Text>
+          <CText className="text-text-primary">لديك {profile?.points} نقطة</CText>
         </View>
         <View className="flex-1 items-center gap-sm bg-background-secondary rounded-lg p-sm py-lg">
           <Book color={getThemeColors().primary[800]} size={32} />
-          <Text className="text-text-primary">تم الاجابة على {MCQS.length} مسألة</Text>
+          <CText className="text-text-primary">تم الاجابة على {MCQS.length} مسألة</CText>
         </View>
       </View>
 
@@ -145,7 +145,7 @@ export default function MyMCQs() {
       )}
       {!loading && MCQS.length === 0 && (
         <View className="flex-1 m-2xl items-center justify-center">
-          <Text className="text-text-primary text-base">لا يوجد مسائل</Text>
+          <CText className="text-text-primary text-base">لا يوجد مسائل</CText>
         </View>
       )}
       {!loading &&
@@ -157,16 +157,16 @@ export default function MyMCQs() {
           >
             <Book color={getThemeColors().primary[800]} size={32} />
             <View className="flex-1 gap-md">
-              <Text className="text-text-primary text-right text-base">
+              <CText className="text-text-primary text-right text-base">
                 {MCQ_answer.mcq.title}
-              </Text>
+              </CText>
 
               <View className="flex-row-reverse items-center gap-sm">
                 <View className="flex-row-reverse flex-1 items-center justify-center gap-sm p-sm bg-background-primary rounded-lg">
                   <Flag color={getThemeColors().primary[800]} size={20} />
-                  <Text className="text-text-primary">
+                  <CText className="text-text-primary">
                     نقاط: {MCQ_answer.mcq_answer.points || 0}
-                  </Text>
+                  </CText>
                 </View>
                 <View className="flex-row-reverse flex-1 items-center justify-center gap-sm p-sm bg-background-primary rounded-lg">
                   {MCQ_answer.mcq.difficulty === "سهل" && (
@@ -178,9 +178,9 @@ export default function MyMCQs() {
                   {MCQ_answer.mcq.difficulty === "صعب" && (
                     <Frown color={getThemeColors().primary[800]} size={20} />
                   )}
-                  <Text className="text-text-primary">
+                  <CText className="text-text-primary">
                     {MCQ_answer.mcq.difficulty}
-                  </Text>
+                  </CText>
                 </View>
               </View>
               <Button
