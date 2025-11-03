@@ -9,10 +9,11 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KeyRound, LockIcon } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
-  Keyboard,
-  KeyboardAvoidingView,
-  TouchableWithoutFeedback,
-  View
+    Keyboard,
+    KeyboardAvoidingView,
+    ScrollView,
+    TouchableWithoutFeedback,
+    View
 } from "react-native";
 import { AuthStackParamList } from "../../index";
 
@@ -171,13 +172,18 @@ export default function LoginOTP({ navigation, route }: Props) {
 
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1">
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-        <View className="items-center mx-lg gap-sm flex-1">
+      <ScrollView 
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+          <View className="items-center mx-lg gap-sm flex-1">
           <View className="flex-row flex-1 items-center gap-sm m-lg">
-            <CText className="text-primary-800 text-2xl font-bold">ليرنو</CText>
+            <CText className="text-primary-800 text-2xl font-fsalbert-bold">ليرنو</CText>
             <Logo size={40} color={getThemeColors().primary[800]} />
           </View>
-          <CText className="text-text-primary text-2xl font-bold mb-xs">
+          <CText className="text-text-primary text-2xl font-fsalbert-bold mb-xs">
             تحقق من البريد الإلكتروني
           </CText>
           <CText className="text-text-secondary text-center mb-sm">
@@ -254,8 +260,9 @@ export default function LoginOTP({ navigation, route }: Props) {
               className="py-0"
             />
           </View>
-        </View>
-      </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }

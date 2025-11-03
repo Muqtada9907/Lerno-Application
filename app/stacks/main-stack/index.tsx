@@ -56,6 +56,9 @@ function MainTabs() {
           backgroundColor: getThemeColors().background.primary,
           direction: "rtl",
         },
+        safeAreaInsets: {
+          bottom: 20,
+        },
         headerStyle: {
           shadowColor: "transparent",
           backgroundColor: getThemeColors().background.primary,

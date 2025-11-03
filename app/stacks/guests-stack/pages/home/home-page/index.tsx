@@ -9,13 +9,13 @@ import * as Haptics from "expo-haptics";
 import { BookOpen, Brain, SearchIcon } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
-  FlatList,
-  ListRenderItem,
-  RefreshControl,
-  TouchableOpacity,
-  useWindowDimensions,
-  View
+    ActivityIndicator,
+    FlatList,
+    ListRenderItem,
+    RefreshControl,
+    TouchableOpacity,
+    useWindowDimensions,
+    View
 } from "react-native";
 
 export default function Home() {
@@ -93,7 +93,7 @@ export default function Home() {
             ) : (
               <Brain size={24} color={getThemeColors().text.primary} />
             )}
-            <CText className="text-text-primary flex-1 text-right text-xl font-bold">
+            <CText className="text-text-primary flex-1 text-right text-xl font-fsalbert-bold">
               {type !== "أكاديمي" ? "كورسات المهارات" : "الكورسات الأكاديمية"}
             </CText>
             <TouchableOpacity

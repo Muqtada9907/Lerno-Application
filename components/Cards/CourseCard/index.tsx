@@ -147,13 +147,13 @@ export default function Card({
             )}
           </TouchableOpacity>
         )}
-        <CText className="text-text-primary text-right flex-1 text-xl font-bold">
+        <CText className="text-text-primary text-right flex-1 text-xl font-fsalbert-bold">
           {title}
         </CText>
       </View>
       <View className="flex-row items-center gap-md justify-end mx-md">
         <View className="flex-row justify-center items-center gap-sm">
-          <CText className="text-text-secondary text-sm font-bold">
+          <CText className="text-text-secondary text-sm font-fsalbert">
             {category}
           </CText>
           <Tag size={16} color={getThemeColors().text.secondary} />

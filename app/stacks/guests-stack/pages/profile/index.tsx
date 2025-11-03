@@ -10,7 +10,7 @@ export default function Profile() {
   return (
     <View className="flex-1 items-center justify-center gap-md">
         <HatGlasses color={getThemeColors().text.primary} size={100} />
-      <CText className="text-text-primary text-2xl font-bold">
+      <CText className="text-text-primary text-2xl font-fsalbert-bold">
         قم بتسجيل الدخول
       </CText>
       <CText className="text-text-secondary w-2/3 text-center text-sm">

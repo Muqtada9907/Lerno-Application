@@ -9,6 +9,7 @@ import {
   UserIcon
 } from "lucide-react-native";
 
+import CText from "@/components/CustomTextCom";
 import CoursePage from "./pages/course-page";
 import Profile from "./pages/profile";
 import WatchPage from "./pages/watch";
@@ -32,7 +33,6 @@ function GuestTabs() {
   return (
     <Tab.Navigator
       initialRouteName="Home"
-      // tabBar={() => <GuestStackBottomTabBar />}
       screenOptions={{
         sceneStyle: {
           backgroundColor: getThemeColors().background.primary,
@@ -48,7 +48,9 @@ function GuestTabs() {
           backgroundColor: getThemeColors().background.primary,
           direction: "rtl",
         },
-
+        tabBarItemStyle: {
+          paddingBottom: 20,
+        },
         headerStyle: {
           shadowColor: "transparent",
           backgroundColor: getThemeColors().background.primary,
@@ -64,6 +66,11 @@ function GuestTabs() {
         options={{
           title: "الرئيسية",
           headerShown: false,
+          tabBarLabel: ({ color }) => (
+            <CText style={{ color }} className="text-xs font-fsalbert-bold">
+              الرئيسية
+            </CText>
+          ),
           tabBarIcon: ({ color, size }) => (
             <HomeIcon color={color} size={size} />
           ),
@@ -74,6 +81,11 @@ function GuestTabs() {
         component={Search}
         options={{
           title: "البحث",
+          tabBarLabel: ({ color }) => (
+            <CText style={{ color }} className="text-xs font-fsalbert-bold">
+              البحث
+            </CText>
+          ),
           tabBarIcon: ({ color, size }) => (
             <SearchIcon color={color} size={size} />
           ),
@@ -85,6 +97,11 @@ function GuestTabs() {
         component={Profile}
         options={{
           title: "الملف الشخصي",
+          tabBarLabel: ({ color }) => (
+            <CText style={{ color }} className="text-xs font-fsalbert-bold">
+              الملف الشخصي
+            </CText>
+          ),
           tabBarIcon: ({ color, size }) => (
             <UserIcon color={color} size={size} />
           ),

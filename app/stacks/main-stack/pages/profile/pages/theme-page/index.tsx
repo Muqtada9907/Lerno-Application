@@ -15,7 +15,7 @@ export default function ThemePage() {
 
   return (
     <View className="flex-1 p-md items-end">
-      <CText className="text-text-primary text-lg font-bold mb-sm">الالوان</CText>
+      <CText className="text-text-primary text-lg font-fsalbert-bold mb-sm">الالوان</CText>
       <View className="flex-row gap-sm bg-background-secondary rounded-lg p-sm">
         <TouchableOpacity
           className={`flex-1 flex-row-reverse gap-sm border-2 bg-white p-sm rounded-lg items-center justify-center ${theme === "light" ? "border-success" : "border-gray-200"}`}
@@ -28,7 +28,7 @@ export default function ThemePage() {
             <Sun size={24} color={getThemeColors().black} />
           </View>
           <View className="flex-1 items-end">
-            <CText className="text-black text-lg font-bold">فاتح</CText>
+            <CText className="text-black text-lg font-fsalbert-bold">فاتح</CText>
             <CText className="text-black text-base">نص اساسي</CText>
             <CText className="text-gray-500 text-sm">نص ثانوي</CText>
           </View>
@@ -44,13 +44,13 @@ export default function ThemePage() {
             <Moon size={24} color={getThemeColors().white} />
           </View>
           <View className="flex-1 items-end">
-            <CText className="text-white text-lg font-bold">داكن</CText>
+            <CText className="text-white text-lg font-fsalbert-bold">داكن</CText>
             <CText className="text-white text-base">نص اساسي</CText>
             <CText className="text-gray-500 text-sm">نص ثانوي</CText>
           </View>
         </TouchableOpacity>
       </View>
-      <CText className="text-text-primary text-lg font-bold mb-sm mt-lg">
+      <CText className="text-text-primary text-lg font-fsalbert-bold mb-sm mt-lg">
         حجم الخط
       </CText>
       <View className="flex-row gap-sm items-center justify-between bg-background-secondary rounded-lg p-sm">

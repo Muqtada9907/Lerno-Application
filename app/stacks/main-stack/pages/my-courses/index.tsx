@@ -47,7 +47,7 @@ export default function MyCourses() {
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1">
-      <CText className="text-text-primary text-2xl text-right mx-xl mt-lg mb-sm font-bold">
+      <CText className="text-text-primary text-2xl text-right mx-xl mt-lg mb-sm font-fsalbert-bold">
         دوراتي
       </CText>
       <ScrollView 

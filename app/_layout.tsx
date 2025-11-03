@@ -12,6 +12,7 @@ import { I18nManager, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { NotifyProvider } from "@/components/Notifys";
+import WinterThemeProvider from "@/components/winterTheme";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
 
@@ -116,21 +117,23 @@ export default function RootLayout() {
           backgroundColor={colors.background.primary}
         />
         <NotifyProvider>
-          <View style={themeVars} className="flex-1">
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                gestureEnabled: false,
-                contentStyle: {
-                  backgroundColor: getThemeColors().background.primary,
-                },
-              }}
-            >
-              <Stack.Screen name="stacks/auth-stack/index" />
-              <Stack.Screen name="stacks/main-stack/index" />
-              <Stack.Screen name="stacks/guests-stack/index" />
-            </Stack>
-          </View>
+          <WinterThemeProvider>
+            <View style={themeVars} className="flex-1">
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  gestureEnabled: false,
+                  contentStyle: {
+                    backgroundColor: getThemeColors().background.primary,
+                  },
+                }}
+              >
+                <Stack.Screen name="stacks/auth-stack/index" />
+                <Stack.Screen name="stacks/main-stack/index" />
+                <Stack.Screen name="stacks/guests-stack/index" />
+              </Stack>
+            </View>
+          </WinterThemeProvider>
         </NotifyProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

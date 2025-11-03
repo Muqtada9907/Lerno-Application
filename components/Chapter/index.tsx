@@ -6,12 +6,12 @@ import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
 import {
-  CheckCircleIcon,
-  ChevronDown,
-  ChevronLeft,
-  ChevronUp,
-  Lock,
-  VideoIcon,
+    CheckCircleIcon,
+    ChevronDown,
+    ChevronLeft,
+    ChevronUp,
+    Lock,
+    VideoIcon,
 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
@@ -74,7 +74,7 @@ export default function Chapter({ title, items }: ChapterProps) {
         ) : (
           <ChevronDown color={getThemeColors().text.primary} size={20} />
         )}
-        <CText className="text-lg font-bold text-text-primary text-right flex-1">
+        <CText className="text-lg font-fsalbert-bold text-text-primary text-right flex-1">
           {title}
         </CText>
         {items.length > 0 &&

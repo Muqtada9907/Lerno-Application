@@ -40,7 +40,7 @@ export default function Tutorial({
 
       <View className="flex-1 items-center justify-center">
         <View className="flex-1 items-center justify-center">
-          <CText className="text-2xl font-bold text-white">{title}</CText>
+          <CText className="text-2xl font-fsalbert-bold text-white">{title}</CText>
         </View>
         {content.map((item, index) => (
           <View
@@ -49,11 +49,11 @@ export default function Tutorial({
           >
             <View className="">{item.icon}</View>
             <View className="flex-1">
-              <CText className="text-white text-right font-bold text-lg">
+              <CText className="text-white text-right font-fsalbert-bold text-lg">
                 {item.title}
               </CText>
               {item.description && (
-                <CText className="text-white/50 text-right font-bold text-sm">
+                <CText className="text-white/50 text-right font-fsalbert-bold text-sm">
                   {item.description}
                 </CText>
               )}
@@ -63,7 +63,7 @@ export default function Tutorial({
 
         <View className="flex-1 items-center justify-center gap-sm">
           {description && (
-            <CText className="text-white font-bold mb-lg">{description}</CText>
+            <CText className="text-white font-fsalbert-bold mb-lg">{description}</CText>
           )}
           <Button
             title="فهمت"

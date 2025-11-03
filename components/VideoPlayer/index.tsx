@@ -1,10 +1,12 @@
 import React, {
-    forwardRef,
-    useCallback,
-    useImperativeHandle,
-    useRef,
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
 } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, AppState, View } from "react-native";
 import { WebView } from "react-native-webview";
 
 type VideoPlayerProps = {
@@ -103,10 +105,19 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
       >
     >({});
     const [reloadKey, setReloadKey] = React.useState(0);
+    const [hasError, setHasError] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
+    const retryCountRef = useRef(0);
     const currentQualityRef = useRef<number | null>(defaultQuality || null);
     const autoQualityRef = useRef<boolean>(true);
 
     const buildEmbedUrl = () => {
+      // Validate videoId before building URL
+      if (!videoId || videoId.trim() === '') {
+        console.warn('VideoPlayer: videoId is required');
+        return null;
+      }
+      
       let url = `https://video.bunnycdn.com/embed/${libraryId}/${videoId}?autoplay=false&muted=false&controls=false`;
       
       // Add cache buster for reload
@@ -116,6 +127,12 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
     };
 
     const embedUrl = buildEmbedUrl();
+    
+    // Reset error state when videoId or libraryId changes
+    useEffect(() => {
+      setHasError(false);
+      setIsLoading(true);
+    }, [videoId, libraryId]);
 
     const injectedBefore = `
       (function() {
@@ -125,6 +142,28 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
             HTMLVideoElement.prototype.webkitEnterFullScreen = function() {};
             Object.defineProperty(HTMLVideoElement.prototype, 'webkitSupportsFullscreen', { get: function() { return false; }, configurable: true });
           }
+          // Hide any error pages, error messages, and gradients early
+          document.addEventListener('DOMContentLoaded', function() {
+            try {
+              const body = document.body;
+              if (body) {
+                body.style.backgroundColor = '#000000';
+                body.style.color = '#000000';
+                // Remove gradients selectively without affecting video
+                const style = document.createElement('style');
+                style.textContent = \`
+                  [class*="gradient"]:not([class*="player"]):not([class*="container"]),
+                  [class*="Gradient"]:not([class*="player"]):not([class*="container"]),
+                  [class*="overlay"]:not([class*="player"]):not([class*="container"]):not(video),
+                  [class*="Overlay"]:not([class*="player"]):not([class*="container"]):not(video) {
+                    background-image: none !important;
+                    background: transparent !important;
+                  }
+                \`;
+                document.head.appendChild(style);
+              }
+            } catch(e) {}
+          });
         } catch (e) {}
       })();
       true;
@@ -133,6 +172,58 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
     const injectedAfter = `
       (function(){
         try {
+          // Immediately hide any error pages, error messages, and gradients
+          (function hideErrorsAndGradients() {
+            try {
+              document.body.style.backgroundColor = '#000000';
+              const style = document.createElement('style');
+              style.textContent = \`
+                /* Remove gradients selectively without affecting video player */
+                [class*="gradient"]:not([class*="player"]):not([class*="container"]):not(video),
+                [class*="Gradient"]:not([class*="player"]):not([class*="container"]):not(video),
+                [class*="overlay"]:not([class*="player"]):not([class*="container"]):not(video),
+                [class*="Overlay"]:not([class*="player"]):not([class*="container"]):not(video) {
+                  background-image: none !important;
+                  background: transparent !important;
+                }
+                /* Hide default player controls */
+                .plyr__controls,
+                .vjs-control-bar,
+                [class*="control-bar"]:not([class*="player"]) {
+                  display: none !important;
+                  visibility: hidden !important;
+                  opacity: 0 !important;
+                }
+              \`;
+              if (document.head) document.head.appendChild(style);
+              
+              // Hide common error elements only
+              const errorSelectors = ['[class*="error"]', '[id*="error"]', '[class*="Error"]', '[id*="Error"]'];
+              errorSelectors.forEach(selector => {
+                try {
+                  const elements = document.querySelectorAll(selector);
+                  elements.forEach(el => {
+                    if (el && el.tagName !== 'VIDEO') {
+                      el.style.display = 'none';
+                      el.style.visibility = 'hidden';
+                      el.style.opacity = '0';
+                    }
+                  });
+                } catch(e) {}
+              });
+            } catch(e) {}
+          })();
+          
+          // Pause video when the page loses visibility/focus (prevents background audio)
+          try {
+            const pauseIfPlaying = () => {
+              try { const v = document.querySelector('video'); if (v && !v.paused) v.pause(); } catch(e){}
+            };
+            document.addEventListener('visibilitychange', function(){ if (document.hidden) pauseIfPlaying(); });
+            window.addEventListener('blur', pauseIfPlaying);
+            window.addEventListener('pagehide', pauseIfPlaying);
+          } catch(e) {}
+
           const post = (obj) => {
             try { window.ReactNativeWebView.postMessage(JSON.stringify(obj)); } catch(e) {}
           };
@@ -250,32 +341,32 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
           };
 
           const getSpeedInfo = (v) => {
-            console.log('getSpeedInfo called with video:', !!v);
+            // console.log('getSpeedInfo called with video:', !!v);
             if (!v) {
-              console.log('getSpeedInfo: No video element');
+              // console.log('getSpeedInfo: No video element');
               return { current: 1, available: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] };
             }
             
             try {
               // Get current speed
               const currentSpeed = typeof v.playbackRate === 'number' ? v.playbackRate : 1;
-              console.log('getSpeedInfo: Current speed detected:', currentSpeed, 'type:', typeof v.playbackRate);
+              // console.log('getSpeedInfo: Current speed detected:', currentSpeed, 'type:', typeof v.playbackRate);
               
               // For now, let's use a standard set of speeds that are commonly supported
               // We can make this more sophisticated later if needed
               const availableSpeeds = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
               
-              console.log('getSpeedInfo: Using standard speeds:', availableSpeeds);
+              // console.log('getSpeedInfo: Using standard speeds:', availableSpeeds);
               
               const result = {
                 current: currentSpeed,
                 available: availableSpeeds
               };
               
-              console.log('getSpeedInfo: Returning result:', result);
+              // console.log('getSpeedInfo: Returning result:', result);
               return result;
             } catch (e) {
-              console.error('Speed detection error:', e);
+              // console.error('Speed detection error:', e);
               return { current: 1, available: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] };
             }
           };
@@ -384,7 +475,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
               return dominantColor;
               
             } catch (e) {
-              console.error('Color analysis error:', e);
+              // console.error('Color analysis error:', e);
               return null;
             }
           };
@@ -430,8 +521,8 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
             const speedInfo = getSpeedInfo(v);
             const dominantColor = getDominantColor(v);
             
-            console.log('computeInfo: speedInfo =', speedInfo);
-            console.log('computeInfo: video playbackRate =', v ? v.playbackRate : 'no video');
+            // console.log('computeInfo: speedInfo =', speedInfo);
+            // console.log('computeInfo: video playbackRate =', v ? v.playbackRate : 'no video');
             
             const videoInfo = {
               currentTimeSeconds: current,
@@ -463,10 +554,38 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
               dominantColor: dominantColor
             };
             
-            console.log('computeInfo: final videoInfo currentSpeed =', videoInfo.currentSpeed);
-            console.log('computeInfo: final videoInfo availableSpeeds =', videoInfo.availableSpeeds);
+            // console.log('computeInfo: final videoInfo currentSpeed =', videoInfo.currentSpeed);
+            // console.log('computeInfo: final videoInfo availableSpeeds =', videoInfo.availableSpeeds);
             
             return videoInfo;
+          };
+
+          const removeGradients = () => {
+            try {
+              // Only target gradient and overlay elements, not the video or essential containers
+              const gradientSelectors = [
+                '[class*="gradient"]:not(video):not([class*="player"]):not([class*="container"])',
+                '[class*="Gradient"]:not(video):not([class*="player"]):not([class*="container"])',
+                '[class*="overlay"]:not(video):not([class*="player"]):not([class*="container"])',
+                '[class*="Overlay"]:not(video):not([class*="player"]):not([class*="container"])'
+              ];
+              
+              gradientSelectors.forEach(selector => {
+                try {
+                  const elements = document.querySelectorAll(selector);
+                  elements.forEach(el => {
+                    if (el && el.tagName !== 'VIDEO' && !el.querySelector('video')) {
+                      el.style.backgroundImage = 'none';
+                      el.style.background = 'transparent';
+                      // Only hide if it's purely decorative
+                      if (el.children.length === 0 && !el.textContent.trim()) {
+                        el.style.display = 'none';
+                      }
+                    }
+                  });
+                } catch(e) {}
+              });
+            } catch(e) {}
           };
 
           const setup = () => {
@@ -482,6 +601,12 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
               v.addEventListener('touchend', function(e){ const now = Date.now(); if (now - lastTap < 300){ e.preventDefault(); e.stopPropagation(); } lastTap = now; }, { passive:false });
               document.addEventListener('gesturestart', function(e){ e.preventDefault(); }, { passive:false });
             } catch(e){}
+            
+            // Remove gradients periodically (less aggressive)
+            removeGradients();
+            if (!window.__rn_gradient_interval) {
+              window.__rn_gradient_interval = setInterval(removeGradients, 500);
+            }
 
             window.__rn_get_video_info_request_handler = function(requestId) {
               try {
@@ -568,12 +693,12 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
 
             window.__rn_set_playback_rate_handler = function(rate) {
               try {
-                console.log('__rn_set_playback_rate_handler called with rate:', rate);
+            // console.log('__rn_set_playback_rate_handler called with rate:', rate);
                 const v = document.querySelector('video');
                 if (v) {
-                  console.log('Video element found, current playbackRate:', v.playbackRate);
+                  // console.log('Video element found, current playbackRate:', v.playbackRate);
                   v.playbackRate = rate;
-                  console.log('New playbackRate set to:', v.playbackRate);
+                  // console.log('New playbackRate set to:', v.playbackRate);
                   post({ type: 'playbackRateChanged', rate: rate });
                 } else {
                   console.error('Video element not found');
@@ -610,6 +735,43 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
       const wrapped = `(function(){ try { ${cmd} } catch(e){ console.error('Inject error:', e); } })(); true;`;
       // @ts-ignore
       webViewRef.current.injectJavaScript(wrapped);
+    }, []);
+
+    // Cleanup pending requests on unmount to avoid leaks
+    useEffect(() => {
+      const webview = webViewRef.current;
+      return () => {
+        try {
+          // Try to pause video explicitly on unmount to prevent background audio
+          try {
+            const cmd = `const v = document.querySelector('video'); if (v) { try { v.pause(); } catch(e){} }`;
+            // @ts-ignore
+            webview?.injectJavaScript(`(function(){ try { ${cmd} } catch(e){} })(); true;`);
+          } catch {}
+
+          Object.values(pendingRef.current).forEach((entry) => {
+            try { clearTimeout(entry.timeout); } catch {}
+            try { entry.reject?.(new Error('VideoPlayer unmounted')); } catch {}
+          });
+          pendingRef.current = {} as any;
+        } catch {}
+      };
+    }, []);
+
+    // Pause when app goes to background or becomes inactive
+    useEffect(() => {
+      const subscription = AppState.addEventListener('change', (state) => {
+        if (state === 'background' || state === 'inactive') {
+          try {
+            const cmd = `const v = document.querySelector('video'); if (v && !v.paused) { try { v.pause(); } catch(e){} }`;
+            // @ts-ignore
+            webViewRef.current?.injectJavaScript(`(function(){ try { ${cmd} } catch(e){} })(); true;`);
+          } catch {}
+        }
+      });
+      return () => {
+        try { subscription.remove(); } catch {}
+      };
     }, []);
 
     useImperativeHandle(
@@ -946,38 +1108,126 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
             if (typeof onProgress === "function") {
               try {
                 onProgress(data.progress);
-              } catch (e) {}
+              } catch {}
             }
             return;
           }
-        } catch (err) {
-          // ignore
-        }
+        } catch {}
       },
       [onProgress]
     );
 
+    const handleError = useCallback((syntheticEvent: any) => {
+      const { nativeEvent } = syntheticEvent;
+      console.warn('WebView error: ', nativeEvent);
+      const code = nativeEvent?.code;
+      const description = nativeEvent?.description || '';
+      // Retry on transient network errors
+      const isTimeout = code === -1001 || /timed out/i.test(description);
+      const canRetry = retryCountRef.current < 3 && embedUrl;
+      if (isTimeout && canRetry) {
+        retryCountRef.current += 1;
+        setHasError(false);
+        setIsLoading(true);
+        setReloadKey((k) => k + 1);
+        return;
+      }
+      setHasError(true);
+      setIsLoading(false);
+    }, [embedUrl]);
+
+    const handleHttpError = useCallback((syntheticEvent: any) => {
+      const { nativeEvent } = syntheticEvent;
+      console.warn('WebView HTTP error: ', nativeEvent);
+      if (retryCountRef.current < 2 && embedUrl) {
+        retryCountRef.current += 1;
+        setHasError(false);
+        setIsLoading(true);
+        setReloadKey((k) => k + 1);
+        return;
+      }
+      setHasError(true);
+      setIsLoading(false);
+    }, [embedUrl]);
+
+    const handleLoadStart = useCallback(() => {
+      setIsLoading(true);
+      setHasError(false);
+    }, []);
+
+    const handleLoadEnd = useCallback(() => {
+      setIsLoading(false);
+    }, []);
+
+    const handleLoad = useCallback(() => {
+      setIsLoading(false);
+      setHasError(false);
+      retryCountRef.current = 0;
+    }, []);
+
+    // Show error UI if there's an error or invalid URL
+    if (hasError || !embedUrl) {
+      return (
+        <View className="absolute top-0 left-0 right-0 bottom-0 bg-black">
+          {/* Empty black screen - no error message shown */}
+        </View>
+      );
+    }
+
     return (
-      <View className="flex-1 relative bg-black">
+      <View className="absolute top-0 left-0 right-0 bottom-0 bg-black">
+        {isLoading && (
+          <View className="absolute top-0 left-0 right-0 bottom-0 bg-black justify-center items-center z-10">
+            <ActivityIndicator size="large" color="#fff" />
+          </View>
+        )}
         <WebView
           key={reloadKey}
           ref={webViewRef}
           source={{ uri: embedUrl }}
           javaScriptEnabled
           domStorageEnabled
+          cacheEnabled={false}
+          sharedCookiesEnabled
+          setSupportMultipleWindows={false}
+          allowsLinkPreview={false}
+          contentMode="mobile"
           injectedJavaScriptBeforeContentLoaded={injectedBefore}
           injectedJavaScript={injectedAfter}
           onMessage={handleMessage}
+          onError={handleError}
+          onHttpError={handleHttpError}
+          onContentProcessDidTerminate={() => {
+            try {
+              // @ts-ignore
+              webViewRef.current?.reload();
+            } catch {}
+          }}
+          onShouldStartLoadWithRequest={(req) => {
+            try {
+              const url = req?.url || '';
+              const isTopFrame = (typeof (req as any)?.isTopFrame === 'boolean')
+                ? (req as any).isTopFrame
+                : ((req as any)?.mainDocumentURL ? (req as any).mainDocumentURL === url : true);
+              if (isTopFrame) {
+                console.log('WebView loading URL:', url);
+              }
+            } catch {}
+            return true;
+          }}
+          onLoadStart={handleLoadStart}
+          onLoadEnd={handleLoadEnd}
+          onLoad={handleLoad}
           allowsInlineMediaPlayback={true}
           allowsFullscreenVideo={false}
           mediaPlaybackRequiresUserAction={false}
-          startInLoadingState
-          renderLoading={() => (
-            <View className="absolute bg-black w-full h-full justify-center items-center">
-              <ActivityIndicator size="large" color="#fff" />
-            </View>
+          startInLoadingState={false}
+          renderError={() => (
+            <View className="absolute top-0 left-0 right-0 bottom-0 bg-black" />
           )}
-          style={{ flex: 1 }}
+          originWhitelist={['*']}
+          mixedContentMode="always"
+          style={{ width: '100%', height: '100%', opacity: hasError ? 0 : 1 }}
         />
       </View>
     );

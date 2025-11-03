@@ -1,4 +1,6 @@
+import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
+import { BlurView } from "expo-blur";
 import {
   CheckCircle,
   CircleX,
@@ -7,8 +9,8 @@ import {
   XIcon,
 } from "lucide-react-native";
 import { createContext, ReactNode, useContext, useState } from "react";
-import { TouchableOpacity, View } from "react-native";
-import Animated, { FadeInUp, FadeOutUp, Layout } from "react-native-reanimated";
+import { Platform, TouchableOpacity, View } from "react-native";
+import Animated, { FadeInUp, FadeOutUp, Layout, StretchInY, StretchOutY } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Button from "../Button";
 import CText from "../CustomTextCom";
@@ -111,6 +113,7 @@ const Notifys = ({
   items: itemProps[];
   removeItem: (id: number) => void;
 }) => {
+  const { theme } = useStore();
   return (
     <SafeAreaView className="absolute w-full" edges={["top"]}>
       <View className="w-full gap-sm">
@@ -122,21 +125,30 @@ const Notifys = ({
               .damping(75)}
             exiting={FadeOutUp.springify().damping(75)}
             layout={Layout.springify().damping(75)}
-            className="rounded-lg shadow-lg shadow-gray-500 mx-md p-md flex-row-reverse items-center gap-md"
             style={{
-              backgroundColor: getThemeColors().background.primary,
+              backgroundColor: Platform.OS === "android" ? getThemeColors().background.secondary : "transparent",
             }}
+            className="rounded-lg mx-md p-md flex-row-reverse items-center gap-md relative overflow-hidden"
           >
+            <BlurView
+              intensity={50}
+              tint={theme === "light" ? "light" : "dark"}
+              className="absolute top-0 left-0 right-0 bottom-0"
+            ></BlurView>
+
             {item.type === "error" ? (
-              <CircleX color={getThemeColors().text.dark} />
+              <CircleX color={getThemeColors().error} />
             ) : item.type === "success" ? (
-              <CheckCircle color={getThemeColors().text.dark} />
+              <CheckCircle color={getThemeColors().success} />
             ) : item.type === "warning" ? (
-              <TriangleAlert color={getThemeColors().text.dark} />
+              <TriangleAlert color={getThemeColors().warning} />
             ) : (
-              <Info color={getThemeColors().text.dark} />
+              <Info color={getThemeColors().text.primary} />
             )}
-            <CText className="text-text-primary text-right flex-1">
+            <CText
+              style={{ color: getThemeColors().text.primary }}
+              className="text-right flex-1"
+            >
               {item.title}
             </CText>
             <TouchableOpacity
@@ -155,7 +167,10 @@ const Notifys = ({
             className="items-center justify-center flex-row-reverse gap-sm"
           >
             <View className="w-2 h-2 bg-warning rounded-sm" />
-            <CText className="text-lg font-semibold text-gray-500">
+            <CText
+              style={{ color: getThemeColors().text.primary }}
+              className="text-lg font-fsalbert-bold"
+            >
               +{items.length - 2} اشعارات
             </CText>
           </Animated.View>
@@ -174,6 +189,7 @@ const Confirmation = ({
   removeItem: (id: number) => void;
   onConfirm: (id: number, value: boolean) => void;
 }) => {
+  const { theme } = useStore();
   return (
     <View
       className="absolute w-full gap-sm items-center justify-center h-full"
@@ -184,16 +200,21 @@ const Confirmation = ({
       {items.slice(0, 1).map((item, index) => (
         <Animated.View
           key={item.id}
-          entering={FadeInUp.delay(index * 100)
+          entering={StretchInY.delay(index * 100)
             .springify()
-            .damping(75)}
-          exiting={FadeOutUp.springify().damping(75)}
-          layout={Layout.springify().damping(75)}
-          className="rounded-lg shadow-lg shadow-gray-500 mx-md p-md items-center gap-md"
+            .damping(100)}
+          exiting={StretchOutY.springify().damping(100).duration(100)}
+          layout={Layout.springify().damping(100).duration(100)}
           style={{
-            backgroundColor: getThemeColors().background.secondary,
+            backgroundColor: Platform.OS === "android" ? getThemeColors().background.secondary : "transparent",
           }}
+          className="rounded-lg mx-md p-md items-center gap-md relative overflow-hidden"
         >
+          <BlurView
+            intensity={100}
+            tint={theme === "light" ? "light" : "dark"}
+            className="absolute top-0 left-0 right-0 bottom-0"
+          ></BlurView>
           {item.type === "error" ? (
             <CircleX color={getThemeColors().error} size={32} />
           ) : item.type === "success" ? (
@@ -201,13 +222,19 @@ const Confirmation = ({
           ) : item.type === "warning" ? (
             <TriangleAlert color={getThemeColors().warning} size={32} />
           ) : (
-            <Info color={getThemeColors().text.dark} size={32} />
+            <Info color={getThemeColors().text.primary} size={32} />
           )}
-          <CText style={{ color: getThemeColors().text.primary }} className="text-right font-bold">
+          <CText
+            style={{ color: getThemeColors().text.primary }}
+            className="text-right font-fsalbert-bold"
+          >
             {item.title}
           </CText>
           {item.desc && (
-            <CText style={{ color: getThemeColors().text.primary }} className="max-w-[200px] text-center font-normal">
+            <CText
+              style={{ color: getThemeColors().text.primary }}
+              className="max-w-[200px] text-center font-normal"
+            >
               {item.desc}
             </CText>
           )}
@@ -222,7 +249,8 @@ const Confirmation = ({
             />
             <Button
               title="تآكيد"
-              color={getThemeColors().gray[300]}
+              color={getThemeColors().white}
+              contentColor="black"
               size="large"
               onPress={() => {
                 onConfirm(item.id, true);

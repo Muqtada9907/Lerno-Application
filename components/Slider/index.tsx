@@ -94,7 +94,7 @@ export default function Slider({
     const bg = interpolateColor(
       changingSV.value,
       [0, 1],
-      ["rgba(255, 255, 255, 0.2)", "rgba(255, 255, 255, 0.4)"]
+      ["rgba(255, 255, 255, 0.3)", "rgba(255, 255, 255, 0.4)"]
     );
     return {
       backgroundColor: bg,
@@ -121,7 +121,6 @@ export default function Slider({
       onLayout={(event) => {
         const { width } = event.nativeEvent.layout;
         setSliderWidth(width);
-        // Ensure progress reflects new width smoothly for programmatic updates
         const p = (sliderValue - min) / (max - min);
         progress.value = withTiming(p, { duration: 150 });
       }}

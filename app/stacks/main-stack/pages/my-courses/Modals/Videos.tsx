@@ -67,7 +67,7 @@ export default function Videos({
                 size="small"
                 className="mr-auto"
               />
-              <CText className="text-text-primary flex-1 text-right text-lg font-bold">
+              <CText className="text-text-primary flex-1 text-right text-lg font-fsalbert-bold">
                 الفيديوهات المحفوظة
               </CText>
               <Bookmark size={32} color={getThemeColors().text.primary} />

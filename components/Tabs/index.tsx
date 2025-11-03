@@ -11,7 +11,7 @@ import Animated, {
   SlideInLeft,
   SlideInRight,
   SlideOutLeft,
-  SlideOutRight,
+  SlideOutRight
 } from "react-native-reanimated";
 
 interface TabsProps {

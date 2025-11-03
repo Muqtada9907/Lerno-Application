@@ -2,7 +2,10 @@ import { Logo, WavingHand } from "@/assets/custom-icons";
 import cycle2Gif from "@/assets/custom-icons/wired-flat-2550-logo-tinder-loop-cycle-2.gif";
 import cycleGif from "@/assets/custom-icons/wired-flat-2550-logo-tinder-loop-cycle.gif";
 import CText from "@/components/CustomTextCom";
-import { getCurrentStreakLength, isLastStreakToday } from "@/hooks/functions/streak";
+import {
+  getCurrentStreakLength,
+  isLastStreakToday,
+} from "@/hooks/functions/streak";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { Image } from "expo-image";
@@ -12,22 +15,24 @@ import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 export default function Header({ guest }: { guest?: boolean }) {
   const { user, streak } = useStore();
   return (
-    <RNSafeAreaView edges={["top"]} className="bg-background-primary pb-4">
+    <RNSafeAreaView edges={["top"]} className="pb-4">
       <View className="flex-row items-center px-8 pt-4 gap-sm">
-        <View className="flex-row items-center gap-sm bg-background-secondary rounded-lg p-sm">
-          <Image
-            source={isLastStreakToday(streak) ? cycleGif : cycle2Gif}
-            contentFit="cover"
-            cachePolicy="memory-disk"
-            style={{
-              width: 32,
-              height: 32,
-            }}
-          />
-          <CText className="text-text-primary font-fsalbert-bold text-lg">
-            {getCurrentStreakLength(streak)}
-          </CText>
-        </View>
+        {!guest && (
+          <View className="flex-row items-center gap-sm bg-background-secondary rounded-lg p-sm">
+            <Image
+              source={isLastStreakToday(streak) ? cycleGif : cycle2Gif}
+              contentFit="cover"
+              cachePolicy="memory-disk"
+              style={{
+                width: 32,
+                height: 32,
+              }}
+            />
+            <CText className="text-text-primary font-fsalbert-bold text-lg">
+              {getCurrentStreakLength(streak)}
+            </CText>
+          </View>
+        )}
         <View className="flex-column items-end ml-auto">
           <CText className="text-text-primary font-fsalbert-bold text-lg">
             الرئيسية

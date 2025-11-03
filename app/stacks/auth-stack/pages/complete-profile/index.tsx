@@ -43,15 +43,14 @@ export default function CompleteProfile({
   const [phone, setPhone] = useState("");
   const [gender, setGender] = useState<string>("male");
   const [loading, setLoading] = useState(false);
-  const { user, setProfile } = useStore();
+  const { user, setProfile, deviceId } = useStore();
   const { notify } = useNotify();
 
-  // Animated sizes for gender avatars (avoid jump by tweening size)
   const maleProgress = useSharedValue(gender === "male" ? 1 : 0);
   const femaleProgress = useSharedValue(gender === "female" ? 1 : 0);
 
   const maleImageStyle = useAnimatedStyle(() => {
-    const size = 100 + maleProgress.value * 50; // 100 -> 150
+    const size = 100 + maleProgress.value * 50;
     return {
       width: size,
       height: size,
@@ -60,7 +59,7 @@ export default function CompleteProfile({
   });
 
   const femaleImageStyle = useAnimatedStyle(() => {
-    const size = 100 + femaleProgress.value * 50; // 100 -> 150
+    const size = 100 + femaleProgress.value * 50;
     return {
       width: size,
       height: size,
@@ -68,7 +67,6 @@ export default function CompleteProfile({
     };
   });
 
-  // Update animations when gender changes
   useEffect(() => {
     maleProgress.value = withTiming(gender === "male" ? 1 : 0, {
       duration: 220,
@@ -93,6 +91,7 @@ export default function CompleteProfile({
             gender === "male"
               ? "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/avatars/MaleCharacter.png"
               : "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/avatars/femaleCharacter.png",
+          device_id: deviceId,
         })
         .eq("id", user?.id)
         .select("*")
@@ -189,7 +188,7 @@ export default function CompleteProfile({
       content: (
         <View className="px-lg py-md flex-1 items-center justify-center">
           <View className="flex-2 items-end justify-center gap-sm">
-            <CText className="text-text-primary text-center text-xl font-bold my-md">
+            <CText className="text-text-primary text-center text-xl font-fsalbert-bold my-md">
               اختر الجنس
             </CText>
           </View>

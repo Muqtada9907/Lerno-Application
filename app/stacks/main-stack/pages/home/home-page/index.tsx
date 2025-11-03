@@ -15,7 +15,7 @@ import {
   RefreshControl,
   TouchableOpacity,
   useWindowDimensions,
-  View
+  View,
 } from "react-native";
 import { MainStackParamList } from "../../../index";
 
@@ -25,7 +25,6 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [courses, setCourses] = useState<any[]>([]);
   const { type, setType, profile, deviceId } = useStore();
-  const [search, setSearch] = useState("");
   const [lastVideo, setLastVideo] = useState<any>(null);
   const { width } = useWindowDimensions();
   const numColumns = width >= 768 ? 2 : 1;
@@ -81,9 +80,9 @@ export default function Home() {
       numColumns={numColumns}
       data={useMemo(() => {
         return courses.filter((course) =>
-          course.title.toLowerCase().includes(search.toLowerCase())
+          course.title.toLowerCase().includes("")
         );
-      }, [courses, search])}
+      }, [courses])}
       keyExtractor={(item) => String(item.id)}
       renderItem={useCallback<ListRenderItem<any>>(
         ({ item }) => (
@@ -117,7 +116,7 @@ export default function Home() {
               ) : (
                 <Brain size={24} color={getThemeColors().text.primary} />
               )}
-              <CText className="text-text-primary flex-1 text-right text-xl font-bold">
+              <CText className="text-text-primary flex-1 text-right text-xl font-fsalbert-bold">
                 {type !== "أكاديمي" ? "كورسات المهارات" : "الكورسات الأكاديمية"}
               </CText>
               <TouchableOpacity
@@ -144,14 +143,15 @@ export default function Home() {
               onPress={() => navigation.navigate("Search" as never)}
               className="bg-background-secondary rounded-lg p-md mx-md mt-md flex-row items-center gap-sm"
             >
-              <CText className="text-text-primary text-right flex-1 font-bold">ابحث</CText>
-              <SearchIcon size={24} color={getThemeColors().text.dark} />
+              <CText className="text-text-primary text-right flex-1 font-fsalbert-bold">
+                ابحث
+              </CText>
+              <SearchIcon size={24} color={getThemeColors().text.primary} />
             </TouchableOpacity>
           </>
         ),
         [
           type,
-          search,
           lastVideo?.id,
           lastVideo?.title,
           profile?.views?.length,
@@ -165,7 +165,9 @@ export default function Home() {
             {loading ? (
               <ActivityIndicator />
             ) : (
-              <CText className="text-text-secondary text-md">لا توجد نتائج</CText>
+              <CText className="text-text-secondary text-md">
+                لا توجد نتائج
+              </CText>
             )}
           </View>
         ),

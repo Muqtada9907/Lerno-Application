@@ -63,7 +63,7 @@ export default function Courses({
                 onPress={onRequestClose}
                 size="small"
               />
-              <CText className="text-text-primary flex-1 text-right text-lg font-bold">
+              <CText className="text-text-primary flex-1 text-right text-lg font-fsalbert-bold">
                 الكورسات المحفوظة
               </CText>
               <Bookmark size={32} color={getThemeColors().text.primary} />

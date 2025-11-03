@@ -7,12 +7,12 @@ import { getThemeColors } from "@/theme";
 import { Book, Brain, SearchIcon } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
-  Keyboard,
-  ScrollView,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  View
+    ActivityIndicator,
+    Keyboard,
+    ScrollView,
+    TouchableOpacity,
+    TouchableWithoutFeedback,
+    View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -130,7 +130,7 @@ export default function Search() {
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <SafeAreaView edges={["top"]} className="flex-1">
-        <CText className="text-text-primary text-2xl text-right mx-xl mt-lg mb-sm font-bold">
+        <CText className="text-text-primary text-2xl text-right mx-xl mt-lg mb-sm font-fsalbert-bold">
           البحث
         </CText>
         <View className="mx-md">

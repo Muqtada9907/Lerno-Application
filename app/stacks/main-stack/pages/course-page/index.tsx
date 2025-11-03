@@ -11,34 +11,34 @@ import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import {
-  NavigationProp,
-  useNavigation,
-  useRoute,
+    NavigationProp,
+    useNavigation,
+    useRoute,
 } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
 import {
-  Book,
-  Bookmark,
-  BookmarkCheck,
-  Brain,
-  CheckCircleIcon,
-  ChevronLeft,
-  CircleQuestionMark,
-  Compass,
-  Eye,
-  Info,
-  Lock,
-  Package,
-  Tag
+    Book,
+    Bookmark,
+    BookmarkCheck,
+    Brain,
+    CheckCircleIcon,
+    ChevronLeft,
+    CircleQuestionMark,
+    Compass,
+    Eye,
+    Info,
+    Lock,
+    Package,
+    Tag
 } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  TouchableOpacity,
-  View
+    ActivityIndicator,
+    RefreshControl,
+    ScrollView,
+    TouchableOpacity,
+    View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MainStackParamList } from "../../index";
@@ -186,12 +186,12 @@ export default function CoursePage() {
                         color={getThemeColors().success}
                         size={16}
                       />
-                      <CText className="text-success text-sm font-bold">
+                      <CText className="text-success text-sm font-fsalbert-bold">
                         الخطة الحالية
                       </CText>
                     </View>
                   ) : (
-                    <CText className="text-text-dark text-lg font-bold">
+                    <CText className="text-text-dark text-lg font-fsalbert-bold">
                       {plan.price
                         ? `${plan.price.toLocaleString()} د.ع`
                         : "مجاني"}
@@ -199,7 +199,7 @@ export default function CoursePage() {
                   )}
                 </View>
                 <View className="p-4 items-end justify-center gap-sm">
-                  <CText className="text-text-primary text-lg font-bold mb-1">
+                  <CText className="text-text-primary text-lg font-fsalbert-bold mb-1">
                     {plan.title}
                   </CText>
                   <CText className="text-text-secondary mb-1">
@@ -256,7 +256,7 @@ export default function CoursePage() {
           <View className="flex-row-reverse items-center gap-sm">
             <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
               <Eye size={24} color={getThemeColors().text.primary} />
-              <CText className="text-text-primary text-lg font-bold mb-1">
+              <CText className="text-text-primary text-lg font-fsalbert-bold mb-1">
                 {(videos && videos.length > 0
                   ? videos.reduce(
                       (acc: number, video: any) => acc + (video.views || 0),
@@ -268,7 +268,7 @@ export default function CoursePage() {
             </View>
             <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
               <Tag size={24} color={getThemeColors().text.primary} />
-              <CText className="text-text-primary text-lg font-bold mb-1">
+              <CText className="text-text-primary text-lg font-fsalbert-bold mb-1">
                 {course?.category}
               </CText>
             </View>
@@ -278,12 +278,12 @@ export default function CoursePage() {
               ) : (
                 <Book size={24} color={getThemeColors().text.primary} />
               )}
-              <CText className="text-text-primary text-lg font-bold mb-1">
+              <CText className="text-text-primary text-lg font-fsalbert-bold mb-1">
                 {course?.type}
               </CText>
             </View>
           </View>
-          <CText className="text-text-primary text-lg font-bold mb-1 text-right">
+          <CText className="text-text-primary text-lg font-fsalbert-bold mb-1 text-right">
             الوصف
           </CText>
           <CText className="text-text-secondary text-md mb-1 text-right">
@@ -676,7 +676,7 @@ export default function CoursePage() {
                 ) : (
                   <CheckCircleIcon size={24} color={getThemeColors().success} />
                 )}
-                <CText className="text-text-secondary text-right text-sm font-bold">
+                <CText className="text-text-secondary text-right text-sm font-fsalbert-bold">
                   {
                     profile?.views?.filter((view: string) =>
                       videos?.map((video: Video) => video.id).includes(view)
@@ -684,7 +684,7 @@ export default function CoursePage() {
                   }
                   \{videos?.length}
                 </CText>
-              <CText className="text-text-primary flex-1 text-right text-lg font-bold">
+              <CText className="text-text-primary flex-1 text-right text-lg font-fsalbert-bold">
                 {course?.title}
               </CText>
             </View>

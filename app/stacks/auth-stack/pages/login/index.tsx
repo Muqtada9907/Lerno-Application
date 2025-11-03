@@ -10,12 +10,13 @@ import { router } from "expo-router";
 import { LockIcon, LogIn, MailIcon } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
-  AppState,
-  Keyboard,
-  KeyboardAvoidingView,
-  TouchableWithoutFeedback,
-  View
+    ActivityIndicator,
+    AppState,
+    Keyboard,
+    KeyboardAvoidingView,
+    ScrollView,
+    TouchableWithoutFeedback,
+    View
 } from "react-native";
 
 type NavigationProp = {
@@ -347,13 +348,18 @@ export default function LoginPage({
 
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1">
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-        <View className="items-center gap-sm flex-1">
+      <ScrollView 
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+          <View className="items-center gap-sm flex-1">
           <View className="flex-row flex-1 w-full justify-center items-center gap-sm">
             <CText className="text-primary-500 text-center mx-xl text-xl font-normal">
               مرحبا بعودتك.
             </CText>
-            <CText className="text-primary-800 text-2xl font-bold">ليرنو</CText>
+            <CText className="text-primary-800 text-2xl font-fsalbert-bold">ليرنو</CText>
             <Logo size={40} color={getThemeColors().primary[800]} />
           </View>
           <Input
@@ -412,8 +418,9 @@ export default function LoginPage({
               contentColor={getThemeColors().white}
             />
           </View>
-        </View>
-      </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }

@@ -29,7 +29,7 @@ export default function Input({
       {leftIcon}
       
       <TextInput
-        className="flex-1 text-text-primary focus:text-text-primary w-[calc(100%-24px)] h-[48px] py-sm my-sm text-right"
+        className="flex-1 placeholder:font-fsalbert-light text-text-primary focus:text-text-primary w-[calc(100%-24px)] h-[48px] py-sm my-sm text-right"
         autoCorrect={false}
         autoComplete="off"
         secureTextEntry={isPassword && !isPasswordVisible}

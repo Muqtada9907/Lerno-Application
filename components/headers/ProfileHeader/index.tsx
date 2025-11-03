@@ -17,7 +17,7 @@ export default function ProfileHeader() {
       className="bg-background-primary flex justify-center pb-md border-b border-background-secondary"
     >
       <View className="mb-md mt-lg mx-lg flex-row-reverse items-center justify-between">
-        <CText className="text-text-primary text-right text-2xl font-bold">
+        <CText className="text-text-primary text-right text-2xl font-fsalbert-bold">
           الملف الشخصي
         </CText>
         <TouchableOpacity onPress={() => navigation.navigate("Notifications" as never)}>

@@ -107,7 +107,7 @@ export default function CoursePage() {
           <View className="flex-row-reverse items-center gap-sm">
             <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
               <Eye size={24} color={getThemeColors().text.primary} />
-              <CText className="text-text-primary text-lg font-bold mb-1">
+              <CText className="text-text-primary text-lg font-fsalbert-bold mb-1">
                 {(videos && videos.length > 0
                   ? videos.reduce(
                       (acc: number, video: any) => acc + (video.views || 0),
@@ -119,7 +119,7 @@ export default function CoursePage() {
             </View>
             <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
               <Tag size={24} color={getThemeColors().text.primary} />
-              <CText className="text-text-primary text-lg font-bold mb-1">
+              <CText className="text-text-primary text-lg font-fsalbert-bold mb-1">
                 {course?.category}
               </CText>
             </View>
@@ -129,12 +129,12 @@ export default function CoursePage() {
               ) : (
                 <Book size={24} color={getThemeColors().text.primary} />
               )}
-              <CText className="text-text-primary text-lg font-bold mb-1">
+              <CText className="text-text-primary text-lg font-fsalbert-bold mb-1">
                 {course?.type}
               </CText>
             </View>
           </View>
-          <CText className="text-text-primary text-lg font-bold mb-1 text-right">
+          <CText className="text-text-primary text-lg font-fsalbert-bold mb-1 text-right">
             الوصف
           </CText>
           <CText className="text-text-secondary text-md mb-1 text-right">
@@ -296,7 +296,7 @@ export default function CoursePage() {
               />
             </View>
             <View className="flex-row items-center justify-between gap-sm mx-md">
-              <CText className="text-text-primary flex-1 text-right text-lg font-bold">
+              <CText className="text-text-primary flex-1 text-right text-lg font-fsalbert-bold">
                 {course?.title}
               </CText>
             </View>

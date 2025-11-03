@@ -9,12 +9,12 @@ import { useNavigation } from "@react-navigation/native";
 import { Book, Brain, ChevronLeft, SearchIcon } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
-  Keyboard,
-  ScrollView,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  View
+    ActivityIndicator,
+    Keyboard,
+    ScrollView,
+    TouchableOpacity,
+    TouchableWithoutFeedback,
+    View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -140,7 +140,7 @@ export default function Search() {
             leftIcon={<ChevronLeft color={getThemeColors().text.primary} />}
             onPress={() => navigation.goBack()}
           />
-        <CText className="text-text-primary text-2xl text-right mx-xl mt-lg mb-sm font-bold">
+        <CText className="text-text-primary text-2xl text-right mx-xl mt-lg mb-sm font-fsalbert-bold">
           البحث
         </CText>
         </View>

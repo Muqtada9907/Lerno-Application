@@ -8,19 +8,19 @@ import { getThemeColors } from "@/theme";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 import {
-  Check,
-  ChevronLeftIcon,
-  CircleQuestionMark,
-  Flag,
-  Frown,
-  Meh,
-  MessageCircleQuestion,
-  Play,
-  RefreshCcw,
-  Smile,
-  Target,
-  Trophy,
-  X,
+    Check,
+    ChevronLeftIcon,
+    CircleQuestionMark,
+    Flag,
+    Frown,
+    Meh,
+    MessageCircleQuestion,
+    Play,
+    RefreshCcw,
+    Smile,
+    Target,
+    Trophy,
+    X,
 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
@@ -342,14 +342,14 @@ export default function MCQPage() {
         <View className="flex-1">
           <View className="flex-row items-center justify-center gap-sm mb-sm">
             <Trophy size={32} color={getThemeColors().warning} />
-            <CText className="text-warning text-2xl font-bold">
+            <CText className="text-warning text-2xl font-fsalbert-bold">
               النتيجة النهائية
             </CText>
           </View>
           <View className="flex-1 justify-center">
             <View className="flex-row-reverse justify-between mx-xl mb-sm items-center">
               <View className="items-center">
-                <CText className="text-warning text-3xl font-bold">
+                <CText className="text-warning text-3xl font-fsalbert-bold">
                   {results
                     .filter(
                       (result) =>
@@ -418,7 +418,7 @@ export default function MCQPage() {
                         )}
                       </View>
                       <CText
-                        className={`font-bold ${isCorrect ? "text-success" : "text-error"}`}
+                        className={`font-fsalbert-bold ${isCorrect ? "text-success" : "text-error"}`}
                       >
                         {isCorrect ? questionPoints : 0} / {questionPoints} نقاط
                       </CText>

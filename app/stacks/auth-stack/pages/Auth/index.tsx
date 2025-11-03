@@ -10,11 +10,11 @@ import { router } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
+    Easing,
+    useAnimatedStyle,
+    useSharedValue,
+    withRepeat,
+    withTiming,
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -38,7 +38,7 @@ export default function Auth({ navigation }: { navigation: NavigationProp }) {
           color={getThemeColors().white}
           props={{ style: { zIndex: 10 } }}
         />
-        <CText className="text-white text-2xl font-bold mb-6 z-10">ليرنو</CText>
+        <CText className="text-white text-2xl font-fsalbert-bold mb-6 z-10">ليرنو</CText>
         <View
           className="absolute top-0 left-0 right-0 bottom-0 flex-row gap-sm mx-sm overflow-hidden"
           pointerEvents="none"

@@ -7,6 +7,7 @@ import VideoControls from "./PlayerControls";
 
 type VideoPlayerContextProps = {
   playerRef: React.RefObject<any>;
+  videoInfo: VideoInfo;
   videoUrl: string;
   aspectRatio: number;
   setFullScreen: (isFullScreen: boolean) => void;
@@ -15,6 +16,7 @@ type VideoPlayerContextProps = {
 
 const VideoPlayerContext = ({
   playerRef,
+  videoInfo,
   videoUrl,
   aspectRatio,
   setFullScreen,
@@ -22,6 +24,10 @@ const VideoPlayerContext = ({
 }: VideoPlayerContextProps) => {
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [info, setInfo] = useState<VideoInfo>({} as VideoInfo);
+  const [controlsVisible, setControlsVisible] = useState(true);
+  const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const hasLoggedSpeedRef = useRef(false);
 
   useEffect(() => {
     let intervalId: ReturnType<typeof setInterval>;
@@ -31,11 +37,8 @@ const VideoPlayerContext = ({
       try {
         const vInfo = await playerRef.current?.getVideoInfo();
         if (vInfo && !isUnmounted) {
-          // Only log once when speed info becomes available
-          if (
-            vInfo.currentSpeed !== undefined &&
-            info?.currentSpeed === undefined
-          ) {
+          if (vInfo.currentSpeed !== undefined && !hasLoggedSpeedRef.current) {
+            hasLoggedSpeedRef.current = true;
             console.log("PlayerControls: Speed info now available:", {
               currentSpeed: vInfo.currentSpeed,
               availableSpeeds: vInfo.availableSpeeds,
@@ -48,14 +51,34 @@ const VideoPlayerContext = ({
     };
 
     fetchInfo();
-
     intervalId = setInterval(fetchInfo, 250);
 
     return () => {
       isUnmounted = true;
       clearInterval(intervalId);
     };
-  }, [playerRef, info?.currentSpeed]);
+  }, [playerRef]);
+
+  const showControls = useCallback(() => {
+    setControlsVisible(true);
+    
+    if (hideTimeoutRef.current) {
+      clearTimeout(hideTimeoutRef.current);
+    }
+    
+    if (info && !info.paused && !info.ended) {
+      hideTimeoutRef.current = setTimeout(() => {
+        setControlsVisible(false);
+      }, 3000);
+    }
+  }, [info]);
+
+  const hideControls = useCallback(() => {
+    if (hideTimeoutRef.current) {
+      clearTimeout(hideTimeoutRef.current);
+    }
+    setControlsVisible(false);
+  }, []);
 
   useEffect(() => {
     const subscription = ScreenOrientation.addOrientationChangeListener(
@@ -129,19 +152,34 @@ const VideoPlayerContext = ({
         }}
         className={`${isFullScreen ? "h-full" : "w-full"} bg-black relative`}
       >
-        <VideoPlayer
-          ref={playerRef}
-          videoId={videoUrl.split("/")[videoUrl.split("/").length - 1]}
-          libraryId={videoUrl.split("/")[videoUrl.split("/").length - 2]}
-        />
+          {(() => {
+            const parts = (videoUrl || "").split("/").filter(Boolean);
+            const libId = parts.length >= 2 ? parts[parts.length - 2] : null;
+            const vidId = parts.length >= 1 ? parts[parts.length - 1] : null;
+            const valid = typeof libId === "string" && typeof vidId === "string" && libId.length > 0 && vidId.length > 0;
+            if (!valid) {
+              return <View style={{ flex: 1 }} />;
+            }
+            return (
+              <VideoPlayer
+                ref={playerRef}
+                videoId={vidId as string}
+                libraryId={libId as string}
+              />
+            );
+          })()}
       </View>
-      <VideoControls
-        isFullScreen={isFullScreen}
-        playerRef={playerRef}
-        onFullScreen={onFullScreen}
-        info={info}
-        setInfo={setInfo as (info: VideoInfo) => void}
-      />
+        <VideoControls
+          isFullScreen={isFullScreen}
+          playerRef={playerRef}
+          onFullScreen={onFullScreen}
+          info={info ? { ...info, isGradientVisible: controlsVisible } : undefined}
+          setInfo={setInfo as (info: VideoInfo) => void}
+          showControls={showControls}
+          hideControls={hideControls}
+          controlsVisible={controlsVisible}
+          videoInfo={videoInfo}
+        />
     </View>
   );
 };
