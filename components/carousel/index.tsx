@@ -1,12 +1,8 @@
 import { getThemeColors } from "@/theme";
 import { Image } from "expo-image";
 import { useRef, useState } from "react";
-import {
-  Dimensions,
-  FlatList,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Dimensions, FlatList, View } from "react-native";
+import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
 
 function Carousel({ content }: { content: string[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -50,7 +46,7 @@ function Carousel({ content }: { content: string[] }) {
   const ItemSeparator = () => <View style={{ width: ITEM_GAP }} />;
 
   return (
-    <View>
+    <View className="relative">
       <FlatList
         ref={flatListRef}
         horizontal
@@ -89,18 +85,22 @@ function Carousel({ content }: { content: string[] }) {
           index,
         })}
       />
-      <View className="flex-row-reverse items-center justify-center mt-md bg-quaternary gap-xs mx-auto p-xs rounded-full">
-        {content?.map((_, index) => (
-          <TouchableOpacity
-            key={index}
-            onPress={() => scrollToIndex(index)}
-            activeOpacity={0.7}
-          >
-            <View
-              className={`h-sm rounded-full ${index === activeIndex ? "bg-primary-800 w-md" : "bg-tertiary w-sm"}`}
+      <View
+        style={{ transform: "translateX(-25%)" }}
+        className="absolute flex-row-reverse items-center bottom-md left-1/2 justify-center bg-quaternary gap-xs p-xs rounded-full"
+      >
+        {(() => {
+          const AnimatedStyle = (index: number) => useAnimatedStyle(() => ({
+            width: withTiming(index === activeIndex ? 16 : 8, { duration: 300 }),
+          }));
+          return content?.map((_, index) => (
+            <Animated.View
+              style={AnimatedStyle(index)}
+              key={index}
+              className={`h-sm rounded-full ${index === activeIndex ? "bg-primary-800" : "bg-tertiary"}`}
             />
-          </TouchableOpacity>
-        ))}
+          ));
+        })()}
       </View>
     </View>
   );

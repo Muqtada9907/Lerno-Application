@@ -1,7 +1,7 @@
+import CText from "@/components/CustomTextCom";
 import { getThemeColors } from "@/theme";
 import { Check, XIcon } from "lucide-react-native";
-import React from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
 
 export default function MCQAnswerPage({
   currentResult,
@@ -11,9 +11,9 @@ export default function MCQAnswerPage({
 }: any) {
   return (
     <View className="flex-1 mx-xl gap-sm justify-center">
-      <Text className="text-text-primary text-right text-2xl font-semibold">
+      <CText className="text-text-primary text-right text-2xl font-semibold">
         {MCQ?.question}
-      </Text>
+      </CText>
       <View className="flex gap-sm">
         {MCQ?.choices.map((choice: any, index: number) => (
           <TouchableOpacity
@@ -36,9 +36,9 @@ export default function MCQAnswerPage({
             onPress={() => setSelectedAnswer(index)}
           >
             <View className="w-4 h-4 bg-text-primary rounded-full" />
-            <Text className="text-text-primary text-right text-lg flex-1">
+            <CText className="text-text-primary text-right text-lg flex-1">
               {choice}
-            </Text>
+            </CText>
             {currentResult !== null ? (
               index === currentResult.answer_index &&
               index !== currentResult.correct_answer_index ? (

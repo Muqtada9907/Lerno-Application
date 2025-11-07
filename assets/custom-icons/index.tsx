@@ -27,12 +27,21 @@ export function StarIcon({
 export function BookMarkIcon({
   filled,
   color,
+  size = 24,
 }: {
   filled: boolean;
   color?: string;
+  size?: number;
 }) {
   return filled ? (
-    <Svg width={24} height={24} fill="none" color={color} stroke={color}>
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      color={color}
+      stroke={color}
+    >
       <Path
         fill={color}
         stroke={color}
@@ -43,7 +52,7 @@ export function BookMarkIcon({
       />
     </Svg>
   ) : (
-    <Bookmark color={color} />
+    <Bookmark color={color} size={size} />
   );
 }
 
@@ -247,6 +256,87 @@ export function Cog({
         d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 0 0-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 0 0-2.282.819l-.922 1.597a1.875 1.875 0 0 0 .432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 0 0 0 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 0 0-.432 2.385l.922 1.597a1.875 1.875 0 0 0 2.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 0 0 2.28-.819l.923-1.597a1.875 1.875 0 0 0-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 0 0 0-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 0 0-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 0 0-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 0 0-1.85-1.567h-1.843ZM12 15.75a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z"
         fill={color}
       />
+    </Svg>
+  );
+}
+
+export function Forward({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={color}
+      {...props}
+    >
+      <Path
+        d="M5.055 7.06C3.805 6.347 2.25 7.25 2.25 8.69v8.122c0 1.44 1.555 2.343 2.805 1.628L12 14.471v2.34c0 1.44 1.555 2.343 2.805 1.628l7.108-4.061c1.26-.72 1.26-2.536 0-3.256l-7.108-4.061C13.555 6.346 12 7.249 12 8.689v2.34L5.055 7.061Z"
+        fill={color}
+      />
+    </Svg>
+  );
+}
+
+export function Back({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={color}
+      {...props}
+    >
+      <Path
+        d="M9.195 18.44c1.25.714 2.805-.189 2.805-1.629v-2.34l6.945 3.968c1.25.715 2.805-.188 2.805-1.628V8.69c0-1.44-1.555-2.343-2.805-1.628L12 11.029v-2.34c0-1.44-1.555-2.343-2.805-1.628l-7.108 4.061c-1.26.72-1.26 2.536 0 3.256l7.108 4.061Z"
+        fill={color}
+      />
+    </Svg>
+  );
+}
+
+export function QuestionMarkIcon({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      {...props}
+    >
+      <Path
+        stroke={color}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2 * (size / 24)}
+        d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3m.08 4h.01m9.49-5v3.47a4 4 0 0 1-2.286 3.614l-5.492 2.604a4 4 0 0 1-3.425.002L4.79 19.083A4 4 0 0 1 2.5 15.468V8.531a4 4 0 0 1 2.29-3.615l5.507-2.607a4 4 0 0 1 3.425.002l5.492 2.604A4 4 0 0 1 21.5 8.53V12Z"
+        />
     </Svg>
   );
 }

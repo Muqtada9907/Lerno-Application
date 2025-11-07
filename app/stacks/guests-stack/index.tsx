@@ -4,14 +4,12 @@ import { getThemeColors } from "@/theme";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import {
-    ChevronLeft,
-    Home as HomeIcon,
-    Search as SearchIcon,
-    UserIcon,
+  Home as HomeIcon,
+  Search as SearchIcon,
+  UserIcon
 } from "lucide-react-native";
-import { Text } from "react-native";
 
-import Button from "@/components/Button";
+import CText from "@/components/CustomTextCom";
 import CoursePage from "./pages/course-page";
 import Profile from "./pages/profile";
 import WatchPage from "./pages/watch";
@@ -35,7 +33,6 @@ function GuestTabs() {
   return (
     <Tab.Navigator
       initialRouteName="Home"
-      // tabBar={() => <GuestStackBottomTabBar />}
       screenOptions={{
         sceneStyle: {
           backgroundColor: getThemeColors().background.primary,
@@ -51,7 +48,9 @@ function GuestTabs() {
           backgroundColor: getThemeColors().background.primary,
           direction: "rtl",
         },
-
+        tabBarItemStyle: {
+          paddingBottom: 20,
+        },
         headerStyle: {
           shadowColor: "transparent",
           backgroundColor: getThemeColors().background.primary,
@@ -67,6 +66,11 @@ function GuestTabs() {
         options={{
           title: "الرئيسية",
           headerShown: false,
+          tabBarLabel: ({ color }) => (
+            <CText style={{ color }} className="text-xs font-fsalbert-bold">
+              الرئيسية
+            </CText>
+          ),
           tabBarIcon: ({ color, size }) => (
             <HomeIcon color={color} size={size} />
           ),
@@ -77,6 +81,11 @@ function GuestTabs() {
         component={Search}
         options={{
           title: "البحث",
+          tabBarLabel: ({ color }) => (
+            <CText style={{ color }} className="text-xs font-fsalbert-bold">
+              البحث
+            </CText>
+          ),
           tabBarIcon: ({ color, size }) => (
             <SearchIcon color={color} size={size} />
           ),
@@ -88,6 +97,11 @@ function GuestTabs() {
         component={Profile}
         options={{
           title: "الملف الشخصي",
+          tabBarLabel: ({ color }) => (
+            <CText style={{ color }} className="text-xs font-fsalbert-bold">
+              الملف الشخصي
+            </CText>
+          ),
           tabBarIcon: ({ color, size }) => (
             <UserIcon color={color} size={size} />
           ),
@@ -122,26 +136,9 @@ function GuestStack() {
       <Stack.Screen
         name="CoursePage"
         component={CoursePage}
-        options={({ navigation }) => ({
+        options={() => ({
           headerTitle: "",
-          headerLeft: () => (
-            <Button
-              title="عودة"
-              color={"transparent"}
-              className="pr-md"
-              size="small"
-              leftIcon={<ChevronLeft />}
-              onPress={() => navigation.goBack()}
-            />
-          ),
-          headerRight: () => (
-            <Text className="text-text-primary font-semibold text-lg px-sm">
-              تفاصيل الدورة
-            </Text>
-          ),
-          headerShown: true,
-          headerBackVisible: false,
-          headerShadowVisible: false,
+          headerShown: false,
         })}
       />
       <Stack.Screen

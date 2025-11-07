@@ -9,10 +9,13 @@ export const useStore = create(
       type: "أكاديمي",
       user: null,
       profile: null,
+      streak: [],
+      highestStreak: 0,
       isTester: true,
       isVerified: false,
       isCompleteProfile: false,
       theme: "light",
+      winterTheme: true,
       seenTutorials: [],
       fontSizePreset: 3,
       deviceId: null,
@@ -40,27 +43,50 @@ export const useStore = create(
       setIsVerified: (isVerified) => set({ isVerified }),
       setIsCompleteProfile: (isCompleteProfile) => set({ isCompleteProfile }),
       setTheme: (theme) => set({ theme }),
+      setWinterTheme: (winterTheme) => set({ winterTheme }),
       setFontSizePreset: (presetIndex) => set({ fontSizePreset: presetIndex }),
       setSeenTutorials: (seenTutorials) => set({ seenTutorials }),
+      setStreak: (streak) => set({ streak }),
+      setHighestStreak: (highestStreak) => set({ highestStreak }),
     }),
     {
       name: "lerno-app-state",
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
         isGuest: state.isGuest,
+        type: state.type,
         user: state.user,
         profile: state.profile,
         isTester: state.isTester,
         isVerified: state.isVerified,
         isCompleteProfile: state.isCompleteProfile,
         theme: state.theme,
+        winterTheme: state.winterTheme,
         fontSizePreset: state.fontSizePreset,
         deviceId: state.deviceId,
+        streak: state.streak,
+        highestStreak: state.highestStreak,
         seenTutorials: state.seenTutorials,
       }),
       version: 1,
-      onRehydrateStorage: () => (state) => {
-        state?.setHasHydrated(true);
+      onRehydrateStorage: () => {
+        console.log('=== Zustand Rehydration Starting ===');
+        return (state, error) => {
+          if (error) {
+            console.error('=== Zustand Rehydration Error ===', error);
+          } else {
+            console.log('=== Zustand Rehydration Complete ===');
+            console.log('Rehydrated state:', {
+              isVerified: state?.isVerified,
+              isCompleteProfile: state?.isCompleteProfile,
+              hasUser: !!state?.user,
+              hasProfile: !!state?.profile,
+              deviceId: state?.deviceId,
+            });
+            state?.setHasHydrated(true);
+            console.log('_hasHydrated set to true');
+          }
+        };
       },
     }
   )

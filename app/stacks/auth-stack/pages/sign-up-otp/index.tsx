@@ -1,4 +1,5 @@
 import Button from "@/components/Button";
+import CText from "@/components/CustomTextCom";
 import { useNotify } from "@/components/Notifys";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
@@ -7,14 +8,14 @@ import { getThemeColors } from "@/theme";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { LockIcon } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Keyboard, KeyboardAvoidingView, ScrollView, TouchableWithoutFeedback, View } from "react-native";
 import { AuthStackParamList } from "../../index";
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'SignUpOTP'>;
 
 export default function SignUpOTP({ navigation, route }: Props) {
     const [otp, setOtp] = useState("");
-    const { setUser, setIsVerified } = useStore();
+    const { setUser, setIsVerified, deviceId } = useStore();
     const { notify } = useNotify();
     const [loading, setLoading] = useState(false);
     const [resendCountdown, setResendCountdown] = useState(60);
@@ -92,7 +93,20 @@ export default function SignUpOTP({ navigation, route }: Props) {
                 type: "email",
                 email: route.params.email,
             });
-            
+
+            const { error: updateError } = await supabase
+                .from("profiles")
+                .update({ device_id: deviceId })
+                .eq("id", data?.user?.id);
+
+            if (updateError) {
+                console.error("Error updating device_id:", updateError);
+                notify({
+                    id: Date.now(),
+                    title: "حدث خطأ في تحديث بيانات الحساب",
+                    type: "error"
+                });
+            }
             if (error) {
                 notify({
                     id: Date.now(),
@@ -165,15 +179,21 @@ export default function SignUpOTP({ navigation, route }: Props) {
     }
 
     return (
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-            <View className="flex-1 items-center justify-center gap-md p-4 min-h-screen">
-                <Text className="text-text-primary text-2xl font-bold mb-xs">تحقق من البريد الإلكتروني</Text>
-                <Text className="text-text-secondary text-center mb-sm">
+        <KeyboardAvoidingView behavior="padding" className="flex-1">
+            <ScrollView 
+                contentContainerStyle={{ flexGrow: 1 }}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+            >
+                <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+                    <View className="flex-1 items-center justify-center gap-md p-4 min-h-screen">
+                <CText className="text-text-primary text-2xl font-fsalbert-bold mb-xs">تحقق من البريد الإلكتروني</CText>
+                <CText className="text-text-secondary text-center mb-sm">
                     تم إرسال رمز التحقق إلى
-                </Text>
-                <Text className="text-text-primary text-center font-semibold mb-6">
+                </CText>
+                <CText className="text-text-primary text-center font-semibold mb-6">
                     {route.params.email}
-                </Text>
+                </CText>
                 
                 <Input
                     placeholder="أدخل رمز التحقق (6 أرقام)"
@@ -210,7 +230,9 @@ export default function SignUpOTP({ navigation, route }: Props) {
                         contentColor={getThemeColors().white}
                     />
                 </View>
-            </View>
-        </ScrollView>
+                    </View>
+                </TouchableWithoutFeedback>
+            </ScrollView>
+        </KeyboardAvoidingView>
     );
 }

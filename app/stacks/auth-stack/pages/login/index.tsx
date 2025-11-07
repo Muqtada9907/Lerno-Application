@@ -1,5 +1,6 @@
 import { Logo } from "@/assets/custom-icons";
 import Button from "@/components/Button";
+import CText from "@/components/CustomTextCom";
 import { useNotify } from "@/components/Notifys";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
@@ -7,15 +8,14 @@ import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { router } from "expo-router";
 import { LockIcon, LogIn, MailIcon } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ActivityIndicator,
-  AppState,
   Keyboard,
   KeyboardAvoidingView,
-  Text,
+  ScrollView,
   TouchableWithoutFeedback,
-  View,
+  View
 } from "react-native";
 
 type NavigationProp = {
@@ -35,18 +35,6 @@ export default function LoginPage({
 
   const { setUser, setIsCompleteProfile, setProfile, deviceId, setIsTester } =
     useStore();
-
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") {
-        supabase.auth.startAutoRefresh();
-      } else {
-        supabase.auth.stopAutoRefresh();
-      }
-    });
-
-    return () => subscription?.remove();
-  }, []);
 
   const validateForm = () => {
     if (!email.trim()) {
@@ -347,13 +335,18 @@ export default function LoginPage({
 
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1">
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-        <View className="items-center gap-sm flex-1">
+      <ScrollView 
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+          <View className="items-center gap-sm flex-1">
           <View className="flex-row flex-1 w-full justify-center items-center gap-sm">
-            <Text className="text-primary-500 text-center mx-xl text-xl font-normal">
+            <CText className="text-primary-500 text-center mx-xl text-xl font-normal">
               مرحبا بعودتك.
-            </Text>
-            <Text className="text-primary-800 text-2xl font-bold">ليرنو</Text>
+            </CText>
+            <CText className="text-primary-800 text-2xl font-fsalbert-bold">ليرنو</CText>
             <Logo size={40} color={getThemeColors().primary[800]} />
           </View>
           <Input
@@ -412,8 +405,9 @@ export default function LoginPage({
               contentColor={getThemeColors().white}
             />
           </View>
-        </View>
-      </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }

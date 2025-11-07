@@ -1,4 +1,5 @@
 import { MainStackParamList } from "@/app/stacks/main-stack";
+import CText from "@/components/CustomTextCom";
 import { useNotify } from "@/components/Notifys";
 import WebPage from "@/components/WebPage";
 import { supabase } from "@/hooks/supabase";
@@ -6,6 +7,7 @@ import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import {
   Eye,
   FileText,
@@ -16,10 +18,9 @@ import {
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   RefreshControl,
   ScrollView,
-  Text,
+  TouchableOpacity,
   View,
 } from "react-native";
 import ProfileOptions from "../../profile-options";
@@ -36,6 +37,8 @@ export default function ProfilePage() {
     setIsTester,
     setIsVerified,
     setIsCompleteProfile,
+    streak,
+    highestStreak,
   } = useStore();
   const { confirm } = useNotify();
   const [loading, setLoading] = useState("");
@@ -94,9 +97,10 @@ export default function ProfilePage() {
     if (logout) {
       setTimeout(async () => {
         setLoading("logout");
-        const cooldownTime = profile?.isTester === true
-          ? new Date().toISOString()
-          : new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
+        const cooldownTime =
+          profile?.isTester === true
+            ? new Date().toISOString()
+            : new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
         await supabase
           .from("profiles")
           .update({
@@ -149,15 +153,47 @@ export default function ProfilePage() {
           colors={[getThemeColors().primary[500]]}
         />
       }
-      className="pt-md flex-1"
+      className="flex-1"
     >
+      <View className="relative h-48 border-b border-background-secondary items-center mb-md justify-center">
+        <LinearGradient
+          colors={["#00c8ff8b", "#00c8ff00"]}
+          style={{
+            position: "absolute",
+            width: "100%",
+            height: "100%",
+          }}
+        />
+        <View className="flex-row items-center gap-sm">
+          <Image
+            source={require("@/assets/custom-icons/wired-flat-2550-logo-tinder-loop-cycle.gif")}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            style={{
+              width: 36,
+              height: 48,
+            }}
+          />
+          <View className="w-2 h-2 bg-secondary rounded-full" />
+          <CText className="text-secondary text-3xl text-center font-fsalbert">
+            {streak.length}
+          </CText>
+        </View>
+
+        <CText className="text-text-primary text-md text-center font-fsalbert-bold">
+          سلسلة الايام المتتالية في التعلم
+        </CText>
+        <CText className="text-text-secondary text-sm text-center font-fsalbert">
+          اعلى سلسلة متتالية {highestStreak}
+        </CText>
+      </View>
       {profile?.views.length > 0 && (
         <>
           <View className="flex-row-reverse items-center gap-sm mb-md mx-md">
             <Eye color={getThemeColors().text.primary} size={32} />
-            <Text className="text-text-primary text-right flex-1">
+            <CText className="text-text-primary text-right flex-1">
               نشاط المشاهدة
-            </Text>
+            </CText>
             {/* <Button
           size="small"
           title="المزيد"
@@ -193,7 +229,7 @@ export default function ProfilePage() {
                   </View>
                 ))
               : views.reverse().map((view) => (
-                  <Pressable
+                  <TouchableOpacity
                     onPress={() => {
                       navigationMainStack.navigate("WatchPage", {
                         id: view.id,
@@ -211,14 +247,15 @@ export default function ProfilePage() {
                         borderRadius: 16,
                       }}
                     />
-                    <Text className="text-text-primary w-full text-left m-sm">
+                    <CText className="text-text-primary w-full text-left m-sm">
                       {view.title}
-                    </Text>
-                  </Pressable>
+                    </CText>
+                  </TouchableOpacity>
                 ))}
           </ScrollView>
         </>
       )}
+      <View className="mx-md mb-md flex-row items-center gap-sm"></View>
       <ProfileOptions
         options={[
           {
@@ -228,6 +265,13 @@ export default function ProfilePage() {
               navigation.navigate("MyMCQs" as never);
             },
           },
+          // {
+          //   label: "المشاهدة لاحقا",
+          //   icon: <ListVideo color={getThemeColors().primary[500]} size={24} />,
+          //   onPress: () => {
+          //     navigation.navigate("MyMCQs" as never);
+          //   },
+          // },
         ]}
       />
       <ProfileOptions
@@ -241,6 +285,15 @@ export default function ProfilePage() {
               navigation.navigate("ThemePage" as never);
             },
           },
+          // {
+          //   label: "اعدادات المشاهدة",
+          //   icon: (
+          //     <PlayCircle color={getThemeColors().primary[500]} size={24} />
+          //   ),
+          //   onPress: () => {
+          //     navigation.navigate("ThemePage" as never);
+          //   },
+          // },
           {
             label: "سياسات الخصوصية",
             icon: (

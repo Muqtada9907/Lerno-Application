@@ -1,19 +1,21 @@
 import { MainStackParamList } from "@/app/stacks/main-stack";
 import CircleProgress from "@/components/CircleProgress";
+import CText from "@/components/CustomTextCom";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
 import {
-  CheckCircleIcon,
-  ChevronDown,
-  ChevronLeft,
-  ChevronUp,
-  Lock,
-  VideoIcon,
+    CheckCircleIcon,
+    ChevronDown,
+    ChevronLeft,
+    ChevronUp,
+    Lock,
+    VideoIcon,
 } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, TouchableOpacity, View } from "react-native";
+import Animated, { FadeIn, FadeOut, Layout } from "react-native-reanimated";
 
 interface ChapterProps {
   title: string;
@@ -59,11 +61,11 @@ export default function Chapter({ title, items }: ChapterProps) {
       }
     };
     fetchVideos();
-  }, []);
+  }, [items]);
 
   return (
     <View>
-      <Pressable
+      <TouchableOpacity
         onPress={() => setExpanded((prev) => !prev)}
         className="flex-row items-center justify-between px-sm py-3 gap-md bg-background-secondary rounded-lg my-md"
       >
@@ -72,9 +74,9 @@ export default function Chapter({ title, items }: ChapterProps) {
         ) : (
           <ChevronDown color={getThemeColors().text.primary} size={20} />
         )}
-        <Text className="text-lg font-bold text-text-primary text-right flex-1">
+        <CText className="text-lg font-fsalbert-bold text-text-primary text-right flex-1">
           {title}
-        </Text>
+        </CText>
         {items.length > 0 &&
         items.every((item) => profile?.views?.includes(item.id)) ? (
           <CheckCircleIcon color={getThemeColors().success} size={20} />
@@ -92,46 +94,58 @@ export default function Chapter({ title, items }: ChapterProps) {
             props={{ className: "mr-xs" }}
           />
         )}
-      </Pressable>
-      {expanded && (
-        <View className="gap-md">
-          {items.length === 0 ? (
-            <Text className="text-text-secondary text-lg text-center py-xs">
-              لا يوجد عناصر
-            </Text>
-          ) : (
-            loading ? (
-              <ActivityIndicator size="large" color={getThemeColors().text.primary} />
+      </TouchableOpacity>
+        {expanded && (
+          <Animated.View
+            entering={FadeIn.duration(300)}
+            exiting={FadeOut.duration(200)}
+            layout={Layout.springify().damping(100)}
+            className="gap-md overflow-hidden"
+          >
+            {items.length === 0 ? (
+              <CText className="text-text-secondary text-lg text-center py-xs">
+                لا يوجد عناصر
+              </CText>
             ) : (
-            videos.filter((item) => (item.accessable && isTester) || (!isTester)).map((item, idx) => (
-              <Pressable
-                onPress={() =>
-                  item.accessable
-                    ? navigation.navigate("WatchPage", { id: item.id })
-                    : null
-                }
-                key={item.id || idx}
-                className="flex-row items-center justify-end gap-sm p-4 mx-sm bg-background-tertiary rounded-lg"
-              >
-                {!item.accessable ? (
-                  <Lock color={getThemeColors().text.primary} size={20} />
-                ) : profile?.views?.includes(item.id) ? (
-                  <CheckCircleIcon color={getThemeColors().success} size={20} />
-                ) : (
-                  <ChevronLeft
-                    color={getThemeColors().text.primary}
-                    size={20}
-                  />
-                )}
-                <Text className="text-text-primary text-lg text-right flex-1">
-                  {item.title || String(item)}
-                </Text>
-                <VideoIcon color={getThemeColors().text.primary} size={20} />
-              </Pressable>
-            )))
-          )}
-        </View>
-      )}
+              loading ? (
+                <ActivityIndicator size="large" color={getThemeColors().text.primary} />
+              ) : (
+                videos.filter((item) => (item.accessable && isTester) || (!isTester)).map((item, idx) => (
+                  <Animated.View
+                    key={item.id || idx}
+                    entering={FadeIn.delay(idx * 50).duration(300)}
+                    exiting={FadeOut.duration(200)}
+                    layout={Layout.springify().damping(100)}
+                  >
+                    <TouchableOpacity
+                      onPress={() =>
+                        item.accessable
+                          ? navigation.navigate("WatchPage", { id: item.id })
+                          : null
+                      }
+                      className="flex-row items-center justify-end gap-sm p-4 mx-sm bg-background-tertiary rounded-lg"
+                    >
+                      {!item.accessable ? (
+                        <Lock color={getThemeColors().text.primary} size={20} />
+                      ) : profile?.views?.includes(item.id) ? (
+                        <CheckCircleIcon color={getThemeColors().success} size={20} />
+                      ) : (
+                        <ChevronLeft
+                          color={getThemeColors().text.primary}
+                          size={20}
+                        />
+                      )}
+                      <CText className="text-text-primary text-lg text-right flex-1">
+                        {item.title || String(item)}
+                      </CText>
+                      <VideoIcon color={getThemeColors().text.primary} size={20} />
+                    </TouchableOpacity>
+                  </Animated.View>
+                ))
+              )
+            )}
+          </Animated.View>
+        )}
     </View>
   );
 }

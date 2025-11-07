@@ -1,5 +1,6 @@
 import { Logo } from "@/assets/custom-icons";
 import Button from "@/components/Button";
+import CText from "@/components/CustomTextCom";
 import { useNotify } from "@/components/Notifys";
 import Input from "@/components/TextInput";
 import WebPage from "@/components/WebPage";
@@ -7,20 +8,20 @@ import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import {
-  ChevronLeft,
-  LockIcon,
-  LogIn,
-  MailIcon,
-  UserIcon,
+    ChevronLeft,
+    LockIcon,
+    LogIn,
+    MailIcon,
+    UserIcon,
 } from "lucide-react-native";
 import { useState } from "react";
 import {
-  ActivityIndicator,
-  Keyboard,
-  KeyboardAvoidingView,
-  Text,
-  TouchableWithoutFeedback,
-  View
+    ActivityIndicator,
+    Keyboard,
+    KeyboardAvoidingView,
+    ScrollView,
+    TouchableWithoutFeedback,
+    View,
 } from "react-native";
 
 type NavigationProp = {
@@ -61,7 +62,7 @@ export default function SignUpPage({
       notify({
         id: Date.now(),
         title: "يرجى إدخال اسم المستخدم",
-        type: "error"
+        type: "error",
       });
       return false;
     }
@@ -70,7 +71,7 @@ export default function SignUpPage({
       notify({
         id: Date.now(),
         title: "اسم المستخدم يجب أن يحتوي على حرفين على الأقل",
-        type: "error"
+        type: "error",
       });
       return false;
     }
@@ -79,7 +80,7 @@ export default function SignUpPage({
       notify({
         id: Date.now(),
         title: "يرجى إدخال البريد الإلكتروني",
-        type: "error"
+        type: "error",
       });
       return false;
     }
@@ -89,7 +90,7 @@ export default function SignUpPage({
       notify({
         id: Date.now(),
         title: "يرجى إدخال بريد إلكتروني صحيح",
-        type: "error"
+        type: "error",
       });
       return false;
     }
@@ -98,7 +99,7 @@ export default function SignUpPage({
       notify({
         id: Date.now(),
         title: "يرجى إدخال كلمة المرور",
-        type: "error"
+        type: "error",
       });
       return false;
     }
@@ -107,7 +108,7 @@ export default function SignUpPage({
       notify({
         id: Date.now(),
         title: "كلمة المرور يجب أن تحتوي على 6 أحرف على الأقل",
-        type: "error"
+        type: "error",
       });
       return false;
     }
@@ -116,7 +117,7 @@ export default function SignUpPage({
       notify({
         id: Date.now(),
         title: "كلمة المرور يجب أن تحتوي على حرف واحد على الأقل",
-        type: "error"
+        type: "error",
       });
       return false;
     }
@@ -125,7 +126,7 @@ export default function SignUpPage({
       notify({
         id: Date.now(),
         title: "يرجى تأكيد كلمة المرور",
-        type: "error"
+        type: "error",
       });
       return false;
     }
@@ -134,7 +135,7 @@ export default function SignUpPage({
       notify({
         id: Date.now(),
         title: "كلمة المرور وتأكيد كلمة المرور يجب أن تكون متطابقتين",
-        type: "error"
+        type: "error",
       });
       return false;
     }
@@ -167,8 +168,9 @@ export default function SignUpPage({
         if (error.message === "User already registered") {
           notify({
             id: Date.now(),
-            title: "هذا البريد الإلكتروني مسجل بالفعل. هل تريد الانتقال لتسجيل الدخول؟",
-            type: "warning"
+            title:
+              "هذا البريد الإلكتروني مسجل بالفعل. هل تريد الانتقال لتسجيل الدخول؟",
+            type: "warning",
           });
           setTimeout(() => {
             navigation.navigate("Login");
@@ -177,7 +179,7 @@ export default function SignUpPage({
           notify({
             id: Date.now(),
             title: getLocalizedError(error),
-            type: "error"
+            type: "error",
           });
         }
       } else if (data?.user) {
@@ -185,8 +187,9 @@ export default function SignUpPage({
         if (Array.isArray(identities) && identities.length === 0) {
           notify({
             id: Date.now(),
-            title: "هذا البريد الإلكتروني مسجل بالفعل. هل تريد الانتقال لتسجيل الدخول؟",
-            type: "warning"
+            title:
+              "هذا البريد الإلكتروني مسجل بالفعل. هل تريد الانتقال لتسجيل الدخول؟",
+            type: "warning",
           });
           setTimeout(() => {
             navigation.navigate("Login");
@@ -202,7 +205,7 @@ export default function SignUpPage({
       notify({
         id: Date.now(),
         title: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى",
-        type: "error"
+        type: "error",
       });
     } finally {
       setLoading(false);
@@ -211,104 +214,119 @@ export default function SignUpPage({
 
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1">
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-        <View className="items-center mx-lg gap-sm flex-1">
-          <View className="flex-row flex-1 items-center gap-sm m-lg">
-            <Text className="text-primary-800 text-2xl font-bold">ليرنو</Text>
-            <Logo size={40} color={getThemeColors().primary[800]} />
-          </View>
+      <ScrollView 
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+          <View className="items-center mx-lg gap-sm py-lg">
+            <View className="flex-row justify-center items-center gap-sm py-xl">
+              <CText className="text-primary-800 text-2xl font-fsalbert-bold">
+                ليرنو
+              </CText>
+              <Logo size={40} color={getThemeColors().primary[800]} />
+            </View>
 
-          <Text className="text-primary-500 text-center mx-2xl text-lg font-light">انضم لتجربتنا المميزة واستكشف عالم مليء بمتعة المعرفة.</Text>
+            <CText className="text-primary-500 text-center mx-2xl text-lg font-light mb-sm">
+              انضم لتجربتنا المميزة واستكشف عالم مليء بمتعة المعرفة.
+            </CText>
 
-          <Input
-            rightIcon={
-              <UserIcon size={24} color={getThemeColors().text.primary} />
-            }
-            placeholder="اسم المستخدم"
-            value={displayName}
-            onChangeText={setDisplayName}
-            inputMode="text"
-            editable={!loading}
-          />
-
-          <Input
-            rightIcon={
-              <MailIcon size={24} color={getThemeColors().text.primary} />
-            }
-            placeholder="البريد الإلكتروني"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            inputMode="email"
-            keyboardType="email-address"
-            editable={!loading}
-          />
-
-          <Input
-            rightIcon={
-              <LockIcon size={24} color={getThemeColors().text.primary} />
-            }
-            isPassword={true}
-            placeholder="كلمة المرور"
-            value={password}
-            onChangeText={setPassword}
-            autoCapitalize="none"
-            inputMode="text"
-            editable={!loading}
-          />
-
-          <Input
-            rightIcon={
-              <LockIcon size={24} color={getThemeColors().text.primary} />
-            }
-            isPassword={true}
-            placeholder="تأكيد كلمة المرور"
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-            autoCapitalize="none"
-            inputMode="text"
-            editable={!loading}
-          />
-          <View className="w-full items-end gap-sm">
-            <Text className="text-text-primary text-right text-sm">
-              عند تسجيلك فانت توافق على:
-            </Text>
-            <Button
-              title="سياسة الخصوصية وشروط الاستخدام"
-              leftIcon={
-                <ChevronLeft size={24} color={getThemeColors().tertiary} />
-              }
-              contentColor={getThemeColors().tertiary}
-              onPress={() => {
-                setWebPageVisible(true);
-              }}
-              variant="text"
-              size="small"
-            />
-          </View>
-          <View className="w-full my-2xl">
-            <Button
-              title={loading ? "جاري التسجيل..." : "التسجيل"}
-              disabled={loading}
-              onPress={signUp}
-              color={getThemeColors().primary[800]}
-              className="w-full"
+            <Input
               rightIcon={
-                loading ? (
-                  <ActivityIndicator
-                    size="small"
-                    color={getThemeColors().text.primary}
-                  />
-                ) : (
-                  <LogIn size={24} color={getThemeColors().white} />
-                )
+                <UserIcon size={24} color={getThemeColors().text.primary} />
               }
-              contentColor={getThemeColors().white}
+              placeholder="اسم المستخدم"
+              value={displayName}
+              onChangeText={setDisplayName}
+              inputMode="text"
+              editable={!loading}
             />
+
+            <Input
+              rightIcon={
+                <MailIcon size={24} color={getThemeColors().text.primary} />
+              }
+              placeholder="البريد الإلكتروني"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              inputMode="email"
+              keyboardType="email-address"
+              editable={!loading}
+            />
+
+            <Input
+              rightIcon={
+                <LockIcon size={24} color={getThemeColors().text.primary} />
+              }
+              isPassword={true}
+              placeholder="كلمة المرور"
+              value={password}
+              onChangeText={setPassword}
+              autoCapitalize="none"
+              inputMode="text"
+              editable={!loading}
+            />
+
+            <Input
+              rightIcon={
+                <LockIcon size={24} color={getThemeColors().text.primary} />
+              }
+              isPassword={true}
+              placeholder="تأكيد كلمة المرور"
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              autoCapitalize="none"
+              inputMode="text"
+              editable={!loading}
+            />
+            <View className="w-full items-end gap-sm">
+              <CText className="text-text-primary text-right text-sm">
+                عند تسجيلك فانت توافق على:
+              </CText>
+              <Button
+                title="سياسة الخصوصية وشروط الاستخدام"
+                leftIcon={
+                  <ChevronLeft size={24} color={getThemeColors().tertiary} />
+                }
+                contentColor={getThemeColors().tertiary}
+                onPress={() => {
+                  setWebPageVisible(true);
+                }}
+                variant="text"
+                size="small"
+              />
+            </View>
+            <View className="w-full my-2xl">
+              <Button
+                title={loading ? "جاري التسجيل..." : "التسجيل"}
+                disabled={loading}
+                onPress={signUp}
+                color={getThemeColors().primary[800]}
+                className="w-full"
+                rightIcon={
+                  loading ? (
+                    <ActivityIndicator
+                      size="small"
+                      color={getThemeColors().text.primary}
+                    />
+                  ) : (
+                    <LogIn size={24} color={getThemeColors().white} />
+                  )
+                }
+                contentColor={getThemeColors().white}
+              />
+            </View>
           </View>
-        </View>
-      </TouchableWithoutFeedback>
-      <WebPage title="سياسة الخصوصية وشروط الاستخدام" url="https://lerno.academy/privacy" visible={webPageVisible} setVisible={setWebPageVisible} />
+        </TouchableWithoutFeedback>
+      </ScrollView>
+      <WebPage
+        title="سياسة الخصوصية وشروط الاستخدام"
+        url="https://lerno.academy/privacy"
+        visible={webPageVisible}
+        setVisible={setWebPageVisible}
+      />
     </KeyboardAvoidingView>
   );
 }

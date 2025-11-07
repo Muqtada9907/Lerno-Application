@@ -1,9 +1,10 @@
-import { Text, View } from "react-native";
+import CText from "@/components/CustomTextCom";
+import { View } from "react-native";
 
 export default function Notifications() {
   return (
     <View className="flex-1 items-center justify-center">
-      <Text>ليس لديك اشعارات</Text>
+      <CText>ليس لديك اشعارات</CText>
     </View>
   );
 }

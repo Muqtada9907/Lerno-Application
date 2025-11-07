@@ -1,8 +1,9 @@
 import { GuestStackParamList } from "@/app/stacks/guests-stack";
+import CText from "@/components/CustomTextCom";
 import { getThemeColors } from "@/theme";
 import { useRoute } from "@react-navigation/native";
 import { HomeIcon, SearchIcon, UserIcon } from "lucide-react-native";
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
 
 const GuestStackBottomTabBar = () => {
   const currentRoute = useRoute().name as keyof GuestStackParamList;
@@ -15,7 +16,7 @@ const GuestStackBottomTabBar = () => {
         activeOpacity={0.7}
       >
         <HomeIcon color={getThemeColors().text.primary} size={24} />
-        <Text className="text-text-primary text-sm">الرئيسية</Text>
+        <CText className="text-text-primary text-sm">الرئيسية</CText>
       </TouchableOpacity>
       <TouchableOpacity
         key="Search"
@@ -23,7 +24,7 @@ const GuestStackBottomTabBar = () => {
         activeOpacity={0.7}
       >
         <SearchIcon color={getThemeColors().text.primary} size={24} />
-        <Text className="text-text-primary text-sm">البحث</Text>
+        <CText className="text-text-primary text-sm">البحث</CText>
       </TouchableOpacity>
       <TouchableOpacity
         key="Profile"
@@ -31,7 +32,7 @@ const GuestStackBottomTabBar = () => {
         activeOpacity={0.7}
       >
         <UserIcon color={getThemeColors().text.primary} size={24} />
-        <Text className="text-text-primary text-sm">حسابي</Text>
+        <CText className="text-text-primary text-sm">حسابي</CText>
       </TouchableOpacity>
     </View>
   );

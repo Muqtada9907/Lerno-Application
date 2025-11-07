@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
-import { PanResponder, View } from "react-native";
+import { useEffect, useState } from "react";
+import { PanResponder } from "react-native";
+import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 export default function Slider({
   min = 0,
@@ -8,6 +9,8 @@ export default function Slider({
   className = "",
   track = "",
   onValueChange,
+  onRelease,
+  onIsChangingValueChange,
 }: {
   min?: number;
   max?: number;
@@ -15,13 +18,29 @@ export default function Slider({
   className?: string;
   track?: string;
   onValueChange?: (value: number) => void;
+  onRelease?: (value: number) => void;
+  onIsChangingValueChange?: (isChanging: boolean) => void;
 }) {
   const [sliderValue, setSliderValue] = useState(value);
   const [sliderWidth, setSliderWidth] = useState(0);
+  const [isChanging, setIsChanging] = useState(false);
+
+  // Animated shared values
+  const progress = useSharedValue((value - min) / (max - min));
+  const changingSV = useSharedValue(0);
 
   useEffect(() => {
+    // Ignore external value updates while user is dragging
+    if (isChanging) return;
     setSliderValue(value);
-  }, [value]);
+    const target = (value - min) / (max - min);
+    progress.value = withTiming(target, { duration: 200 });
+  }, [value, isChanging, min, max, progress]);
+
+  // Animate color changes based on isChanging
+  useEffect(() => {
+    changingSV.value = withTiming(isChanging ? 1 : 0, { duration: 150 });
+  }, [isChanging, changingSV]);
 
   const calculateValue = (gestureX: number) => {
     if (sliderWidth === 0) return sliderValue;
@@ -38,31 +57,79 @@ export default function Slider({
       const newValue = calculateValue(event.nativeEvent.locationX);
       setSliderValue(newValue);
       onValueChange?.(newValue);
+      if (!isChanging) {
+        setIsChanging(true);
+        onIsChangingValueChange?.(true);
+      }
+      const p = (newValue - min) / (max - min);
+      progress.value = p;
     },
-    onPanResponderMove: (event, gestureState) => {
-      const newValue = calculateValue(gestureState.moveX);
+    onPanResponderMove: (event) => {
+      const newValue = calculateValue(event.nativeEvent.locationX);
       setSliderValue(newValue);
       onValueChange?.(newValue);
+      const p = (newValue - min) / (max - min);
+      progress.value = p;
+    },
+    onPanResponderRelease: (event) => {
+      const newValue = calculateValue(event.nativeEvent.locationX);
+      setSliderValue(newValue);
+      onRelease?.(newValue);
+      if (isChanging) {
+        setIsChanging(false);
+        onIsChangingValueChange?.(false);
+      }
+    },
+    onPanResponderTerminate: () => {
+      onRelease?.(sliderValue);
+      if (isChanging) {
+        setIsChanging(false);
+        onIsChangingValueChange?.(false);
+      }
     },
   });
 
-  const percentage = (sliderValue - min) / (max - min);
+  // Animated styles
+  const containerAnimatedStyle = useAnimatedStyle(() => {
+    const bg = interpolateColor(
+      changingSV.value,
+      [0, 1],
+      ["rgba(255, 255, 255, 0.3)", "rgba(255, 255, 255, 0.4)"]
+    );
+    return {
+      backgroundColor: bg,
+    };
+  });
+
+  const fillAnimatedStyle = useAnimatedStyle(() => {
+    const widthPx = Math.max(0, Math.min(1, progress.value)) * sliderWidth;
+    const bg = interpolateColor(
+      changingSV.value,
+      [0, 1],
+      ["rgba(72,64,163,0.8)", "rgba(92,84,183,1)"]
+    );
+    return {
+      width: widthPx,
+      backgroundColor: bg,
+    };
+  });
 
   return (
-    <View
-      className={`w-full h-2 bg-gray-400 ${className}`}
+    <Animated.View
+      style={containerAnimatedStyle}
+      className={`w-full h-2 ${className}`}
       onLayout={(event) => {
         const { width } = event.nativeEvent.layout;
         setSliderWidth(width);
+        const p = (sliderValue - min) / (max - min);
+        progress.value = withTiming(p, { duration: 150 });
       }}
       {...panResponder.panHandlers}
     >
-      <View
-        className={`bg-primary-800 h-full ${track}`}
-        style={{
-          width: `${percentage * 100}%`,
-        }}
+      <Animated.View
+        className={`h-full ${track}`}
+        style={fillAnimatedStyle}
       />
-    </View>
+    </Animated.View>
   );
 }

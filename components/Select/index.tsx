@@ -1,7 +1,8 @@
+import CText from "@/components/CustomTextCom";
 import { getThemeColors } from "@/theme";
 import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react-native";
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Modal, ScrollView, TouchableOpacity, View } from "react-native";
 
 interface SelectOption {
   label: string;
@@ -37,9 +38,9 @@ export default function Select({
           size={24}
           color={getThemeColors().text.secondary}
         />
-        <Text className="flex-1 text-text-secondary text-right py-sm">
+        <CText className="flex-1 text-text-secondary text-right py-sm">
           {selectedOption?.label || placeholder}
-        </Text>
+        </CText>
         {leftIcon}
       </TouchableOpacity>
 
@@ -51,13 +52,13 @@ export default function Select({
         statusBarTranslucent
       >
         <View className="flex-1 bg-black/60 justify-center px-sm">
-          <Pressable className="absolute inset-0" onPress={() => setIsOpen(false)} />
+          <TouchableOpacity className="absolute inset-0" onPress={() => setIsOpen(false)} />
 
           <View className="bg-background-secondary rounded-2xl border border-gray-800 shadow-2xl overflow-hidden">
             <View className="flex-row items-center justify-between px-sm py-3 border-b border-gray-800">
-              <Text className="text-text-primary text-base font-semibold">
+              <CText className="text-text-primary text-base font-semibold">
                 {selectedOption?.label || placeholder || "اختر"}
-              </Text>
+              </CText>
               <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel="إغلاق"
@@ -89,7 +90,7 @@ export default function Select({
                     ) : (
                       <View className="w-5" />
                     )}
-                    <Text
+                    <CText
                       className={`flex-1 text-right ${
                         isSelected
                           ? "text-text-primary font-medium"
@@ -97,7 +98,7 @@ export default function Select({
                       }`}
                     >
                       {option.label}
-                    </Text>
+                    </CText>
                   </TouchableOpacity>
                 );
               })}

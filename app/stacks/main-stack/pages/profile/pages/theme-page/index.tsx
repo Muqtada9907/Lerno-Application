@@ -1,19 +1,26 @@
+import CText from "@/components/CustomTextCom";
+import Switch from "@/components/Switch";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import * as Haptics from "expo-haptics";
 import { Moon, Sun } from "lucide-react-native";
-import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
 
 export default function ThemePage() {
-  const { theme, setTheme, fontSizePreset, setFontSizePreset } = useStore();
-  const [value, setValue] = useState(fontSizePreset ?? 3);
+  const { theme, setTheme, fontSizePreset, setFontSizePreset, winterTheme, setWinterTheme } = useStore();
+
+  const handleFontSizePreset = (preset: number) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    setFontSizePreset(preset);
+  };
 
   return (
     <View className="flex-1 p-md items-end">
-      <Text className="text-text-primary text-lg font-bold mb-sm">الالوان</Text>
+      <CText className="text-text-primary text-lg font-fsalbert-bold mb-sm">
+        الالوان
+      </CText>
       <View className="flex-row gap-sm bg-background-secondary rounded-lg p-sm">
-        <Pressable
+        <TouchableOpacity
           className={`flex-1 flex-row-reverse gap-sm border-2 bg-white p-sm rounded-lg items-center justify-center ${theme === "light" ? "border-success" : "border-gray-200"}`}
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -24,12 +31,14 @@ export default function ThemePage() {
             <Sun size={24} color={getThemeColors().black} />
           </View>
           <View className="flex-1 items-end">
-            <Text className="text-black text-lg font-bold">فاتح</Text>
-            <Text className="text-black text-base">نص اساسي</Text>
-            <Text className="text-gray-500 text-sm">نص ثانوي</Text>
+            <CText className="text-black text-lg font-fsalbert-bold">
+              فاتح
+            </CText>
+            <CText className="text-black text-base">نص اساسي</CText>
+            <CText className="text-gray-500 text-sm">نص ثانوي</CText>
           </View>
-        </Pressable>
-        <Pressable
+        </TouchableOpacity>
+        <TouchableOpacity
           className={`flex-1 flex-row-reverse gap-sm border-2 bg-black p-sm rounded-lg items-center justify-center ${theme === "dark" ? "border-success" : "border-gray-200"}`}
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -40,41 +49,72 @@ export default function ThemePage() {
             <Moon size={24} color={getThemeColors().white} />
           </View>
           <View className="flex-1 items-end">
-            <Text className="text-white text-lg font-bold">داكن</Text>
-            <Text className="text-white text-base">نص اساسي</Text>
-            <Text className="text-gray-500 text-sm">نص ثانوي</Text>
+            <CText className="text-white text-lg font-fsalbert-bold">
+              داكن
+            </CText>
+            <CText className="text-white text-base">نص اساسي</CText>
+            <CText className="text-gray-500 text-sm">نص ثانوي</CText>
           </View>
-        </Pressable>
+        </TouchableOpacity>
       </View>
-      <Text className="text-text-primary text-lg font-bold mb-sm mt-lg">
+
+      <TouchableOpacity 
+        className="flex-row items-center justify-between mt-lg"
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+          setWinterTheme(!winterTheme);
+        }}
+      >
+        <Switch isActive={winterTheme} switchToActive={() => {}} />
+        <CText className="text-text-primary text-lg flex-1 text-right font-fsalbert-bold">
+          الثيم الشتوي
+        </CText>
+      </TouchableOpacity>
+
+      <CText className="text-text-primary text-lg font-fsalbert-bold mb-sm mt-lg">
         حجم الخط
-      </Text>
-      <View style={{ width: "100%", height: 40 }}>
-        {/* <Slider
-          value={value}
-          minimumValue={1}
-          maximumValue={5}
-          step={1}
-          onValueChange={(value) => setValue(value[0])}
-          onSlidingComplete={(finalValue) => {
-            const idx = Array.isArray(finalValue) ? finalValue[0] : finalValue;
-            if (idx !== fontSizePreset) {
-              setFontSizePreset(idx);
-            }
-          }}
-          thumbStyle={{backgroundColor: getThemeColors().text.primary}}
-          trackStyle={{backgroundColor: getThemeColors().text.primary}}
-          minimumTrackTintColor={getThemeColors().text.primary}
-          maximumTrackTintColor={getThemeColors().text.primary}
-          thumbTintColor={getThemeColors().text.primary}
-        /> */}
-        <View className="flex-row gap-sm items-center justify-between bg-background-secondary rounded-lg p-sm">
-          <Text className="text-text-primary text-center text-[12px]">Aa</Text>
-          <Text className="text-text-primary text-center text-[14px]">Aa</Text>
-          <Text className="text-text-primary text-center text-[16px]">Aa</Text>
-          <Text className="text-text-primary text-center text-[18px]">Aa</Text>
-          <Text className="text-text-primary text-center text-[20px]">Aa</Text>
-        </View>
+      </CText>
+      <View className="flex-row gap-sm items-center justify-between bg-background-secondary rounded-lg p-sm">
+        <TouchableOpacity
+          onPress={() => handleFontSizePreset(1)}
+          className={`flex-1 p-md rounded-lg ${fontSizePreset === 1 ? "bg-secondary" : ""}`}
+        >
+          <CText className="text-text-primary text-center text-[12px]">
+            Aa
+          </CText>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => handleFontSizePreset(2)}
+          className={`flex-1 p-md rounded-lg ${fontSizePreset === 2 ? "bg-secondary" : ""}`}
+        >
+          <CText className="text-text-primary text-center text-[14px]">
+            Aa
+          </CText>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => handleFontSizePreset(3)}
+          className={`flex-1 p-md rounded-lg ${fontSizePreset === 3 ? "bg-secondary" : ""}`}
+        >
+          <CText className="text-text-primary text-center text-[16px]">
+            Aa
+          </CText>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => handleFontSizePreset(4)}
+          className={`flex-1 p-md rounded-lg ${fontSizePreset === 4 ? "bg-secondary" : ""}`}
+        >
+          <CText className="text-text-primary text-center text-[18px]">
+            Aa
+          </CText>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => handleFontSizePreset(5)}
+          className={`flex-1 p-md rounded-lg ${fontSizePreset === 5 ? "bg-secondary" : ""}`}
+        >
+          <CText className="text-text-primary text-center text-[20px]">
+            Aa
+          </CText>
+        </TouchableOpacity>
       </View>
     </View>
   );

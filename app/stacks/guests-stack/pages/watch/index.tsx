@@ -1,101 +1,72 @@
-import { BookMarkIcon } from "@/assets/custom-icons";
 import Button from "@/components/Button";
-import Chapter from "@/components/Chapter";
-import Tabs from "@/components/Tabs";
+import CText from "@/components/CustomTextCom";
 import { VideoPlayerHandle } from "@/components/VideoPlayer";
 import VideoPlayerContext from "@/components/VideoPlayer/VideoContext";
 import { supabase } from "@/hooks/supabase";
-import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import {
   useFocusEffect,
   useNavigation,
   useRoute,
 } from "@react-navigation/native";
-import { usePreventScreenCapture } from "expo-screen-capture";
-import { BookOpenIcon, ChevronLeft, Eye, InfoIcon } from "lucide-react-native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import {
+  BookOpenIcon,
+  CheckCircleIcon,
+  ChevronLeft,
+  ListVideo
+} from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
-  Pressable,
   ScrollView,
-  Text,
-  View,
+  TouchableOpacity,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { Play } from "@/assets/custom-icons";
+import { useNotify } from "@/components/Notifys";
+import { useStore } from "@/hooks/useStore";
+import { usePreventScreenCapture } from "expo-screen-capture";
+import type { GuestStackParamList } from "../../index";
+
 function WatchPage() {
   usePreventScreenCapture();
-  const navigation = useNavigation();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<GuestStackParamList>>();
   const playerRef = useRef<VideoPlayerHandle | null>(null);
   const [aspectRatio, setAspectRatio] = useState(16 / 9);
   const route = useRoute();
   const { id } = route.params as { id: string };
-  const { profile, setProfile } = useStore();
   const [loading, setLoading] = useState("video");
+  const { notify } = useNotify();
+  const { winterTheme, setWinterTheme } = useStore();
+  const previousWinterTheme = useRef<boolean | null>(null);
   const [video, setVideo] = useState<any>(null);
   const [videoUrl, setVideoUrl] = useState<string>("");
   const [chapters, setChapters] = useState<any>(null);
   const [videos, setVideos] = useState<any>(null);
-  const [activeTab, setActiveTab] = useState(0);
+  const [videoUrls, setVideoUrls] = useState<any>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
-
-  // Disable gesture when in fullscreen mode
   useFocusEffect(
     useCallback(() => {
       navigation.setOptions({
         gestureEnabled: !isFullscreen,
       });
-    }, [navigation, isFullscreen])
+      // Store current state and disable winter theme on this page
+      if (previousWinterTheme.current === null) {
+        previousWinterTheme.current = winterTheme;
+      }
+      setWinterTheme(false);
+      return () => {
+        // Restore previous winter theme state when leaving
+        if (previousWinterTheme.current !== null) {
+          setWinterTheme(previousWinterTheme.current);
+          previousWinterTheme.current = null;
+        }
+      };
+    }, [navigation, isFullscreen, setWinterTheme, winterTheme])
   );
-  const tabs = [
-    {
-      label: "المحتوى",
-      icon: <BookOpenIcon color={getThemeColors().text.primary} />,
-      content: (
-        <View className="mx-md">
-          {chapters?.map((chapter: any) => (
-            <Chapter
-              key={chapter.id}
-              title={chapter.title}
-              items={videos?.filter(
-                (video: any) => video.chapter === chapter.id
-              )}
-            />
-          ))}
-        </View>
-      ),
-    },
-    {
-      label: "التفاصيل",
-      icon: <InfoIcon color={getThemeColors().text.primary} />,
-      content: (
-        <View className="m-md gap-sm">
-          <View className="flex-row-reverse bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
-            <Eye size={24} color={getThemeColors().text.primary} />
-            <Text className="text-text-primary text-lg font-bold mb-1">
-              {(video && video.views > 0 ? video.views : 0).toLocaleString()}
-            </Text>
-          </View>
-          <Text className="text-text-primary text-lg font-bold mb-1 text-right">
-            الوصف
-          </Text>
-          <Text className="text-text-secondary text-md mb-1 text-right">
-            {video?.description}
-          </Text>
-          <Text className="text-text-secondary text-md mb-1 text-right">
-            {video?.created_at
-              ? new Date(video.created_at).toLocaleDateString("ar-EG", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })
-              : ""}
-          </Text>
-        </View>
-      ),
-    },
-  ];
 
   useEffect(() => {
     const updateAspectRatio = async () => {
@@ -145,7 +116,13 @@ function WatchPage() {
           const { data: videosData, error: videosError } = await supabase
             .from("videos")
             .select("*")
-            .eq("course", courseId);
+            .eq("course", courseId)
+            .order("created_at", { ascending: true });
+
+          const { data: videoUrlsData } = await supabase
+            .from("urls")
+            .select("video_id")
+            .in("video_id", videosData?.map((v: any) => v.id) || []);
 
           if (videosError) {
             console.error(
@@ -155,6 +132,8 @@ function WatchPage() {
           }
           if (isMounted) {
             setVideos(videosData);
+            setVideoUrls(videoUrlsData);
+            console.log(videoUrlsData);
           }
 
           const chapterIds = Array.isArray(videosData)
@@ -188,115 +167,38 @@ function WatchPage() {
             setChapters([]);
           }
         }
+
       } catch (err) {
         console.error("Unexpected error fetching video and related data:", err);
       } finally {
         setLoading("");
-        if (profile && id) {
-          const isNewView = Array.isArray(profile.views)
-            ? !profile.views.includes(id)
-            : true;
-          if (!isNewView) return;
-          const updatedViews = Array.isArray(profile.views)
-            ? [...profile.views, id]
-            : [id];
-          try {
-            await supabase
-              .from("profiles")
-              .update({ views: updatedViews })
-              .eq("id", profile.id);
-            setProfile({ ...profile, views: updatedViews });
-            try {
-              const currentViews = Number(fetchedVideoData?.views ?? 0);
-              const nextViews = currentViews + 1;
-              const { error: viewsError } = await supabase
-                .from("videos")
-                .update({ views: nextViews })
-                .eq("id", id);
-              if (viewsError) {
-                console.error(
-                  "Error incrementing video views:",
-                  viewsError.message
-                );
-              } else {
-                setVideo((prev: any) => ({ ...prev, views: nextViews }));
-              }
-            } catch (incrementErr) {
-              console.error(
-                "Unexpected error incrementing video views:",
-                incrementErr
-              );
-            }
-          } catch (updateError) {
-            console.error("Error updating views:", updateError);
-          }
-        }
       }
     };
     fetchData();
     return () => {
       isMounted = false;
     };
-  }, [id, profile, setProfile]);
-
-  const handleBookmark = async () => {
-    if (!profile) return;
-    if (profile.bookmark_videos?.includes(id)) {
-      // Remove bookmark
-      setLoading("bookmark");
-      const updatedBookmarks = profile.bookmark_videos.filter(
-        (vid: string) => vid !== id
-      );
-      try {
-        const { error } = await supabase
-          .from("profiles")
-          .update({ bookmark_videos: updatedBookmarks })
-          .eq("id", profile.id);
-        if (error) {
-          console.error("Error removing bookmark:", error.message);
-        } else {
-          setProfile({ ...profile, bookmark_videos: updatedBookmarks });
-        }
-      } catch (err) {
-        console.error("Unexpected error removing bookmark:", err);
-      } finally {
-        setLoading("");
-      }
-    } else {
-      // Add bookmark
-      setLoading("bookmark");
-      const updatedBookmarks = [...(profile.bookmark_videos || []), id];
-      try {
-        const { error } = await supabase
-          .from("profiles")
-          .update({ bookmark_videos: updatedBookmarks })
-          .eq("id", profile.id);
-        if (error) {
-          console.error("Error adding bookmark:", error.message);
-        } else {
-          setProfile({ ...profile, bookmark_videos: updatedBookmarks });
-        }
-      } catch (err) {
-        console.error("Unexpected error adding bookmark:", err);
-      } finally {
-        setLoading("");
-      }
-    }
-  };
+  }, [
+    id,
+  ]);
 
   return (
-    <SafeAreaView
-      edges={isFullscreen ? [] : ["bottom", "top"]}
-      className="flex-1"
-    >
+    <SafeAreaView edges={isFullscreen ? [] : ["top"]} className="flex-1">
       {!isFullscreen && (
-        <Button
-          title="عودة"
-          color={getThemeColors().background.primary}
-          className="mr-auto"
-          leftIcon={<ChevronLeft />}
-          onPress={() => navigation.goBack()}
-        />
+        <View className="flex-row items-center justify-between gap-sm">
+          <Button
+            title="عودة"
+            color={getThemeColors().background.primary}
+            leftIcon={<ChevronLeft color={getThemeColors().text.primary} />}
+            onPress={() => navigation.goBack()}
+          />
+          <CText className="text-text-primary text-lg font-fsalbert-bold mx-md">
+            {
+              chapters?.find((chapter: any) => chapter.id === video?.chapter)
+                ?.title
+            }
+          </CText>
+        </View>
       )}
       <VideoPlayerContext
         playerRef={playerRef}
@@ -304,31 +206,90 @@ function WatchPage() {
         videoUrl={videoUrl}
         setFullScreen={setIsFullscreen}
         onFullScreenChange={setIsFullscreen}
+        videoInfo={video}
       />
       <ScrollView className="flex-1">
-        <View className="flex-row items-start justify-between p-md gap-md">
-          <Pressable onPress={handleBookmark}>
-            {loading === "bookmark" ? (
-              <ActivityIndicator
-                size="small"
-                color={getThemeColors().secondary}
-              />
-            ) : (
-              <BookMarkIcon
-                filled={profile?.bookmark_videos?.includes(id)}
-                color={
-                  profile?.bookmark_videos?.includes(id)
-                    ? getThemeColors().secondary
-                    : getThemeColors().text.primary
-                }
-              />
-            )}
-          </Pressable>
-          <Text className="text-text-primary text-right flex-1 text-2xl font-bold">
-            {video?.title}
-          </Text>
+        <View className="m-sm gap-sm flex-row items-center justify-between">
+          <TouchableOpacity
+            className={`flex-row flex-1 items-center gap-sm rounded-lg p-sm pl-md bg-background-secondary`}
+            onPress={() => {
+              if (video?.course) {
+                navigation.navigate("CoursePage", { id: String(video.course) });
+              }
+            }}
+          >
+            <ChevronLeft size={24} color={getThemeColors().text.primary} />
+            <CText className="text-text-primary flex-1 text-right text-xl font-fsalbert-bold">
+              عرض تفاصيل الكورس
+            </CText>
+            <BookOpenIcon size={24} color={getThemeColors().text.primary} />
+          </TouchableOpacity>
         </View>
-        <Tabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
+        <View className="gap-lg flex-row items-center mx-lg justify-end">
+          <CText className="text-text-primary text-lg font-fsalbert-bold">
+            {video?.created_at
+              ? new Date(video.created_at).toLocaleDateString("ar-EG", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })
+              : ""}
+          </CText>
+          <View className="w-2 h-2 bg-text-primary rounded-full" />
+          <CText className="text-text-primary text-lg font-fsalbert-bold">
+            {Intl.NumberFormat("en", {
+              notation: "compact",
+              maximumFractionDigits: 1,
+            }).format(Number(video?.views ?? 0))}{" "}
+            مشاهدة
+          </CText>
+        </View>
+        <View className="m-md gap-lg">
+          {chapters?.map((chapter: any) => (
+            <View key={chapter.id}>
+              <View className="flex-row items-center gap-sm mb-md">
+                <CText className="text-primary-800 flex-1 text-right text-lg font-fsalbert-bold">
+                  {chapter.title}
+                </CText>
+                <ListVideo size={32} color={getThemeColors().primary[800]} />
+              </View>
+
+              <View className="gap-sm">
+                {videos
+                  ?.filter((video: any) => video.chapter === chapter.id)
+                  .filter((video: any) => videoUrls?.find((v: any) => v.video_id === video.id)?.video_id)
+                  .map((video: any) => (
+                    <View key={video.id} className="gap-sm">
+                      <TouchableOpacity
+                        className={`bg-background-secondary p-md rounded-lg flex-row items-center gap-sm`}
+                        onPress={() => {
+                          if (videoUrls?.find((v: any) => v.video_id === video.id)?.video_id) {
+                            navigation.navigate("WatchPage", { id: video.id });
+                          }
+                        }}
+                      >
+                        {videoUrls?.find((v: any) => v.video_id === video.id)?.video_id ? (
+                          <CheckCircleIcon
+                            size={24}
+                            color={getThemeColors().success}
+                          />
+                        ) : (
+                          <ChevronLeft
+                            size={24}
+                            color={getThemeColors().text.primary}
+                          />
+                        )}
+                        <CText className="text-text-primary flex-1 text-right text-md font-fsalbert">
+                          {video.title}
+                        </CText>
+                        <Play size={24} color={getThemeColors().secondary} />
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+              </View>
+            </View>
+          ))}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

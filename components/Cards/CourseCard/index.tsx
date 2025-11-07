@@ -1,5 +1,6 @@
 import { GuestStackParamList } from "@/app/stacks/guests-stack";
 import type { MainStackParamList } from "@/app/stacks/main-stack";
+import CText from "@/components/CustomTextCom";
 import { useNotify } from "@/components/Notifys";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
@@ -11,9 +12,8 @@ import { Tag } from "lucide-react-native";
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Pressable,
-  Text,
-  View,
+  TouchableOpacity,
+  View
 } from "react-native";
 import { BookMarkIcon } from "../../../assets/custom-icons";
 import { getThemeColors } from "../../../theme";
@@ -119,17 +119,17 @@ export default function Card({
 
   return !loading ? (
     <View className={["m-md mb-0", className].join(" ")}>
-      <Pressable className="w-full aspect-video overflow-hidden rounded-lg bg-gray-500" onPress={handlePress} onLongPress={handleBookmarkPress}>
+      <TouchableOpacity className="w-full aspect-video overflow-hidden rounded-lg bg-gray-500" onPress={handlePress} onLongPress={handleBookmarkPress}>
         <Image
           accessibilityLabel="course image"
           source={{ uri: image }}
           cachePolicy="memory-disk"
           style={{ width: "100%", height: "100%"}}
         />
-      </Pressable>
+      </TouchableOpacity>
       <View className="flex-row justify-between items-center my-sm mx-md">
         {!guest && (
-          <Pressable onPress={handleBookmarkPress} disabled={loadingBookmark}>
+          <TouchableOpacity onPress={handleBookmarkPress} disabled={loadingBookmark}>
             {loadingBookmark ? (
               <ActivityIndicator
                 size="small"
@@ -145,17 +145,17 @@ export default function Card({
                 }
               />
             )}
-          </Pressable>
+          </TouchableOpacity>
         )}
-        <Text className="text-text-primary text-right flex-1 text-xl font-bold">
+        <CText className="text-text-primary text-right flex-1 text-xl font-fsalbert-bold">
           {title}
-        </Text>
+        </CText>
       </View>
       <View className="flex-row items-center gap-md justify-end mx-md">
         <View className="flex-row justify-center items-center gap-sm">
-          <Text className="text-text-secondary text-sm font-bold">
+          <CText className="text-text-secondary text-sm font-fsalbert">
             {category}
-          </Text>
+          </CText>
           <Tag size={16} color={getThemeColors().text.secondary} />
         </View>
       </View>

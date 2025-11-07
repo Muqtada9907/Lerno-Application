@@ -1,7 +1,8 @@
+import CText from "@/components/CustomTextCom";
 import { getThemeColors } from "@/theme";
 import { useNavigation } from "@react-navigation/native";
 import { ChevronLeftIcon, CircleQuestionMark, Flag, Frown, Meh, Smile } from "lucide-react-native";
-import { Pressable, Text, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
 
 export default function MCQCard({
   mcq_item,
@@ -26,7 +27,7 @@ export default function MCQCard({
   }, 0);
 
   return (
-    <Pressable
+    <TouchableOpacity
       key={mcq_item.id}
       onPress={() => {
         (navigation as any).navigate("MCQPage", {
@@ -38,17 +39,17 @@ export default function MCQCard({
     >
       <View className="items-center gap-sm">
         <CircleQuestionMark size={16} color={getThemeColors().text.primary} />
-        <Text className="text-text-primary">{index + 1}</Text>
+        <CText className="text-text-primary">{index + 1}</CText>
       </View>
       <View className="flex-1 gap-md">
-        <Text className="text-text-primary text-auto">{mcq_item?.title || ""}</Text>
+        <CText className="text-text-primary text-auto">{mcq_item?.title || ""}</CText>
         <View className="flex-row-reverse justify-start items-center gap-md">
           <View className="flex-row items-center gap-sm">
-            <Text className="text-success">{questionsCount} سؤال</Text>
+            <CText className="text-success">{questionsCount} سؤال</CText>
             <CircleQuestionMark size={16} color={getThemeColors().success} />
           </View>
           <View className="flex-row items-center gap-sm">
-            <Text className="text-warning">{mcq_item?.difficulty || ""}</Text>
+            <CText className="text-warning">{mcq_item?.difficulty || ""}</CText>
             {mcq_item?.difficulty === "صعب" ? (
               <Frown size={16} color={getThemeColors().warning} />
             ) : mcq_item?.difficulty === "متوسط" ? (
@@ -58,12 +59,12 @@ export default function MCQCard({
             ) : null}
           </View>
           <View className="flex-row items-center gap-sm">
-            <Text className="text-tertiary">{totalPoints} نقطة</Text>
+            <CText className="text-tertiary">{totalPoints} نقطة</CText>
             <Flag size={16} color={getThemeColors().tertiary} />
           </View>
         </View>
       </View>
       <ChevronLeftIcon size={24} color={getThemeColors().text.primary} />
-    </Pressable>
+    </TouchableOpacity>
   );
 }

@@ -1,6 +1,7 @@
 import { MainStackParamList } from "@/app/stacks/main-stack";
 import Card from "@/components/Cards/CourseCard";
-import TextInput from "@/components/TextInput";
+import CText from "@/components/CustomTextCom";
+import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
@@ -11,9 +12,8 @@ import { BookOpen, ChevronLeft, Play, SearchIcon, Video } from "lucide-react-nat
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   ScrollView,
-  Text,
+  TouchableOpacity,
   View
 } from "react-native";
 
@@ -58,7 +58,7 @@ export default function Bookmarks() {
   return (
     <View className="flex-1 relative">
       <View className="mt-sm mx-md z-10">
-        <TextInput
+        <Input
           value={search}
           onChangeText={setSearch}
           placeholder="ابحث في الدورات..."
@@ -71,7 +71,7 @@ export default function Bookmarks() {
         />
       </View>
       <View className="z-10 flex-row-reverse items-center gap-sm mt-md mx-md bg-background-secondary rounded-lg p-sm">
-        <Pressable
+        <TouchableOpacity
           className={`flex-1 py-md flex-row-reverse rounded-md items-center justify-center gap-sm ${selectedTab === "videos" ? "bg-secondary" : ""}`}
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -79,9 +79,9 @@ export default function Bookmarks() {
           }}
         >
           <Video size={24} color={getThemeColors().text.primary} />
-          <Text className="text-text-primary text-lg">الفيديوهات</Text>
-        </Pressable>
-        <Pressable
+          <CText className="text-text-primary text-lg">الفيديوهات</CText>
+        </TouchableOpacity>
+        <TouchableOpacity
           className={`flex-1 py-md flex-row-reverse rounded-md items-center justify-center gap-sm ${selectedTab === "courses" ? "bg-secondary" : ""}`}
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -89,8 +89,8 @@ export default function Bookmarks() {
           }}
         >
           <BookOpen size={24} color={getThemeColors().text.primary} />
-          <Text className="text-text-primary text-lg">الكورسات</Text>
-        </Pressable>
+          <CText className="text-text-primary text-lg">الكورسات</CText>
+        </TouchableOpacity>
       </View>
       {loading ? (
         <View className="flex-1 items-center justify-center">
@@ -124,7 +124,7 @@ export default function Bookmarks() {
                 video.title.toLowerCase().includes(search.toLowerCase())
               )
               .map((video: any) => (
-                <Pressable
+                <TouchableOpacity
                 onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     navigation.navigate("WatchPage", { id: video.id });
@@ -132,9 +132,9 @@ export default function Bookmarks() {
                 key={video.id}
                 className="flex-row-reverse items-center">
                     <Play size={24} color={getThemeColors().text.primary} />
-                    <Text className="text-text-primary text-lg flex-1">{video.title}</Text>
+                    <CText className="text-text-primary text-lg flex-1">{video.title}</CText>
                     <ChevronLeft size={24} color={getThemeColors().text.primary} />
-                </Pressable>
+                </TouchableOpacity>
               ))
           )}
         </ScrollView>
