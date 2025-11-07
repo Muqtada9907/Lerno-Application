@@ -2,6 +2,11 @@ import { getThemeColors } from "@/theme";
 import * as ScreenOrientation from "expo-screen-orientation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StatusBar, View } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring
+} from "react-native-reanimated";
 import VideoPlayer, { VideoInfo } from ".";
 import VideoControls from "./PlayerControls";
 
@@ -26,7 +31,10 @@ const VideoPlayerContext = ({
   const [info, setInfo] = useState<VideoInfo>({} as VideoInfo);
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
+  const zoomScale = useSharedValue<number>(1);
+  const translateY = useSharedValue<number>(0);
+  const translateX = useSharedValue<number>(0);
+  const fullscreeningRef = useRef(false);
   const hasLoggedSpeedRef = useRef(false);
 
   useEffect(() => {
@@ -61,11 +69,11 @@ const VideoPlayerContext = ({
 
   const showControls = useCallback(() => {
     setControlsVisible(true);
-    
+
     if (hideTimeoutRef.current) {
       clearTimeout(hideTimeoutRef.current);
     }
-    
+
     if (info && !info.paused && !info.ended) {
       hideTimeoutRef.current = setTimeout(() => {
         setControlsVisible(false);
@@ -104,6 +112,10 @@ const VideoPlayerContext = ({
             true
           );
         }
+
+        if (fullscreeningRef.current) {
+          fullscreeningRef.current = false;
+        }
       }
     );
 
@@ -120,18 +132,30 @@ const VideoPlayerContext = ({
 
     const goingFull = !isFullScreen;
     try {
+      fullscreeningRef.current = true;
       if (goingFull) {
         StatusBar.setHidden(true);
-        await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
+        await ScreenOrientation.lockAsync(
+          ScreenOrientation.OrientationLock.LANDSCAPE
+        );
       } else {
         StatusBar.setHidden(false);
-        await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
+        await ScreenOrientation.lockAsync(
+          ScreenOrientation.OrientationLock.PORTRAIT_UP
+        );
       }
-      // State and bar style updates occur in the orientation listener
     } finally {
       togglingRef.current = false;
     }
   }, [isFullScreen]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      { scale: withSpring(isFullScreen ? zoomScale.value : 1, { damping: 75, stiffness: 1000 }) },
+      { translateY: withSpring(isFullScreen ? translateY.value : 0, { damping: 100, stiffness: 1000 }) },
+      { translateX: withSpring(isFullScreen ? translateX.value : 0, { damping: 100, stiffness: 1000 }) },
+    ],
+  }));
 
   return (
     <View
@@ -141,45 +165,58 @@ const VideoPlayerContext = ({
           : ""
       }
     >
-      <View
-        style={{
-          aspectRatio: aspectRatio,
-          shadowColor: info?.dominantColor?.hex,
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: isFullScreen ? 0.8 : 0,
-          shadowRadius: 100,
-          elevation: 5,
-        }}
-        className={`${isFullScreen ? "h-full" : "w-full"} bg-black relative`}
+      <Animated.View
+        style={[
+          {
+            aspectRatio: aspectRatio,
+            shadowColor: info?.dominantColor?.hex,
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: isFullScreen ? 0.8 : 0,
+            shadowRadius: 100,
+            elevation: 5,
+          },
+          animatedStyle,
+        ]}
+        className={`${isFullScreen ? "max-lg:h-full md:w-auto lg:h-auto lg:w-full" : "w-full"} bg-black relative`}
       >
-          {(() => {
-            const parts = (videoUrl || "").split("/").filter(Boolean);
-            const libId = parts.length >= 2 ? parts[parts.length - 2] : null;
-            const vidId = parts.length >= 1 ? parts[parts.length - 1] : null;
-            const valid = typeof libId === "string" && typeof vidId === "string" && libId.length > 0 && vidId.length > 0;
-            if (!valid) {
-              return <View style={{ flex: 1 }} />;
-            }
-            return (
-              <VideoPlayer
-                ref={playerRef}
-                videoId={vidId as string}
-                libraryId={libId as string}
-              />
-            );
-          })()}
-      </View>
-        <VideoControls
-          isFullScreen={isFullScreen}
-          playerRef={playerRef}
-          onFullScreen={onFullScreen}
-          info={info ? { ...info, isGradientVisible: controlsVisible } : undefined}
-          setInfo={setInfo as (info: VideoInfo) => void}
-          showControls={showControls}
-          hideControls={hideControls}
-          controlsVisible={controlsVisible}
-          videoInfo={videoInfo}
-        />
+        {(() => {
+          const parts = (videoUrl || "").split("/").filter(Boolean);
+          const libId = parts.length >= 2 ? parts[parts.length - 2] : null;
+          const vidId = parts.length >= 1 ? parts[parts.length - 1] : null;
+          const valid =
+            typeof libId === "string" &&
+            typeof vidId === "string" &&
+            libId.length > 0 &&
+            vidId.length > 0;
+          if (!valid) {
+            return <View style={{ flex: 1 }} />;
+          }
+          return (
+            <VideoPlayer
+              ref={playerRef}
+              videoId={vidId as string}
+              libraryId={libId as string}
+            />
+          );
+        })()}
+      </Animated.View>
+      <VideoControls
+        isFullScreen={isFullScreen}
+        playerRef={playerRef}
+        onFullScreen={onFullScreen}
+        info={
+          info ? { ...info, isGradientVisible: controlsVisible } : undefined
+        }
+        setInfo={setInfo as (info: VideoInfo) => void}
+        showControls={showControls}
+        hideControls={hideControls}
+        controlsVisible={controlsVisible}
+        videoInfo={videoInfo}
+        setZoomScale={(scale: number) => (zoomScale.value = scale)}
+        zoomScale={zoomScale.value}
+        setTranslateY={(value: number) => (translateY.value = value)}
+        setTranslateX={(value: number) => (translateX.value = value)}
+      />
     </View>
   );
 };

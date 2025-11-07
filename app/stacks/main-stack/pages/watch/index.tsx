@@ -32,12 +32,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Play, QuestionMarkIcon } from "@/assets/custom-icons";
 import { useNotify } from "@/components/Notifys";
-import { useWinterTheme } from "@/components/winterTheme";
-import { usePreventScreenCapture } from "expo-screen-capture";
 import type { MainStackParamList } from "../../index";
 
 function WatchPage() {
-  usePreventScreenCapture();
+  // usePreventScreenCapture();
   const navigation =
     useNavigation<NativeStackNavigationProp<MainStackParamList>>();
   const playerRef = useRef<VideoPlayerHandle | null>(null);
@@ -54,7 +52,8 @@ function WatchPage() {
   } = useStore();
   const [loading, setLoading] = useState("video");
   const { notify } = useNotify();
-  const { setEnabled } = useWinterTheme();
+  const { winterTheme, setWinterTheme } = useStore();
+  const previousWinterTheme = useRef<boolean | null>(null);
   const [video, setVideo] = useState<any>(null);
   const [videoUrl, setVideoUrl] = useState<string>("");
   const [chapters, setChapters] = useState<any>(null);
@@ -68,13 +67,19 @@ function WatchPage() {
       navigation.setOptions({
         gestureEnabled: !isFullscreen,
       });
-      // Disable winter theme on this page
-      setEnabled(false);
+      // Store current state and disable winter theme on this page
+      if (previousWinterTheme.current === null) {
+        previousWinterTheme.current = winterTheme;
+      }
+      setWinterTheme(false);
       return () => {
-        // Re-enable winter theme when leaving
-        setEnabled(true);
+        // Restore previous winter theme state when leaving
+        if (previousWinterTheme.current !== null) {
+          setWinterTheme(previousWinterTheme.current);
+          previousWinterTheme.current = null;
+        }
       };
-    }, [navigation, isFullscreen, setEnabled])
+    }, [navigation, isFullscreen, setWinterTheme, winterTheme])
   );
 
   useEffect(() => {
@@ -281,6 +286,8 @@ function WatchPage() {
     highestStreak,
     setStreak,
     setHighestStreak,
+    winterTheme,
+    setWinterTheme,
   ]);
 
   const handleBookmark = async () => {

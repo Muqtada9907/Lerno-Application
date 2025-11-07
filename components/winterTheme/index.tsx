@@ -1,6 +1,7 @@
+import { useStore } from "@/hooks/useStore";
 import { LinearGradient } from "expo-linear-gradient";
 import { Snowflake } from "lucide-react-native";
-import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { ReactNode, useEffect, useMemo } from "react";
 import { useWindowDimensions, View } from "react-native";
 import Animated, {
   Easing,
@@ -11,32 +12,18 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-interface WinterThemeContextType {
-  enabled: boolean;
-  setEnabled: (enabled: boolean) => void;
-}
-
-const WinterThemeContext = createContext<WinterThemeContextType | undefined>(undefined);
-
-export const useWinterTheme = () => {
-  const context = useContext(WinterThemeContext);
-  if (!context) {
-    throw new Error("useWinterTheme must be used within a WinterThemeProvider");
-  }
-  return context;
-};
-
 interface WinterThemeProviderProps {
   children: ReactNode;
 }
 
 export const WinterThemeProvider = ({ children }: WinterThemeProviderProps) => {
-  const [enabled, setEnabled] = useState(true); // Start enabled
+  const winterTheme = useStore((state) => state.winterTheme);
+  
   return (
-    <WinterThemeContext.Provider value={{ enabled, setEnabled }}>
-      {enabled && <WinterTheme />}
+    <>
+      {winterTheme && <WinterTheme />}
       {children}
-    </WinterThemeContext.Provider>
+    </>
   );
 };
 

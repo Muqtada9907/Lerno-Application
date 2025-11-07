@@ -8,15 +8,14 @@ import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { router } from "expo-router";
 import { LockIcon, LogIn, MailIcon } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-    ActivityIndicator,
-    AppState,
-    Keyboard,
-    KeyboardAvoidingView,
-    ScrollView,
-    TouchableWithoutFeedback,
-    View
+  ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
+  ScrollView,
+  TouchableWithoutFeedback,
+  View
 } from "react-native";
 
 type NavigationProp = {
@@ -36,18 +35,6 @@ export default function LoginPage({
 
   const { setUser, setIsCompleteProfile, setProfile, deviceId, setIsTester } =
     useStore();
-
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") {
-        supabase.auth.startAutoRefresh();
-      } else {
-        supabase.auth.stopAutoRefresh();
-      }
-    });
-
-    return () => subscription?.remove();
-  }, []);
 
   const validateForm = () => {
     if (!email.trim()) {

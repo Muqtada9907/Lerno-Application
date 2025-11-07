@@ -26,7 +26,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Play } from "@/assets/custom-icons";
 import { useNotify } from "@/components/Notifys";
-import { useWinterTheme } from "@/components/winterTheme";
+import { useStore } from "@/hooks/useStore";
 import { usePreventScreenCapture } from "expo-screen-capture";
 import type { GuestStackParamList } from "../../index";
 
@@ -40,7 +40,8 @@ function WatchPage() {
   const { id } = route.params as { id: string };
   const [loading, setLoading] = useState("video");
   const { notify } = useNotify();
-  const { setEnabled } = useWinterTheme();
+  const { winterTheme, setWinterTheme } = useStore();
+  const previousWinterTheme = useRef<boolean | null>(null);
   const [video, setVideo] = useState<any>(null);
   const [videoUrl, setVideoUrl] = useState<string>("");
   const [chapters, setChapters] = useState<any>(null);
@@ -52,13 +53,19 @@ function WatchPage() {
       navigation.setOptions({
         gestureEnabled: !isFullscreen,
       });
-      // Disable winter theme on this page
-      setEnabled(false);
+      // Store current state and disable winter theme on this page
+      if (previousWinterTheme.current === null) {
+        previousWinterTheme.current = winterTheme;
+      }
+      setWinterTheme(false);
       return () => {
-        // Re-enable winter theme when leaving
-        setEnabled(true);
+        // Restore previous winter theme state when leaving
+        if (previousWinterTheme.current !== null) {
+          setWinterTheme(previousWinterTheme.current);
+          previousWinterTheme.current = null;
+        }
       };
-    }, [navigation, isFullscreen, setEnabled])
+    }, [navigation, isFullscreen, setWinterTheme, winterTheme])
   );
 
   useEffect(() => {

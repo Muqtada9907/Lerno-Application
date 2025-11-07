@@ -8,19 +8,19 @@ import { getThemeColors } from "@/theme";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 import {
-    Check,
-    ChevronLeftIcon,
-    CircleQuestionMark,
-    Flag,
-    Frown,
-    Meh,
-    MessageCircleQuestion,
-    Play,
-    RefreshCcw,
-    Smile,
-    Target,
-    Trophy,
-    X,
+  Check,
+  ChevronLeftIcon,
+  CircleQuestionMark,
+  Flag,
+  Frown,
+  Meh,
+  MessageCircleQuestion,
+  Play,
+  RefreshCcw,
+  Smile,
+  Target,
+  Trophy,
+  X,
 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
@@ -135,27 +135,30 @@ export default function MCQPage() {
         },
       ]);
 
-      const { data, error: updateError } = await supabase
-        .from("profiles")
-        .update({
-          points: profile.points + totalPoints,
-        })
-        .eq("id", profile.id)
-        .select("*")
-        .single()
-
       if (error) {
         console.error(
           "Error inserting MCQ answer:",
           error.message,
           error.details
         );
-      }
-      if (updateError) {
-        console.error("Error updating profile points:", updateError);
-      }
-      if (data) {
-        setProfile(data);
+      } else {
+        const { data: updatedProfile, error: updateError } = await supabase
+          .from("profiles")
+          .update({
+            points: profile.points + totalPoints,
+          })
+          .eq("id", profile.id)
+          .select("*")
+          .maybeSingle();
+
+        if (updateError) {
+          console.error("Error updating profile points:", updateError);
+          setProfile({ ...profile, points: profile.points + totalPoints });
+        } else if (updatedProfile) {
+          setProfile(updatedProfile);
+        } else {
+          setProfile({ ...profile, points: profile.points + totalPoints });
+        }
       }
     } catch (err) {
       console.error("Unexpected error inserting MCQ answer:", err);

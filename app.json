@@ -67,7 +67,8 @@
             "./assets/Font/alfont_com_AlFont_com_FSAlbertArabic-Regular.ttf"
           ]
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,

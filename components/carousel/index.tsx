@@ -2,6 +2,7 @@ import { getThemeColors } from "@/theme";
 import { Image } from "expo-image";
 import { useRef, useState } from "react";
 import { Dimensions, FlatList, View } from "react-native";
+import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
 
 function Carousel({ content }: { content: string[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -88,12 +89,18 @@ function Carousel({ content }: { content: string[] }) {
         style={{ transform: "translateX(-25%)" }}
         className="absolute flex-row-reverse items-center bottom-md left-1/2 justify-center bg-quaternary gap-xs p-xs rounded-full"
       >
-        {content?.map((_, index) => (
-          <View
-            key={index}
-            className={`h-sm rounded-full ${index === activeIndex ? "bg-primary-800 px-sm" : "bg-tertiary px-xs"}`}
-          />
-        ))}
+        {(() => {
+          const AnimatedStyle = (index: number) => useAnimatedStyle(() => ({
+            width: withTiming(index === activeIndex ? 16 : 8, { duration: 300 }),
+          }));
+          return content?.map((_, index) => (
+            <Animated.View
+              style={AnimatedStyle(index)}
+              key={index}
+              className={`h-sm rounded-full ${index === activeIndex ? "bg-primary-800" : "bg-tertiary"}`}
+            />
+          ));
+        })()}
       </View>
     </View>
   );
