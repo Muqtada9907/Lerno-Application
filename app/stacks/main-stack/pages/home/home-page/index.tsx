@@ -6,6 +6,7 @@ import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
+import { Image } from "expo-image";
 import { BookOpen, Brain, SearchIcon } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -24,7 +25,7 @@ export default function Home() {
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [courses, setCourses] = useState<any[]>([]);
-  const { type, setType, profile, deviceId } = useStore();
+  const { type, setType, profile, deviceId, isTester } = useStore();
   const [lastVideo, setLastVideo] = useState<any>(null);
   const { width } = useWindowDimensions();
   const numColumns = width >= 768 ? 2 : 1;
@@ -107,6 +108,22 @@ export default function Home() {
                 "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2419.PNG",
               ]}
             />
+
+            {!isTester && (
+              <View className="rounded-lg bg-background-secondary gap-md mt-md mx-md p-md flex-row items-center">
+              <CText className="text-text-primary bg-primary-200 rounded-lg px-md py-xs text-right font-fsalbert-bold">
+                قريباً
+              </CText>
+              <CText className="text-text-primary flex-1 text-right font-fsalbert-bold">
+                الذكاء الاصطناعي
+              </CText>
+              <Image
+                source={require("@/assets/custom-icons/Untitled file.gif")}
+                cachePolicy="memory-disk"
+                contentFit="contain"
+                style={{ width: 50, height: 50 }}
+              />
+            </View>)}
 
             <View className="h-[1.5px] w-full bg-background-secondary my-md" />
 
