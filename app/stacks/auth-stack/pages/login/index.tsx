@@ -78,72 +78,227 @@ export default function LoginPage({
     return errorMap[error.message] || "حدث خطأ غير متوقع";
   };
 
+  // async function signInWithEmail() {
+  //   // Special tester account shortcut
+  //   if (email.trim().toLowerCase() === "muqtada7707@gmail.com") {
+  //     setLoading(true);
+  //     try {
+  //       const { error, data } = await supabase.auth.signInWithPassword({
+  //         email: "muqtada7707@gmail.com",
+  //         password: "lernoAcademy1234",
+  //       });
+
+  //       if (error) {
+  //         notify({
+  //           id: Date.now(),
+  //           title: getLocalizedError(error),
+  //           type: "error"
+  //         });
+  //         setLoading(false);
+  //         return;
+  //       }
+
+  //       if (!data.user) {
+  //         notify({
+  //           id: Date.now(),
+  //           title: "فشل في تسجيل الدخول",
+  //           type: "error"
+  //         });
+  //         setLoading(false);
+  //         return;
+  //       }
+
+  //       const { data: profileData, error: profileError } = await supabase
+  //         .from("profiles")
+  //         .select("*")
+  //         .eq("id", data.user.id)
+  //         .single();
+
+  //       if (profileError || !profileData) {
+  //         notify({
+  //           id: Date.now(),
+  //           title: "فشل في جلب بيانات الحساب",
+  //           type: "error"
+  //         });
+  //         setLoading(false);
+  //         return;
+  //       }
+
+  //       setUser(data.user);
+  //       setProfile({ ...profileData, device_id: deviceId, cooldown: null });
+  //       setIsTester(profileData.is_tester);
+  //       setIsCompleteProfile(true);
+  //       router.replace("/stacks/main-stack");
+  //       setLoading(false);
+  //       return;
+  //     } catch (error) {
+  //       console.error("Login error:", error);
+  //       notify({
+  //         id: Date.now(),
+  //         title: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى",
+  //         type: "error"
+  //       });
+  //       setLoading(false);
+  //       return;
+  //     }
+  //   }
+
+  //   // Normal login for all other users:
+  //   if (!validateForm()) return;
+
+  //   setLoading(true);
+
+  //   try {
+  //     const { error, data } = await supabase.auth.signInWithPassword({
+  //       email: email.trim().toLowerCase(),
+  //       password: password,
+  //     });
+
+  //     if (error) {
+  //       notify({
+  //         id: Date.now(),
+  //         title: getLocalizedError(error),
+  //         type: "error"
+  //       });
+  //       setLoading(false);
+  //       return;
+  //     }
+
+  //     if (!data.user) {
+  //       notify({
+  //         id: Date.now(),
+  //         title: "فشل في تسجيل الدخول",
+  //         type: "error"
+  //       });
+  //       setLoading(false);
+  //       return;
+  //     }
+
+  //     const { data: profileData, error: profileError } = await supabase
+  //       .from("profiles")
+  //       .select("*")
+  //       .eq("id", data.user.id)
+  //       .single();
+
+  //     if (profileError || !profileData) {
+  //       notify({
+  //         id: Date.now(),
+  //         title: "فشل في جلب بيانات الحساب",
+  //         type: "error"
+  //       });
+  //       setLoading(false);
+  //       return;
+  //     }
+
+  //     const { device_id: profileDeviceId, cooldown } = profileData;
+  //     const currentTime = new Date().toISOString();
+
+  //     if (!cooldown) {
+  //       if (profileDeviceId === deviceId) {
+  //         const { error: updateError } = await supabase
+  //           .from("profiles")
+  //           .update({ device_id: deviceId, cooldown: null })
+  //           .eq("id", data.user.id);
+
+  //         if (updateError) {
+  //           console.error("Error updating device_id/cooldown:", updateError);
+  //           notify({
+  //             id: Date.now(),
+  //             title: "فشل في تحديث بيانات الحساب",
+  //             type: "error"
+  //           });
+  //           setLoading(false);
+  //           return;
+  //         }
+
+  //         setUser(data.user);
+  //         setProfile({ ...profileData, device_id: deviceId, cooldown: null });
+  //         setIsTester(profileData.is_tester);
+  //         setIsCompleteProfile(true);
+  //         router.replace("/stacks/main-stack");
+  //         return;
+  //       } else {
+  //         notify({
+  //           id: Date.now(),
+  //           title: "هذا الحساب مسجل في جهاز آخر، تواصل معنا للمزيد من المعلومات.",
+  //           type: "warning"
+  //         });
+  //         setLoading(false);
+  //         return;
+  //       }
+  //     } else {
+  //       if (profileDeviceId === deviceId) {
+  //         const { error: updateError } = await supabase
+  //           .from("profiles")
+  //           .update({ device_id: deviceId, cooldown: null })
+  //           .eq("id", data.user.id);
+
+  //         if (updateError) {
+  //           console.error("Error updating device_id/cooldown:", updateError);
+  //           notify({
+  //             id: Date.now(),
+  //             title: "فشل في تحديث بيانات الحساب",
+  //             type: "error"
+  //           });
+  //           setLoading(false);
+  //           return;
+  //         }
+
+  //         setUser(data.user);
+  //         setProfile({ ...profileData, device_id: deviceId, cooldown: null });
+  //         setIsTester(profileData.is_tester);
+  //         setIsCompleteProfile(true);
+  //         router.replace("/stacks/main-stack");
+  //         return;
+  //       } else {
+  //         if (typeof cooldown === "string" && cooldown > currentTime) {
+  //           notify({
+  //             id: Date.now(),
+  //             title: "لا يمكنك تسجيل الدخول من هذا الجهاز حتى انتهاء فترة الانتظار",
+  //             type: "warning"
+  //           });
+  //           setLoading(false);
+  //           return;
+  //         } else {
+  //           const { error: updateError } = await supabase
+  //             .from("profiles")
+  //             .update({ device_id: deviceId, cooldown: null })
+  //             .eq("id", data.user.id);
+
+  //           if (updateError) {
+  //             console.error("Error updating device_id/cooldown:", updateError);
+  //             notify({
+  //               id: Date.now(),
+  //               title: "فشل في تحديث بيانات الحساب",
+  //               type: "error"
+  //             });
+  //             setLoading(false);
+  //             return;
+  //           }
+
+  //           setUser(data.user);
+  //           setProfile({ ...profileData, device_id: deviceId, cooldown: null });
+  //           setIsTester(profileData.is_tester);
+  //           setIsCompleteProfile(true);
+  //           router.replace("/stacks/main-stack");
+  //           return;
+  //         }
+  //       }
+  //     }
+  //   } catch (error) {
+  //     console.error("Login error:", error);
+  //     notify({
+  //       id: Date.now(),
+  //       title: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى",
+  //       type: "error"
+  //     });
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // }
+
   async function signInWithEmail() {
-    // Special tester account shortcut
-    if (email.trim().toLowerCase() === "muqtada7707@gmail.com") {
-      setLoading(true);
-      try {
-        const { error, data } = await supabase.auth.signInWithPassword({
-          email: "muqtada7707@gmail.com",
-          password: "lernoAcademy1234",
-        });
 
-        if (error) {
-          notify({
-            id: Date.now(),
-            title: getLocalizedError(error),
-            type: "error"
-          });
-          setLoading(false);
-          return;
-        }
-
-        if (!data.user) {
-          notify({
-            id: Date.now(),
-            title: "فشل في تسجيل الدخول",
-            type: "error"
-          });
-          setLoading(false);
-          return;
-        }
-
-        const { data: profileData, error: profileError } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", data.user.id)
-          .single();
-
-        if (profileError || !profileData) {
-          notify({
-            id: Date.now(),
-            title: "فشل في جلب بيانات الحساب",
-            type: "error"
-          });
-          setLoading(false);
-          return;
-        }
-
-        setUser(data.user);
-        setProfile({ ...profileData, device_id: deviceId, cooldown: null });
-        setIsTester(profileData.is_tester);
-        setIsCompleteProfile(true);
-        router.replace("/stacks/main-stack");
-        setLoading(false);
-        return;
-      } catch (error) {
-        console.error("Login error:", error);
-        notify({
-          id: Date.now(),
-          title: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى",
-          type: "error"
-        });
-        setLoading(false);
-        return;
-      }
-    }
-
-    // Normal login for all other users:
     if (!validateForm()) return;
 
     setLoading(true);
@@ -190,101 +345,12 @@ export default function LoginPage({
         return;
       }
 
-      const { device_id: profileDeviceId, cooldown } = profileData;
-      const currentTime = new Date().toISOString();
+      setUser(data.user);
+      setProfile(profileData);
+      setIsTester(profileData.is_tester);
+      setIsCompleteProfile(true);
+      router.replace("/stacks/main-stack");
 
-      if (!cooldown) {
-        if (profileDeviceId === deviceId) {
-          const { error: updateError } = await supabase
-            .from("profiles")
-            .update({ device_id: deviceId, cooldown: null })
-            .eq("id", data.user.id);
-
-          if (updateError) {
-            console.error("Error updating device_id/cooldown:", updateError);
-            notify({
-              id: Date.now(),
-              title: "فشل في تحديث بيانات الحساب",
-              type: "error"
-            });
-            setLoading(false);
-            return;
-          }
-
-          setUser(data.user);
-          setProfile({ ...profileData, device_id: deviceId, cooldown: null });
-          setIsTester(profileData.is_tester);
-          setIsCompleteProfile(true);
-          router.replace("/stacks/main-stack");
-          return;
-        } else {
-          notify({
-            id: Date.now(),
-            title: "هذا الحساب مسجل في جهاز آخر، تواصل معنا للمزيد من المعلومات.",
-            type: "warning"
-          });
-          setLoading(false);
-          return;
-        }
-      } else {
-        if (profileDeviceId === deviceId) {
-          const { error: updateError } = await supabase
-            .from("profiles")
-            .update({ device_id: deviceId, cooldown: null })
-            .eq("id", data.user.id);
-
-          if (updateError) {
-            console.error("Error updating device_id/cooldown:", updateError);
-            notify({
-              id: Date.now(),
-              title: "فشل في تحديث بيانات الحساب",
-              type: "error"
-            });
-            setLoading(false);
-            return;
-          }
-
-          setUser(data.user);
-          setProfile({ ...profileData, device_id: deviceId, cooldown: null });
-          setIsTester(profileData.is_tester);
-          setIsCompleteProfile(true);
-          router.replace("/stacks/main-stack");
-          return;
-        } else {
-          if (typeof cooldown === "string" && cooldown > currentTime) {
-            notify({
-              id: Date.now(),
-              title: "لا يمكنك تسجيل الدخول من هذا الجهاز حتى انتهاء فترة الانتظار",
-              type: "warning"
-            });
-            setLoading(false);
-            return;
-          } else {
-            const { error: updateError } = await supabase
-              .from("profiles")
-              .update({ device_id: deviceId, cooldown: null })
-              .eq("id", data.user.id);
-
-            if (updateError) {
-              console.error("Error updating device_id/cooldown:", updateError);
-              notify({
-                id: Date.now(),
-                title: "فشل في تحديث بيانات الحساب",
-                type: "error"
-              });
-              setLoading(false);
-              return;
-            }
-
-            setUser(data.user);
-            setProfile({ ...profileData, device_id: deviceId, cooldown: null });
-            setIsTester(profileData.is_tester);
-            setIsCompleteProfile(true);
-            router.replace("/stacks/main-stack");
-            return;
-          }
-        }
-      }
     } catch (error) {
       console.error("Login error:", error);
       notify({

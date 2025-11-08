@@ -95,26 +95,24 @@ export default function ProfilePage() {
       type: "warning",
     });
     if (logout) {
-      setTimeout(async () => {
-        setLoading("logout");
-        const cooldownTime =
-          profile?.isTester === true
-            ? new Date().toISOString()
-            : new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
-        await supabase
-          .from("profiles")
-          .update({
-            cooldown: cooldownTime,
-          })
-          .eq("id", user?.id);
-        await supabase.auth.signOut();
-        setUser(null);
-        setProfile(null);
-        setIsVerified(false);
-        setIsCompleteProfile(false);
-        navigation.navigate("stacks/auth-stack/index" as never);
-        setLoading("");
-      }, 2000);
+      setLoading("logout");
+      // const cooldownTime =
+      //   profile?.isTester === true
+      //     ? new Date().toISOString()
+      //     : new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
+      // await supabase
+      //   .from("profiles")
+      //   .update({
+      //     cooldown: cooldownTime,
+      //   })
+      //   .eq("id", user?.id);
+      await supabase.auth.signOut();
+      setUser(null);
+      setProfile(null);
+      setIsVerified(false);
+      setIsCompleteProfile(false);
+      navigation.navigate("stacks/auth-stack/index" as never);
+      setLoading("");
     }
   };
 

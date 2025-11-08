@@ -1,3 +1,4 @@
+import aiServiceGif from "@/assets/custom-icons/ai-service.gif";
 import Card from "@/components/Cards/CourseCard";
 import { Carousel } from "@/components/carousel";
 import CText from "@/components/CustomTextCom";
@@ -114,14 +115,14 @@ export default function Home() {
               <CText className="text-text-primary bg-primary-200 rounded-lg px-md py-xs text-right font-fsalbert-bold">
                 قريباً
               </CText>
-              <CText className="text-text-primary flex-1 text-right font-fsalbert-bold">
-                الذكاء الاصطناعي
+              <CText className="text-text-primary flex-1 text-lg text-right font-fsalbert-bold">
+                خدمات الذكاء الاصطناعي
               </CText>
               <Image
-                source={require("@/assets/custom-icons/Untitled file.gif")}
+                source={aiServiceGif}
                 cachePolicy="memory-disk"
                 contentFit="contain"
-                style={{ width: 50, height: 50 }}
+                style={{ width: 75, height: 75 }}
               />
             </View>)}
 
