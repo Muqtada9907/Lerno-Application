@@ -3,6 +3,7 @@ import CText from "@/components/CustomTextCom";
 import { VideoPlayerHandle } from "@/components/VideoPlayer";
 import VideoPlayerContext from "@/components/VideoPlayer/VideoContext";
 import { supabase } from "@/hooks/supabase";
+import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import {
   useFocusEffect,
@@ -12,9 +13,9 @@ import {
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import {
   BookOpenIcon,
-  CheckCircleIcon,
   ChevronLeft,
-  ListVideo
+  ListVideo,
+  Lock
 } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -24,14 +25,13 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Play } from "@/assets/custom-icons";
+import { Pause, Play } from "@/assets/custom-icons";
+import aiServiceGif from "@/assets/custom-icons/ai-service.gif";
 import { useNotify } from "@/components/Notifys";
-import { useStore } from "@/hooks/useStore";
-import { usePreventScreenCapture } from "expo-screen-capture";
+import { Image } from "expo-image";
 import type { GuestStackParamList } from "../../index";
 
 function WatchPage() {
-  usePreventScreenCapture();
   const navigation =
     useNavigation<NativeStackNavigationProp<GuestStackParamList>>();
   const playerRef = useRef<VideoPlayerHandle | null>(null);
@@ -40,7 +40,7 @@ function WatchPage() {
   const { id } = route.params as { id: string };
   const [loading, setLoading] = useState("video");
   const { notify } = useNotify();
-  const { winterTheme, setWinterTheme } = useStore();
+  const { winterTheme, setWinterTheme, isTester } = useStore();
   const previousWinterTheme = useRef<boolean | null>(null);
   const [video, setVideo] = useState<any>(null);
   const [videoUrl, setVideoUrl] = useState<string>("");
@@ -180,6 +180,8 @@ function WatchPage() {
     };
   }, [
     id,
+    winterTheme,
+    setWinterTheme,
   ]);
 
   return (
@@ -225,6 +227,22 @@ function WatchPage() {
             <BookOpenIcon size={24} color={getThemeColors().text.primary} />
           </TouchableOpacity>
         </View>
+        {!isTester && (
+          <View className="gap-md mx-sm flex-row items-center p-sm rounded-lg bg-background-secondary">
+            <CText className="text-text-primary bg-primary-200 rounded-md px-md py-xs text-right font-fsalbert-bold">
+              قريباً
+            </CText>
+            <CText className="text-text-primary flex-1 text-lg text-right font-fsalbert-bold">
+              تلخيص الفيديو بالذكاء الاصطناعي
+            </CText>
+            <Image
+              source={aiServiceGif}
+              cachePolicy="memory-disk"
+              contentFit="contain"
+              style={{ width: 40, height: 40 }}
+            />
+          </View>
+        )}
         <View className="gap-lg flex-row items-center mx-lg justify-end">
           <CText className="text-text-primary text-lg font-fsalbert-bold">
             {video?.created_at
@@ -260,30 +278,45 @@ function WatchPage() {
                   .filter((video: any) => videoUrls?.find((v: any) => v.video_id === video.id)?.video_id)
                   .map((video: any) => (
                     <View key={video.id} className="gap-sm">
-                      <TouchableOpacity
-                        className={`bg-background-secondary p-md rounded-lg flex-row items-center gap-sm`}
-                        onPress={() => {
-                          if (videoUrls?.find((v: any) => v.video_id === video.id)?.video_id) {
-                            navigation.navigate("WatchPage", { id: video.id });
+                    <TouchableOpacity
+                      className={`p-md rounded-lg flex-row items-center gap-sm ${id === video.id ? "bg-green-200" : "bg-background-secondary"}`}
+                      onPress={() => {
+                        if (
+                          videoUrls?.find((v: any) => v.video_id === video.id)
+                            ?.video_id
+                        ) {
+                          if (id !== video.id) {
+                            navigation.push("WatchPage", { id: video.id });
                           }
-                        }}
+                        } else {
+                          notify({
+                            id: Date.now(),
+                            title: "الفيديو غير متاح عليك الاشتراك للمشاهدة",
+                            type: "warning",
+                          });
+                        }
+                      }}
+                    >
+                      {videoUrls?.find((v: any) => v.video_id === video.id)
+                        ?.video_id ? (
+                        <ChevronLeft
+                          size={24}
+                          color={getThemeColors().text.dark}
+                        />
+                      ) : (
+                        <Lock
+                          color={getThemeColors().text.primary}
+                          size={24}
+                        />
+                      )}
+                      <CText
+                        className={`text-text-dark flex-1 text-right text-md font-fsalbert`}
                       >
-                        {videoUrls?.find((v: any) => v.video_id === video.id)?.video_id ? (
-                          <CheckCircleIcon
-                            size={24}
-                            color={getThemeColors().success}
-                          />
-                        ) : (
-                          <ChevronLeft
-                            size={24}
-                            color={getThemeColors().text.primary}
-                          />
-                        )}
-                        <CText className="text-text-primary flex-1 text-right text-md font-fsalbert">
-                          {video.title}
-                        </CText>
-                        <Play size={24} color={getThemeColors().secondary} />
-                      </TouchableOpacity>
+                        {video.title}
+                      </CText>
+                      {id !== video.id ? <Play size={24} color={getThemeColors().text.dark} /> : <Pause size={24} color={getThemeColors().text.dark} />}
+                    </TouchableOpacity>
+
                     </View>
                   ))}
               </View>

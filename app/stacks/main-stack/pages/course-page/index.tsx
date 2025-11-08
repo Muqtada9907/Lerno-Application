@@ -11,34 +11,34 @@ import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import {
-    NavigationProp,
-    useNavigation,
-    useRoute,
+  NavigationProp,
+  useNavigation,
+  useRoute,
 } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
 import {
-    Book,
-    Bookmark,
-    BookmarkCheck,
-    Brain,
-    CheckCircleIcon,
-    ChevronLeft,
-    CircleQuestionMark,
-    Compass,
-    Eye,
-    Info,
-    Lock,
-    Package,
-    Tag
+  Book,
+  Bookmark,
+  BookmarkCheck,
+  Brain,
+  CheckCircleIcon,
+  ChevronLeft,
+  CircleQuestionMark,
+  Compass,
+  Eye,
+  Info,
+  Lock,
+  Package,
+  Tag
 } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    RefreshControl,
-    ScrollView,
-    TouchableOpacity,
-    View
+  ActivityIndicator,
+  RefreshControl,
+  ScrollView,
+  TouchableOpacity,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MainStackParamList } from "../../index";
@@ -216,7 +216,6 @@ export default function CoursePage() {
                       setWebPageVisible(true);
                     }}
                     size="small"
-                    disabled={subscription?.plan_id === plan.id}
                   />
                 </View>
               </View>
@@ -648,14 +647,14 @@ export default function CoursePage() {
                 {loadingBookmark ? (
                   <ActivityIndicator
                     size="small"
-                    color={getThemeColors().text.primary}
+                    color={profile?.bookmark_courses.includes(id) ? getThemeColors().text.dark : getThemeColors().text.primary}
                   />
                 ) : profile?.bookmark_courses.includes(id) ? (
-                  <BookmarkCheck color={getThemeColors().text.primary} size={16} />
+                  <BookmarkCheck color={profile?.bookmark_courses.includes(id) ? getThemeColors().text.dark : getThemeColors().text.primary} size={16} />
                 ) : (
-                  <Bookmark color={getThemeColors().text.primary} size={16} />
+                  <Bookmark color={profile?.bookmark_courses.includes(id) ? getThemeColors().text.dark : getThemeColors().text.primary} size={16} />
                 )}
-                <CText className="text-text-primary text-sm">
+                <CText className={`text-sm ${profile?.bookmark_courses.includes(id) ? "text-black" : "text-text-primary"}`}>
                   مفضلة
                 </CText>
               </TouchableOpacity>

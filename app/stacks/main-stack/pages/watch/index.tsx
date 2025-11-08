@@ -30,13 +30,13 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Play, QuestionMarkIcon } from "@/assets/custom-icons";
+import { Pause, Play, QuestionMarkIcon } from "@/assets/custom-icons";
+import aiServiceGif from "@/assets/custom-icons/ai-service.gif";
 import { useNotify } from "@/components/Notifys";
-import { usePreventScreenCapture } from "expo-screen-capture";
+import { Image } from "expo-image";
 import type { MainStackParamList } from "../../index";
 
 function WatchPage() {
-  usePreventScreenCapture();
   const navigation =
     useNavigation<NativeStackNavigationProp<MainStackParamList>>();
   const playerRef = useRef<VideoPlayerHandle | null>(null);
@@ -53,7 +53,7 @@ function WatchPage() {
   } = useStore();
   const [loading, setLoading] = useState("video");
   const { notify } = useNotify();
-  const { winterTheme, setWinterTheme } = useStore();
+  const { winterTheme, setWinterTheme, isTester } = useStore();
   const previousWinterTheme = useRef<boolean | null>(null);
   const [video, setVideo] = useState<any>(null);
   const [videoUrl, setVideoUrl] = useState<string>("");
@@ -253,7 +253,7 @@ function WatchPage() {
               const { error: viewsError } = await supabase
                 .from("videos")
                 .update({ views: nextViews })
-                .eq("id", id)
+                .eq("id", id);
 
               if (viewsError) {
                 console.error(
@@ -368,18 +368,18 @@ function WatchPage() {
             className={`flex-row items-center gap-sm rounded-lg p-sm pl-md ${profile?.bookmark_videos?.includes(id) ? "bg-secondary" : "bg-background-secondary"}`}
             onPress={handleBookmark}
           >
-            <CText className="text-text-primary text-xl font-fsalbert-bold">
+            <CText className={`text-xl font-fsalbert-bold ${profile?.bookmark_videos?.includes(id) ? "text-black" : "text-text-primary"}`}>
               حفظ
             </CText>
             {loading === "bookmark" ? (
               <ActivityIndicator
                 size="small"
-                color={getThemeColors().text.primary}
+                color={profile?.bookmark_videos?.includes(id) ? getThemeColors().text.dark : getThemeColors().text.primary}
               />
             ) : profile?.bookmark_videos?.includes(id) ? (
-              <BookmarkCheck size={24} color={getThemeColors().text.primary} />
+              <BookmarkCheck size={24} color={profile?.bookmark_videos?.includes(id) ? getThemeColors().text.dark : getThemeColors().text.primary} />
             ) : (
-              <Bookmark size={24} color={getThemeColors().text.primary} />
+              <Bookmark size={24} color={profile?.bookmark_videos?.includes(id) ? getThemeColors().text.dark : getThemeColors().text.primary} />
             )}
           </TouchableOpacity>
           <TouchableOpacity
@@ -397,6 +397,22 @@ function WatchPage() {
             <BookOpenIcon size={24} color={getThemeColors().text.primary} />
           </TouchableOpacity>
         </View>
+        {!isTester && (
+          <View className="gap-md mx-sm flex-row items-center p-sm rounded-lg bg-background-secondary">
+            <CText className="text-text-dark bg-primary-200 rounded-md px-md py-xs text-right font-fsalbert-bold">
+              قريباً
+            </CText>
+            <CText className="text-text-primary flex-1 text-lg text-right font-fsalbert-bold">
+              تلخيص الفيديو بالذكاء الاصطناعي
+            </CText>
+            <Image
+              source={aiServiceGif}
+              cachePolicy="memory-disk"
+              contentFit="contain"
+              style={{ width: 40, height: 40 }}
+            />
+          </View>
+        )}
         <View className="gap-lg flex-row items-center mx-lg justify-end">
           <CText className="text-text-primary text-lg font-fsalbert-bold">
             {video?.created_at
@@ -432,10 +448,15 @@ function WatchPage() {
                   .map((video: any) => (
                     <View key={video.id} className="gap-sm">
                       <TouchableOpacity
-                        className={`bg-background-secondary p-md rounded-lg flex-row items-center gap-sm ${profile?.views?.includes(video.id) ? "bg-green-100" : "bg-background-secondary"}`}
+                        className={`p-md rounded-lg flex-row items-center gap-sm ${id === video.id ? profile?.views?.includes(video.id) ? "bg-green-200" : "bg-background-tertiary" : profile?.views?.includes(video.id) ? "bg-green-100" : "bg-background-secondary"}`}
                         onPress={() => {
-                          if (videoUrls?.find((v: any) => v.video_id === video.id)?.video_id) {
-                            navigation.navigate("WatchPage", { id: video.id });
+                          if (
+                            videoUrls?.find((v: any) => v.video_id === video.id)
+                              ?.video_id
+                          ) {
+                            if (id !== video.id) {
+                              navigation.push("WatchPage", { id: video.id });
+                            }
                           } else {
                             notify({
                               id: Date.now(),
@@ -445,23 +466,31 @@ function WatchPage() {
                           }
                         }}
                       >
-                        {videoUrls?.find((v: any) => v.video_id === video.id)?.video_id ? profile?.views?.includes(video.id) ? (
-                          <CheckCircleIcon
-                            size={24}
-                            color={getThemeColors().success}
-                          />
+                        {videoUrls?.find((v: any) => v.video_id === video.id)
+                          ?.video_id ? (
+                          profile?.views?.includes(video.id) ? (
+                            <CheckCircleIcon
+                              size={24}
+                              color={getThemeColors().success}
+                            />
+                          ) : (
+                            <ChevronLeft
+                              size={24}
+                              color={getThemeColors().text.primary}
+                            />
+                          )
                         ) : (
-                          <ChevronLeft
-                            size={24}
+                          <Lock
                             color={getThemeColors().text.primary}
+                            size={24}
                           />
-                        ) : 
-                          <Lock color={getThemeColors().text.primary} size={24} />
-                        }
-                        <CText className={`text-text-${profile?.views?.includes(video.id) ? "dark" : "primary"} flex-1 text-right text-md font-fsalbert`}>
+                        )}
+                        <CText
+                          className={`text-text-${profile?.views?.includes(video.id) ? "dark" : "primary"} flex-1 text-right text-md font-fsalbert`}
+                        >
                           {video.title}
                         </CText>
-                        <Play size={24} color={getThemeColors().secondary} />
+                        {id !== video.id ? <Play size={24} color={getThemeColors().text.dark} /> : <Pause size={24} color={getThemeColors().text.dark} />}
                       </TouchableOpacity>
                       {mcqRows
                         ?.filter((m: any) => m.video_id === video.id)
@@ -470,7 +499,10 @@ function WatchPage() {
                             key={m.id}
                             className="flex-row items-center gap-sm"
                             onPress={() => {
-                              navigation.navigate("MCQPage", { MCQ: m, MCQs: mcqsRows });
+                              navigation.navigate("MCQPage", {
+                                MCQ: m,
+                                MCQs: mcqsRows,
+                              });
                             }}
                           >
                             <View className="flex-row items-center gap-sm bg-background-secondary p-sm rounded-lg flex-1">

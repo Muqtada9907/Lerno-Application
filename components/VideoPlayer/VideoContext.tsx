@@ -1,11 +1,13 @@
 import { getThemeColors } from "@/theme";
+import { usePreventScreenCapture } from "expo-screen-capture";
 import * as ScreenOrientation from "expo-screen-orientation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StatusBar, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withSpring
+  withSpring,
+  withTiming,
 } from "react-native-reanimated";
 import VideoPlayer, { VideoInfo } from ".";
 import VideoControls from "./PlayerControls";
@@ -27,6 +29,7 @@ const VideoPlayerContext = ({
   setFullScreen,
   onFullScreenChange,
 }: VideoPlayerContextProps) => {
+  usePreventScreenCapture();
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [info, setInfo] = useState<VideoInfo>({} as VideoInfo);
   const [controlsVisible, setControlsVisible] = useState(true);
@@ -34,6 +37,7 @@ const VideoPlayerContext = ({
   const zoomScale = useSharedValue<number>(1);
   const translateY = useSharedValue<number>(0);
   const translateX = useSharedValue<number>(0);
+  const fadeOpacity = useSharedValue<number>(0);
   const fullscreeningRef = useRef(false);
   const hasLoggedSpeedRef = useRef(false);
 
@@ -151,11 +155,32 @@ const VideoPlayerContext = ({
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [
-      { scale: withSpring(isFullScreen ? zoomScale.value : 1, { damping: 75, stiffness: 1000 }) },
-      { translateY: withSpring(isFullScreen ? translateY.value : 0, { damping: 100, stiffness: 1000 }) },
-      { translateX: withSpring(isFullScreen ? translateX.value : 0, { damping: 100, stiffness: 1000 }) },
+      {
+        scale: withSpring(isFullScreen ? zoomScale.value : 1, {
+          damping: 75,
+          stiffness: 1000,
+        }),
+      },
+      {
+        translateY: withSpring(isFullScreen ? translateY.value : 0, {
+          damping: 100,
+          stiffness: 1000,
+        }),
+      },
+      {
+        translateX: withSpring(isFullScreen ? translateX.value : 0, {
+          damping: 100,
+          stiffness: 1000,
+        }),
+      },
     ],
+    opacity: fadeOpacity.value,
   }));
+
+  useEffect(() => {
+    fadeOpacity.value = 0;
+    fadeOpacity.value = withTiming(1, { duration: 250 });
+  }, [fadeOpacity, videoUrl]);
 
   return (
     <View
