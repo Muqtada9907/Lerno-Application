@@ -32,10 +32,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Play, QuestionMarkIcon } from "@/assets/custom-icons";
 import { useNotify } from "@/components/Notifys";
+import { usePreventScreenCapture } from "expo-screen-capture";
 import type { MainStackParamList } from "../../index";
 
 function WatchPage() {
-  // usePreventScreenCapture();
+  usePreventScreenCapture();
   const navigation =
     useNavigation<NativeStackNavigationProp<MainStackParamList>>();
   const playerRef = useRef<VideoPlayerHandle | null>(null);
