@@ -2,53 +2,61 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+let setStoreState;
+
 export const useStore = create(
   persist(
-    (set, get) => ({
-      isGuest: false,
-      type: "أكاديمي",
-      user: null,
-      profile: null,
-      streak: [],
-      highestStreak: 0,
-      isTester: true,
-      isVerified: false,
-      isCompleteProfile: false,
-      theme: "light",
-      winterTheme: true,
-      seenTutorials: [],
-      fontSizePreset: 3,
-      deviceId: null,
-      _hasHydrated: false,
-      setHasHydrated: (state) => {
-        set({ _hasHydrated: state });
-      },
-      setIsGuest: (isGuest) => set({ isGuest }),
-      setType: (type) => set({ type }),
-      setIsTester: (isTester) => set({ isTester }),
-      setDeviceId: (deviceId) => set({ deviceId }),
-      setUser: (user) => {
-        if (user == null) {
-          set({
-            user: null,
-            isVerified: false,
-            isCompleteProfile: false,
-            profile: null,
-          });
-        } else {
-          set({ user });
-        }
-      },
-      setProfile: (profile) => set({ profile }),
-      setIsVerified: (isVerified) => set({ isVerified }),
-      setIsCompleteProfile: (isCompleteProfile) => set({ isCompleteProfile }),
-      setTheme: (theme) => set({ theme }),
-      setWinterTheme: (winterTheme) => set({ winterTheme }),
-      setFontSizePreset: (presetIndex) => set({ fontSizePreset: presetIndex }),
-      setSeenTutorials: (seenTutorials) => set({ seenTutorials }),
-      setStreak: (streak) => set({ streak }),
-      setHighestStreak: (highestStreak) => set({ highestStreak }),
-    }),
+    (set, get) => {
+      setStoreState = set;
+      return {
+        isGuest: false,
+        type: "أكاديمي",
+        user: null,
+        profile: null,
+        streak: [],
+        highestStreak: 0,
+        isTester: true,
+        isVerified: false,
+        isCompleteProfile: false,
+        isSessionReady: false,
+        theme: "light",
+        winterTheme: true,
+        seenTutorials: [],
+        fontSizePreset: 1,
+        deviceId: null,
+        _hasHydrated: false,
+        setHasHydrated: (state) => {
+          set({ _hasHydrated: state });
+        },
+        setIsGuest: (isGuest) => set({ isGuest }),
+        setType: (type) => set({ type }),
+        setIsTester: (isTester) => set({ isTester }),
+        setDeviceId: (deviceId) => set({ deviceId }),
+        setUser: (user) => {
+          if (user == null) {
+            set({
+              user: null,
+              isVerified: false,
+              isCompleteProfile: false,
+              profile: null,
+              isTester: false,
+            });
+          } else {
+            set({ user });
+          }
+        },
+        setProfile: (profile) => set({ profile }),
+        setIsVerified: (isVerified) => set({ isVerified }),
+        setIsCompleteProfile: (isCompleteProfile) => set({ isCompleteProfile }),
+        setSessionReady: (isSessionReady) => set({ isSessionReady }),
+        setTheme: (theme) => set({ theme }),
+        setWinterTheme: (winterTheme) => set({ winterTheme }),
+        setFontSizePreset: (presetIndex) => set({ fontSizePreset: presetIndex }),
+        setSeenTutorials: (seenTutorials) => set({ seenTutorials }),
+        setStreak: (streak) => set({ streak }),
+        setHighestStreak: (highestStreak) => set({ highestStreak }),
+      };
+    },
     {
       name: "lerno-app-state",
       storage: createJSONStorage(() => AsyncStorage),
@@ -74,7 +82,9 @@ export const useStore = create(
         return (state, error) => {
           if (error) {
             console.error('=== Zustand Rehydration Error ===', error);
-          } else {
+          }
+
+          if (!error && state) {
             console.log('=== Zustand Rehydration Complete ===');
             console.log('Rehydrated state:', {
               isVerified: state?.isVerified,
@@ -83,9 +93,14 @@ export const useStore = create(
               hasProfile: !!state?.profile,
               deviceId: state?.deviceId,
             });
-            state?.setHasHydrated(true);
-            console.log('_hasHydrated set to true');
           }
+
+          if (state?.setHasHydrated) {
+            state.setHasHydrated(true);
+          } else if (setStoreState) {
+            setStoreState({ _hasHydrated: true });
+          }
+          console.log('_hasHydrated set to true');
         };
       },
     }

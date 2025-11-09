@@ -96,16 +96,16 @@ export default function ProfilePage() {
     });
     if (logout) {
       setLoading("logout");
-      // const cooldownTime =
-      //   profile?.isTester === true
-      //     ? new Date().toISOString()
-      //     : new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
-      // await supabase
-      //   .from("profiles")
-      //   .update({
-      //     cooldown: cooldownTime,
-      //   })
-      //   .eq("id", user?.id);
+      const cooldownTime =
+        profile?.isTester === true
+          ? new Date().toISOString()
+          : new Date(Date.now() + profile?.cooldown_amount * 60 * 60 * 1000).toISOString();
+      await supabase
+        .from("profiles")
+        .update({
+          cooldown: cooldownTime,
+        })
+        .eq("id", user?.id);
       await supabase.auth.signOut();
       setUser(null);
       setProfile(null);
@@ -153,9 +153,9 @@ export default function ProfilePage() {
       }
       className="flex-1"
     >
-      <View className="relative h-48 border-b border-background-secondary items-center mb-md justify-center">
+      <View className="relative h-48 items-center mb-md justify-center">
         <LinearGradient
-          colors={["#00c8ff8b", "#00c8ff00"]}
+          colors={["#7172e3", "rgba(113,114,227,0)"]}
           style={{
             position: "absolute",
             width: "100%",

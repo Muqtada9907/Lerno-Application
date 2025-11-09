@@ -8,7 +8,7 @@ import {
   TriangleAlert,
   XIcon,
 } from "lucide-react-native";
-import { createContext, ReactNode, useContext, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useState } from "react";
 import { Platform, TouchableOpacity, View } from "react-native";
 import Animated, { FadeInUp, FadeOutUp, Layout, StretchInY, StretchOutY } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -51,24 +51,24 @@ export const NotifyProvider = ({ children }: NotifyProviderProps) => {
     (itemProps & { resolve: (value: boolean) => void })[]
   >([]);
 
-  const removeItem = (id: number) => {
+  const removeItem = useCallback((id: number) => {
     setItems((prevItems) => prevItems.filter((item) => item.id !== id));
-  };
+  }, []);
 
-  const notify = (props: itemProps) => {
+  const notify = useCallback((props: itemProps) => {
     setItems((prevItems) => [props, ...prevItems]);
     if (props.with_timeout) {
       setTimeout(() => {
-        removeItem(props.id);
+        setItems((prevItems) => prevItems.filter((item) => item.id !== props.id));
       }, 3000);
     }
-  };
+  }, []);
 
-  const removeConfirmItem = (id: number) => {
+  const removeConfirmItem = useCallback((id: number) => {
     setConfirmItems((prev) => prev.filter((item) => item.id !== id));
-  };
+  }, []);
 
-  const confirm: NotifyContextType["confirm"] = (props) => {
+  const confirm: NotifyContextType["confirm"] = useCallback((props) => {
     return new Promise<boolean>((resolve) => {
       const id = props.id ?? Date.now();
       setConfirmItems((prev) => [
@@ -82,7 +82,7 @@ export const NotifyProvider = ({ children }: NotifyProviderProps) => {
         ...prev,
       ]);
     });
-  };
+  }, []);
 
   return (
     <NotifyContext.Provider value={{ notify, confirm, removeItem }}>
@@ -119,7 +119,7 @@ const Notifys = ({
       <View className="w-full gap-sm">
         {items.slice(0, 2).map((item, index) => (
           <Animated.View
-            key={item.id}
+            key={`${item.id}-${index}`}
             entering={FadeInUp.delay(index * 100)
               .springify()
               .damping(75)}
@@ -199,7 +199,7 @@ const Confirmation = ({
     >
       {items.slice(0, 1).map((item, index) => (
         <Animated.View
-          key={item.id}
+          key={`${item.id}-${index}`}
           entering={StretchInY.delay(index * 100)
             .springify()
             .damping(100)}

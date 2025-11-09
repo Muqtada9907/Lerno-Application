@@ -4,15 +4,17 @@ import { View } from "react-native";
 
 interface EmptyProps {
   message?: string;
+  search?: boolean;
 }
 
 export default function Empty({
   message = "لا يوجد عناصر لعرضها",
+  search = false,
 }: EmptyProps) {
   return (
     <View className="flex items-center">
       <Image
-        source={require("./emptyVec.png")}
+        source={search ? require("./emptyVec.png") : require("./emptyVec1.png")}
         cachePolicy="memory-disk"
         contentFit="contain"
         style={{

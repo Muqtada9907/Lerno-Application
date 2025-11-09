@@ -30,6 +30,7 @@ export default function RootLayout() {
     setIsVerified,
     setIsCompleteProfile,
     setIsTester,
+    setSessionReady,
   } = useStore();
   const _hasHydrated = useStore((state) => state._hasHydrated);
   useStore((state) => state.theme);
@@ -87,6 +88,7 @@ export default function RootLayout() {
 
     // Skip if already checked
     if (isInitialCheckComplete) {
+      setSessionReady(true);
       console.log('Initial check already complete, skipping...');
       SplashScreen.hideAsync();
       return;
@@ -182,21 +184,32 @@ export default function RootLayout() {
           }
         } else {
           console.log('No session found - user not logged in');
+          setUser(null);
         }
         
         // Mark initial check as complete
         isInitialCheckComplete = true;
       } catch (error) {
         console.error("=== Error checking session ===", error);
+        setUser(null);
         isInitialCheckComplete = true;
       } finally {
+        setSessionReady(true);
         console.log('=== Hiding Splash Screen ===');
         SplashScreen.hideAsync();
       }
     };
 
     checkSession();
-  }, [_hasHydrated, setUser, setProfile, setIsVerified, setIsCompleteProfile, setIsTester]);
+  }, [
+    _hasHydrated,
+    setUser,
+    setProfile,
+    setIsVerified,
+    setIsCompleteProfile,
+    setIsTester,
+    setSessionReady,
+  ]);
 
   // Auth state change listener - handles user-initiated auth events
   useEffect(() => {

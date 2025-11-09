@@ -1,20 +1,13 @@
 import HomeStack from "@/app/stacks/main-stack/pages/home";
 import MyCourses from "@/app/stacks/main-stack/pages/my-courses";
 import ProfileStack from "@/app/stacks/main-stack/pages/profile";
-import CText from "@/components/CustomTextCom";
+import MainStackTabBar from "@/components/BottomTabBar/MainStackTabBar";
+import { useNotify } from "@/components/Notifys";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import * as Network from "expo-network";
-import {
-  BookOpen,
-  Home as HomeIcon,
-  User
-} from "lucide-react-native";
-
-import { QuestionMarkIcon } from "@/assets/custom-icons";
-import { useNotify } from "@/components/Notifys";
 import { useEffect, useState } from "react";
 import CoursePage from "./pages/course-page";
 import MCQBankPage from "./pages/MCQ-bank";
@@ -41,23 +34,10 @@ function MainTabs() {
     <Tab.Navigator
       key={`tabs-${themeName}`}
       initialRouteName="Home"
-      screenOptions={() => ({
+      tabBar={(props) => <MainStackTabBar {...props} />}
+      screenOptions={{
         sceneStyle: {
           backgroundColor: getThemeColors().background.primary,
-        },
-        tabBarActiveTintColor: getThemeColors().secondary,
-        tabBarInactiveTintColor: getThemeColors().text.secondary,
-        tabBarStyle: {
-          borderTopWidth: 0,
-          shadowColor: "black",
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.1,
-          shadowRadius: 5,
-          backgroundColor: getThemeColors().background.primary,
-          direction: "rtl",
-        },
-        safeAreaInsets: {
-          bottom: 20,
         },
         headerStyle: {
           shadowColor: "transparent",
@@ -66,68 +46,34 @@ function MainTabs() {
         headerTitleStyle: {
           color: getThemeColors().text.primary,
         },
-      })}
+      }}
     >
       <Tab.Screen
         name="Home"
         component={HomeStack}
         options={{
-          title: "الرئيسية",
           headerShown: false,
-          tabBarLabel: ({ color }) => (
-            <CText style={{ color }} className="text-xs font-fsalbert-bold">
-              الرئيسية
-            </CText>
-          ),
-          tabBarIcon: ({ color, size }) => (
-            <HomeIcon color={color} size={size} />
-          ),
         }}
       />
       <Tab.Screen
         name="MCQ_Bank"
         component={MCQBankPage}
         options={{
-          title: "بنك الاسئلة",
           headerShown: false,
-          tabBarLabel: ({ color }) => (
-            <CText style={{ color }} className="text-xs font-fsalbert-bold">
-              بنك الاسئلة
-            </CText>
-          ),
-          tabBarIcon: ({ color, size }) => (
-            <QuestionMarkIcon color={color} size={size} />
-          ),
         }}
       />
       <Tab.Screen
         name="MyCourses"
         component={MyCourses}
         options={{
-          title: "دوراتي",
           headerShown: false,
-          tabBarLabel: ({ color }) => (
-            <CText style={{ color }} className="text-xs font-fsalbert-bold">
-              دوراتي
-            </CText>
-          ),
-          tabBarIcon: ({ color, size }) => (
-            <BookOpen color={color} size={size} />
-          ),
         }}
       />
       <Tab.Screen
         name="Profile"
         component={ProfileStack}
         options={{
-          title: "شخصي",
           headerShown: false,
-          tabBarLabel: ({ color }) => (
-            <CText style={{ color }} className="text-xs font-fsalbert-bold">
-              شخصي
-            </CText>
-          ),
-          tabBarIcon: ({ color, size }) => <User color={color} size={size} />,
         }}
       />
     </Tab.Navigator>
@@ -173,7 +119,7 @@ function MainStack() {
       });
       removeItem(0);
     }
-  }, [connected]);
+  }, [connected, notify, removeItem]);
 
   return (
     <Stack.Navigator

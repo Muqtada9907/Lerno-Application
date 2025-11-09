@@ -1,8 +1,9 @@
 import { getThemeColors } from "@/theme";
+import * as NavigationBar from "expo-navigation-bar";
 import { usePreventScreenCapture } from "expo-screen-capture";
 import * as ScreenOrientation from "expo-screen-orientation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StatusBar, View } from "react-native";
+import { BackHandler, Platform, StatusBar, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -35,6 +36,7 @@ const VideoPlayerContext = ({
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const zoomScale = useSharedValue<number>(1);
+  const [zoomScaleState, setZoomScaleState] = useState(1);
   const translateY = useSharedValue<number>(0);
   const translateX = useSharedValue<number>(0);
   const fadeOpacity = useSharedValue<number>(0);
@@ -92,9 +94,43 @@ const VideoPlayerContext = ({
     setControlsVisible(false);
   }, []);
 
+  const hideNavigationBar = useCallback(async () => {
+    if (Platform.OS !== "android") return;
+
+    try {
+      await NavigationBar.setBehaviorAsync("overlay-swipe");
+      await NavigationBar.setPositionAsync("absolute");
+      await NavigationBar.setVisibilityAsync("hidden");
+      await NavigationBar.setBackgroundColorAsync("transparent");
+      await NavigationBar.setButtonStyleAsync("light");
+    } catch (error) {
+      console.warn("Failed to hide navigation bar", error);
+    }
+  }, []);
+
+  const showNavigationBar = useCallback(async () => {
+    if (Platform.OS !== "android") return;
+
+    try {
+      const colors = getThemeColors();
+      const prefersLightButtons =
+        colors.text.primary.toLowerCase() === "#ffffff";
+
+      await NavigationBar.setBehaviorAsync("inset-swipe");
+      await NavigationBar.setPositionAsync("relative");
+      await NavigationBar.setVisibilityAsync("visible");
+      await NavigationBar.setBackgroundColorAsync(colors.background.primary);
+      await NavigationBar.setButtonStyleAsync(
+        prefersLightButtons ? "light" : "dark"
+      );
+    } catch (error) {
+      console.warn("Failed to show navigation bar", error);
+    }
+  }, []);
+
   useEffect(() => {
     const subscription = ScreenOrientation.addOrientationChangeListener(
-      (event) => {
+      async (event) => {
         const ori = event.orientationInfo.orientation;
         const isLandscape =
           ori === ScreenOrientation.Orientation.LANDSCAPE_LEFT ||
@@ -107,6 +143,7 @@ const VideoPlayerContext = ({
         if (isLandscape) {
           StatusBar.setHidden(true);
           StatusBar.setBarStyle("light-content", true);
+          await hideNavigationBar();
         } else {
           StatusBar.setHidden(false);
           StatusBar.setBarStyle(
@@ -115,6 +152,7 @@ const VideoPlayerContext = ({
               : "dark-content",
             true
           );
+          await showNavigationBar();
         }
 
         if (fullscreeningRef.current) {
@@ -126,7 +164,7 @@ const VideoPlayerContext = ({
     return () => {
       ScreenOrientation.removeOrientationChangeListener(subscription);
     };
-  }, [setFullScreen, onFullScreenChange]);
+  }, [setFullScreen, onFullScreenChange, hideNavigationBar, showNavigationBar]);
 
   const togglingRef = useRef(false);
 
@@ -139,11 +177,13 @@ const VideoPlayerContext = ({
       fullscreeningRef.current = true;
       if (goingFull) {
         StatusBar.setHidden(true);
+        await hideNavigationBar();
         await ScreenOrientation.lockAsync(
           ScreenOrientation.OrientationLock.LANDSCAPE
         );
       } else {
         StatusBar.setHidden(false);
+        await showNavigationBar();
         await ScreenOrientation.lockAsync(
           ScreenOrientation.OrientationLock.PORTRAIT_UP
         );
@@ -151,7 +191,32 @@ const VideoPlayerContext = ({
     } finally {
       togglingRef.current = false;
     }
-  }, [isFullScreen]);
+  }, [hideNavigationBar, isFullScreen, showNavigationBar]);
+
+  useEffect(() => {
+    const onHardwareBackPress = () => {
+      if (isFullScreen) {
+        onFullScreen();
+        return true;
+      }
+      return false;
+    };
+
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      onHardwareBackPress
+    );
+
+    return () => subscription.remove();
+  }, [isFullScreen, onFullScreen]);
+
+  useEffect(() => {
+    return () => {
+      if (Platform.OS === "android") {
+        showNavigationBar().catch(() => undefined);
+      }
+    };
+  }, [showNavigationBar]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [
@@ -237,8 +302,11 @@ const VideoPlayerContext = ({
         hideControls={hideControls}
         controlsVisible={controlsVisible}
         videoInfo={videoInfo}
-        setZoomScale={(scale: number) => (zoomScale.value = scale)}
-        zoomScale={zoomScale.value}
+        setZoomScale={(scale: number) => {
+          zoomScale.value = scale;
+          setZoomScaleState(scale);
+        }}
+        zoomScale={zoomScaleState}
         setTranslateY={(value: number) => (translateY.value = value)}
         setTranslateX={(value: number) => (translateX.value = value)}
       />

@@ -1,4 +1,13 @@
 import { Bookmark, Star } from "lucide-react-native";
+import { useEffect } from "react";
+import Animated, {
+  Easing,
+  useAnimatedProps,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
 import { Path, Svg } from "react-native-svg";
 
 export function StarIcon({
@@ -314,10 +323,12 @@ export function Back({
 
 export function QuestionMarkIcon({
   color,
+  strokeWidth = 2,
   props,
   size = 24,
 }: {
   color: string;
+  strokeWidth?: number;
   props?: any;
   size?: number;
 }) {
@@ -334,9 +345,147 @@ export function QuestionMarkIcon({
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={2 * (size / 24)}
+        strokeWidth={strokeWidth * (size / 24)}
         d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3m.08 4h.01m9.49-5v3.47a4 4 0 0 1-2.286 3.614l-5.492 2.604a4 4 0 0 1-3.425.002L4.79 19.083A4 4 0 0 1 2.5 15.468V8.531a4 4 0 0 1 2.29-3.615l5.507-2.607a4 4 0 0 1 3.425.002l5.492 2.604A4 4 0 0 1 21.5 8.53V12Z"
         />
+    </Svg>
+  );
+}
+
+export function Lerno({
+  color,
+  strokeWidth = 2.5,
+  props,
+  size = 24,
+  filled = true,
+  speed = 6000,
+}: {
+  color: string;
+  strokeWidth?: number;
+  props?: any;
+  size?: number;
+  filled?: boolean;
+  speed?: number;
+}) {
+  const AnimatedPath = Animated.createAnimatedComponent(Path);
+  const baseColor = color || "#FFBB20";
+  const dashLength = 988.7587890625;
+  const dashProgress = useSharedValue(0);
+
+  useEffect(() => {
+    dashProgress.value = withRepeat(
+      withSequence(
+        withTiming(dashLength, {
+          duration: speed,
+          easing: Easing.linear,
+        }),
+        withTiming(0, {
+          duration: speed,
+          easing: Easing.linear,
+        })
+      ),
+      -1,
+      false
+    );
+
+    return () => {
+      dashProgress.value = 0;
+    };
+  }, [dashLength, dashProgress, speed]);
+
+  const animatedProps = useAnimatedProps(() => ({
+    strokeDasharray: [Math.max(dashProgress.value, 0.1), dashLength],
+    strokeDashoffset: dashLength - dashProgress.value,
+  }));
+
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 227 242"
+      id="lerno-icon"
+      fill="none"
+      {...props}
+    >
+      <AnimatedPath
+        d="M5.5 24.164C5.5 13.8562 13.7773 5.5 23.9878 5.5H63.6046C73.8152 5.5 82.0925 13.8562 82.0925 24.1642V61.5094C82.0925 62.5678 82.0033 63.6243 81.8259 64.6675L80.8772 70.2461C75.4886 101.933 61.5403 131.503 40.5691 155.699L35.6616 161.361L50.848 190.024L71.3167 166.027L94.4265 142.03C121.439 113.908 158.585 98.0363 197.387 98.0363H206.418C214.217 98.0363 220.54 104.419 220.54 112.293V168.565C220.54 173.031 216.382 176.309 212.09 175.226C186.059 168.656 158.501 175.812 138.842 194.248L114.189 217.368C101.486 229.28 84.7909 235.9 67.4538 235.9H43.7962H30.5906C16.7335 235.9 5.5 224.559 5.5 210.57V24.164Z"
+        animatedProps={animatedProps}
+        fill={filled ? "rgba(255, 255, 255, 0.5)" : "transparent"}
+        stroke={baseColor}
+        strokeWidth={strokeWidth * (size / 227)}
+        id="lerno-icon-path"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function Loading({
+  color,
+  strokeWidth = 40,
+  props,
+  size = 60,
+  filled = false,
+  speed = 1500,
+}: {
+  color: string;
+  strokeWidth?: number;
+  props?: any;
+  size?: number;
+  filled?: boolean;
+  speed?: number;
+}) {
+  const AnimatedPath = Animated.createAnimatedComponent(Path);
+  const baseColor = color || "#FFBB20";
+  const dashLength = 988.7587890625;
+  const dashProgress = useSharedValue(0);
+
+  useEffect(() => {
+    dashProgress.value = withRepeat(
+      withSequence(
+        withTiming(dashLength, {
+          duration: speed,
+          easing: Easing.linear,
+        }),
+        withTiming(0, {
+          duration: speed,
+          easing: Easing.linear,
+        })
+      ),
+      -1,
+      false
+    );
+
+    return () => {
+      dashProgress.value = 0;
+    };
+  }, [dashLength, dashProgress, speed]);
+
+  const animatedProps = useAnimatedProps(() => ({
+    strokeDasharray: [Math.max(dashProgress.value, 0.1), dashLength],
+    strokeDashoffset: dashLength - dashProgress.value,
+  }));
+
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 227 242"
+      id="lerno-icon"
+      fill="none"
+      {...props}
+    >
+      <AnimatedPath
+        d="M5.5 24.164C5.5 13.8562 13.7773 5.5 23.9878 5.5H63.6046C73.8152 5.5 82.0925 13.8562 82.0925 24.1642V61.5094C82.0925 62.5678 82.0033 63.6243 81.8259 64.6675L80.8772 70.2461C75.4886 101.933 61.5403 131.503 40.5691 155.699L35.6616 161.361L50.848 190.024L71.3167 166.027L94.4265 142.03C121.439 113.908 158.585 98.0363 197.387 98.0363H206.418C214.217 98.0363 220.54 104.419 220.54 112.293V168.565C220.54 173.031 216.382 176.309 212.09 175.226C186.059 168.656 158.501 175.812 138.842 194.248L114.189 217.368C101.486 229.28 84.7909 235.9 67.4538 235.9H43.7962H30.5906C16.7335 235.9 5.5 224.559 5.5 210.57V24.164Z"
+        animatedProps={animatedProps}
+        fill={filled ? "rgba(255, 255, 255, 0.5)" : "transparent"}
+        stroke={baseColor}
+        strokeWidth={strokeWidth * (size / 227)}
+        id="lerno-icon-path"
+        strokeLinejoin="round"
+      />
     </Svg>
   );
 }

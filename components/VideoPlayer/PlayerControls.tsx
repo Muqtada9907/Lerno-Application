@@ -435,9 +435,6 @@ const VideoControls = ({
             zIndex: 50,
             elevation: 50,
           }}
-          onStartShouldSetResponder={() => true}
-          onMoveShouldSetResponder={() => true}
-          onResponderTerminationRequest={() => false}
         >
           <View className="p-md px-3xl w-full h-full">
             <View className="flex-row items-center gap-sm w-full justify-end mb-sm">
@@ -520,7 +517,8 @@ const VideoControls = ({
         </Animated.View>
       )}
       <View className="flex-1" />
-      <Pressable
+        {!settingsVisible && (
+        <Pressable
         className="absolute inset-0 items-center justify-center"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
@@ -597,6 +595,7 @@ const VideoControls = ({
           </Animated.View>
         )}
       </Pressable>
+        )}
       <Animated.View style={animatedPaddingStyle}>
         {info?.isGradientVisible && (
           <Animated.View
@@ -614,6 +613,7 @@ const VideoControls = ({
             <TouchableOpacity
               onPress={() => setSettingsVisible(!settingsVisible)}
               className="flex-row bg-white rounded-full pr-xs pl-sm items-center gap-sm"
+              disabled={!info?.currentSpeed || !info?.currentQuality}
             >
               <CText className="text-text-dark text-sm font-fsalbert-bold">
                 {info?.currentQuality?.height?.toString() || "auto"}

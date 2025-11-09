@@ -1,6 +1,7 @@
 import { Accordion } from "@/components/Accordion";
 import MCQCard from "@/components/Cards/MCQCard";
 import CText from "@/components/CustomTextCom";
+import Empty from "@/components/Empty";
 import LayoutList from "@/components/LayoutList";
 import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
@@ -312,9 +313,7 @@ function MCQBankPage() {
             })}
         {!loading && coursesToRender.length === 0 && (
           <View className="items-center mt-lg">
-            <CText className="text-text-secondary text-sm font-semibold">
-              لا توجد نتائج مطابقة
-            </CText>
+            <Empty message="لا توجد نتائج مطابقة" />
           </View>
         )}
       </ScrollView>

@@ -9,12 +9,12 @@ import { useNavigation } from "@react-navigation/native";
 import { Book, Brain, ChevronLeft, SearchIcon } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-    ActivityIndicator,
-    Keyboard,
-    ScrollView,
-    TouchableOpacity,
-    TouchableWithoutFeedback,
-    View
+  ActivityIndicator,
+  Keyboard,
+  ScrollView,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -238,7 +238,7 @@ export default function Search() {
 
           {!loading && !error && !hasSearched && !isTyping && (
             <View className="flex-1 items-center justify-center">
-              <Empty message="ابحث عن الكورسات التي تريدها" />
+              <Empty message="ابحث عن الكورسات التي تريدها" search />
             </View>
           )}
         </View>

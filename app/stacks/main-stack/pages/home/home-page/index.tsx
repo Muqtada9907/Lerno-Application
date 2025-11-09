@@ -110,22 +110,20 @@ export default function Home() {
               ]}
             />
 
-            {!isTester && (
-              <View className="rounded-lg bg-background-secondary gap-md mt-md mx-md p-md flex-row items-center">
-                <CText className="text-text-dark bg-primary-200 rounded-lg px-md py-xs text-right font-fsalbert-bold">
-                  قريباً
-                </CText>
-                <CText className="text-text-primary flex-1 text-lg text-right font-fsalbert-bold">
-                  خدمات الذكاء الاصطناعي
-                </CText>
-                <Image
-                  source={aiServiceGif}
-                  cachePolicy="memory-disk"
-                  contentFit="contain"
-                  style={{ width: 75, height: 75 }}
-                />
-              </View>
-            )}
+            <View className="rounded-lg bg-background-secondary gap-md mt-md mx-md p-md flex-row items-center">
+              <CText className="text-text-dark bg-primary-200 rounded-lg px-md py-xs text-right font-fsalbert-bold">
+                قريباً
+              </CText>
+              <CText className="text-text-primary flex-1 text-lg text-right font-fsalbert-bold">
+                خدمات الذكاء الاصطناعي
+              </CText>
+              <Image
+                source={aiServiceGif}
+                cachePolicy="memory-disk"
+                contentFit="contain"
+                style={{ width: 75, height: 75 }}
+              />
+            </View>
 
             <View className="h-[1.5px] w-full bg-background-secondary my-md" />
 

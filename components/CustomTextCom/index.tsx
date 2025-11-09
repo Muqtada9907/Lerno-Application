@@ -59,7 +59,6 @@ export default function CText({
   const scale = getScaleForPreset(presetIndex);
   const { fontSize, filteredClassName } = stripAndExtractFontSize(className, scale);
 
-  // Merge fontSize with style if it exists
   const mergedStyle: StyleProp<TextStyle> = fontSize
     ? [{ fontSize }, style]
     : style;

@@ -368,18 +368,38 @@ function WatchPage() {
             className={`flex-row items-center gap-sm rounded-lg p-sm pl-md ${profile?.bookmark_videos?.includes(id) ? "bg-secondary" : "bg-background-secondary"}`}
             onPress={handleBookmark}
           >
-            <CText className={`text-xl font-fsalbert-bold ${profile?.bookmark_videos?.includes(id) ? "text-black" : "text-text-primary"}`}>
+            <CText
+              className={`text-xl font-fsalbert-bold ${profile?.bookmark_videos?.includes(id) ? "text-black" : "text-text-primary"}`}
+            >
               حفظ
             </CText>
             {loading === "bookmark" ? (
               <ActivityIndicator
                 size="small"
-                color={profile?.bookmark_videos?.includes(id) ? getThemeColors().text.dark : getThemeColors().text.primary}
+                color={
+                  profile?.bookmark_videos?.includes(id)
+                    ? getThemeColors().text.dark
+                    : getThemeColors().text.primary
+                }
               />
             ) : profile?.bookmark_videos?.includes(id) ? (
-              <BookmarkCheck size={24} color={profile?.bookmark_videos?.includes(id) ? getThemeColors().text.dark : getThemeColors().text.primary} />
+              <BookmarkCheck
+                size={24}
+                color={
+                  profile?.bookmark_videos?.includes(id)
+                    ? getThemeColors().text.dark
+                    : getThemeColors().text.primary
+                }
+              />
             ) : (
-              <Bookmark size={24} color={profile?.bookmark_videos?.includes(id) ? getThemeColors().text.dark : getThemeColors().text.primary} />
+              <Bookmark
+                size={24}
+                color={
+                  profile?.bookmark_videos?.includes(id)
+                    ? getThemeColors().text.dark
+                    : getThemeColors().text.primary
+                }
+              />
             )}
           </TouchableOpacity>
           <TouchableOpacity
@@ -397,22 +417,20 @@ function WatchPage() {
             <BookOpenIcon size={24} color={getThemeColors().text.primary} />
           </TouchableOpacity>
         </View>
-        {!isTester && (
-          <View className="gap-md mx-sm flex-row items-center p-sm rounded-lg bg-background-secondary">
-            <CText className="text-text-dark bg-primary-200 rounded-md px-md py-xs text-right font-fsalbert-bold">
-              قريباً
-            </CText>
-            <CText className="text-text-primary flex-1 text-lg text-right font-fsalbert-bold">
-              تلخيص الفيديو بالذكاء الاصطناعي
-            </CText>
-            <Image
-              source={aiServiceGif}
-              cachePolicy="memory-disk"
-              contentFit="contain"
-              style={{ width: 40, height: 40 }}
-            />
-          </View>
-        )}
+        <View className="gap-md mx-sm flex-row items-center p-sm rounded-lg bg-background-secondary">
+          <CText className="text-text-dark bg-primary-200 rounded-md px-md py-xs text-right font-fsalbert-bold">
+            قريباً
+          </CText>
+          <CText className="text-text-primary flex-1 text-lg text-right font-fsalbert-bold">
+            تلخيص الفيديو بالذكاء الاصطناعي
+          </CText>
+          <Image
+            source={aiServiceGif}
+            cachePolicy="memory-disk"
+            contentFit="contain"
+            style={{ width: 40, height: 40 }}
+          />
+        </View>
         <View className="gap-lg flex-row items-center mx-lg justify-end">
           <CText className="text-text-primary text-lg font-fsalbert-bold">
             {video?.created_at
@@ -448,7 +466,7 @@ function WatchPage() {
                   .map((video: any) => (
                     <View key={video.id} className="gap-sm">
                       <TouchableOpacity
-                        className={`p-md rounded-lg flex-row items-center gap-sm ${id === video.id ? profile?.views?.includes(video.id) ? "bg-green-200" : "bg-background-tertiary" : profile?.views?.includes(video.id) ? "bg-green-100" : "bg-background-secondary"}`}
+                        className={`p-md rounded-lg flex-row items-center gap-sm ${id === video.id ? (profile?.views?.includes(video.id) ? "bg-green-200" : "bg-background-tertiary") : profile?.views?.includes(video.id) ? "bg-green-100" : "bg-background-secondary"}`}
                         onPress={() => {
                           if (
                             videoUrls?.find((v: any) => v.video_id === video.id)
@@ -490,7 +508,11 @@ function WatchPage() {
                         >
                           {video.title}
                         </CText>
-                        {id !== video.id ? <Play size={24} color={getThemeColors().text.dark} /> : <Pause size={24} color={getThemeColors().text.dark} />}
+                        {id !== video.id ? (
+                          <Play size={24} color={getThemeColors().text.dark} />
+                        ) : (
+                          <Pause size={24} color={getThemeColors().text.dark} />
+                        )}
                       </TouchableOpacity>
                       {mcqRows
                         ?.filter((m: any) => m.video_id === video.id)
