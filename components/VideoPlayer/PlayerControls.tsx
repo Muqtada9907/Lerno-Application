@@ -63,7 +63,9 @@ const VideoControls = ({
     switch (settingTab) {
       case null:
         return (
-          <View className="gap-sm">
+          <View className="gap-sm" style={{
+            elevation: 100,
+          }}>
             <TouchableOpacity
               onPress={() => setSettingTab("quality")}
               className="p-sm rounded-lg bg-background-secondary flex-row gap-sm items-center"
@@ -247,7 +249,7 @@ const VideoControls = ({
   };
 
   const handleTouchMove = (event: NativeSyntheticEvent<NativeTouchEvent>) => {
-    hideControls();
+    // hideControls();
     const { touches } = event.nativeEvent;
     if (touches.length >= 2 && pinchState.current.active) {
       const distance = getDistance(touches[0], touches[1]);
@@ -360,7 +362,7 @@ const VideoControls = ({
       
       setZoomScale(quantizedScale);
 
-      hideControls();
+      // hideControls();
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     }
 
@@ -524,6 +526,8 @@ const VideoControls = ({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
+        onStartShouldSetResponder={() => false}
+        onMoveShouldSetResponder={() => false}
         onPress={() => {
           if (shouldBlockPress.current) {
             shouldBlockPress.current = false;
@@ -542,8 +546,13 @@ const VideoControls = ({
             entering={FadeIn.duration(300)}
             exiting={FadeOut.duration(300)}
             className="absolute inset-0 items-center justify-center"
+            pointerEvents="box-none"
           >
-            <View className="flex-row items-center gap-xl">
+            <View 
+              className="flex-row items-center gap-xl"
+              onStartShouldSetResponder={() => true}
+              onResponderTerminationRequest={() => false}
+            >
               <TouchableOpacity
                 onPress={() => {
                   playerRef.current?.seek(
