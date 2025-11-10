@@ -21,7 +21,7 @@ export type MainStackParamList = {
   MyCourses: undefined;
   Profile: undefined;
   CoursePage: { id: string };
-  WatchPage: { id: string };
+  WatchPage: { id: string; course?: string };
   MCQPage: { MCQ: any; MCQs: any; step?: number };
 };
 

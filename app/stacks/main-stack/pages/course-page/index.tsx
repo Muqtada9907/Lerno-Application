@@ -149,6 +149,7 @@ export default function CoursePage() {
             <Chapter
               key={chapter.id}
               title={chapter.title}
+              course={id}
               items={videos
                 ?.filter((video: Video) => video.chapter === chapter.id)
                 .map((video: Video) => ({

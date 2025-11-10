@@ -1,17 +1,18 @@
 import { MainStackParamList } from "@/app/stacks/main-stack";
 import CircleProgress from "@/components/CircleProgress";
 import CText from "@/components/CustomTextCom";
+import { useNotify } from "@/components/Notifys";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
 import {
-    CheckCircleIcon,
-    ChevronDown,
-    ChevronLeft,
-    ChevronUp,
-    Lock,
-    VideoIcon,
+  CheckCircleIcon,
+  ChevronDown,
+  ChevronLeft,
+  ChevronUp,
+  Lock,
+  VideoIcon,
 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
@@ -20,9 +21,10 @@ import Animated, { FadeIn, FadeOut, Layout } from "react-native-reanimated";
 interface ChapterProps {
   title: string;
   items: any[];
+  course: string;
 }
 
-export default function Chapter({ title, items }: ChapterProps) {
+export default function Chapter({ title, items, course }: ChapterProps) {
   const { profile, isTester } = useStore();
   const navigation = useNavigation<NavigationProp<MainStackParamList>>();
   const [expanded, setExpanded] = useState(false);
@@ -30,7 +32,7 @@ export default function Chapter({ title, items }: ChapterProps) {
   const [videos, setVideos] = useState<
     { id: string; title: string; accessable: boolean }[]
   >([]);
-
+  const { notify } = useNotify();
   useEffect(() => {
     const fetchVideos = async () => {
       try {
@@ -120,8 +122,13 @@ export default function Chapter({ title, items }: ChapterProps) {
                     <TouchableOpacity
                       onPress={() =>
                         item.accessable
-                          ? navigation.navigate("WatchPage", { id: item.id })
-                          : null
+                          ? navigation.navigate("WatchPage", { id: item.id, course: course })
+                          : notify({
+                            title: "يجب عليك الاشتراك في الدورة لمشاهدة الفيديو",
+                            type: "error",
+                            with_timeout: true,
+                            id: Date.now(),
+                          })
                       }
                       className="flex-row items-center justify-end gap-sm p-4 mx-sm bg-background-tertiary rounded-lg"
                     >

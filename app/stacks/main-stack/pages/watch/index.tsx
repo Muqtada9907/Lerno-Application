@@ -42,7 +42,7 @@ function WatchPage() {
   const playerRef = useRef<VideoPlayerHandle | null>(null);
   const [aspectRatio, setAspectRatio] = useState(16 / 9);
   const route = useRoute();
-  const { id } = route.params as { id: string };
+  const { id, course } = route.params as { id: string; course?: string };
   const {
     profile,
     setProfile,
@@ -406,7 +406,13 @@ function WatchPage() {
             className={`flex-row flex-1 items-center gap-sm rounded-lg p-sm pl-md bg-background-secondary`}
             onPress={() => {
               if (video?.course) {
-                navigation.navigate("CoursePage", { id: String(video.course) });
+                if (!course) {
+                  navigation.navigate("CoursePage", {
+                    id: String(video.course),
+                  });
+                } else {
+                  navigation.goBack();
+                }
               }
             }}
           >
@@ -473,7 +479,10 @@ function WatchPage() {
                               ?.video_id
                           ) {
                             if (id !== video.id) {
-                              navigation.push("WatchPage", { id: video.id });
+                              navigation.push("WatchPage", {
+                                id: video.id,
+                                course: course,
+                              });
                             }
                           } else {
                             notify({
