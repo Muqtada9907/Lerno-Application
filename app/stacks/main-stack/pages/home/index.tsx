@@ -27,6 +27,8 @@ export default function HomeStack() {
                     color: getThemeColors().text.primary,
                 },
                 headerShadowVisible: false,
+                animationMatchesGesture: true,
+                animation: "slide_from_left"
             }}
         >
             <Stack.Screen

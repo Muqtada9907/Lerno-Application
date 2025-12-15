@@ -1,4 +1,3 @@
-import aiServiceGif from "@/assets/custom-icons/ai-service.gif";
 import Card from "@/components/Cards/CourseCard";
 import { Carousel } from "@/components/carousel";
 import CText from "@/components/CustomTextCom";
@@ -6,8 +5,6 @@ import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
-import * as Haptics from "expo-haptics";
-import { Image } from "expo-image";
 import { BookOpen, Brain, SearchIcon } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -25,7 +22,9 @@ export default function Home() {
   const navigation = useNavigation<NavigationProp<MainStackParamList>>();
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loadingCarousel, setLoadingCarousel] = useState(false);
   const [courses, setCourses] = useState<any[]>([]);
+  const [carouselImages, setCarouselImages] = useState<string[]>([]);
   const { type, setType, profile, deviceId, isTester } = useStore();
   const [lastVideo, setLastVideo] = useState<any>(null);
   const { width } = useWindowDimensions();
@@ -56,8 +55,9 @@ export default function Home() {
       const { data, error } = await supabase
         .from("courses")
         .select("*")
-        .eq("type", type)
-        .limit(10);
+        .order("home_page_order", { ascending: false })
+        .order("created_at", { ascending: false });
+
       if (error) {
         console.log(error);
       }
@@ -68,30 +68,59 @@ export default function Home() {
       setRefreshing(false);
       setLoading(false);
     }
-  }, [type, fetchLastVideo]);
+  }, [fetchLastVideo]);
+
+  const fetchCarouselImages = useCallback(async () => {
+    try {
+      setLoadingCarousel(true);
+      await fetchLastVideo();
+
+      const { data, error } = await supabase.storage
+        .from("coursesbucket")
+        .list("carousel");
+
+      if (error) console.log(error);
+
+      const urls = data
+        ?.filter((file) => file.name !== ".DS_Store" && file.name !== ".emptyFolderPlaceholder")
+        .map((file) =>
+          supabase.storage
+            .from("coursesbucket")
+            .getPublicUrl(`carousel/${file.name}`).data.publicUrl
+        );
+
+      setCarouselImages(urls || []);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoadingCarousel(false);
+    }
+  }, [fetchLastVideo]);
 
   useEffect(() => {
     fetchCourses();
-  }, [fetchCourses]);
+    fetchCarouselImages();
+  }, [fetchCourses, fetchCarouselImages]);
 
   return (
     <FlatList
       key={numColumns}
-      className="pt-sm"
+      className="pt-xs"
       contentContainerStyle={{ paddingBottom: 24 }}
       numColumns={numColumns}
       data={useMemo(() => {
         return courses.filter((course) =>
-          course.title.toLowerCase().includes("")
-        );
-      }, [courses])}
+          course.type === type);
+      }, [courses, type])}
       keyExtractor={(item) => String(item.id)}
       renderItem={useCallback<ListRenderItem<any>>(
-        ({ item }) => (
+        ({ item, index }) => (
           <Card
             id={item.id}
             image={item.thumbnail}
             title={item.title}
+            order={index}
+            type={item.type}
             category={item.category}
             className={numColumns > 1 ? "flex-1" : undefined}
           />
@@ -102,69 +131,40 @@ export default function Home() {
         () => (
           <>
             <Carousel
-              content={[
-                "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2420.PNG",
-                "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2417.PNG",
-                "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2418.PNG",
-                "https://jezcvcmrwkkmumslewdp.supabase.co/storage/v1/object/public/coursesbucket/images/IMG_2419.PNG",
-              ]}
+              content={carouselImages}
+              loading={loadingCarousel}
             />
-
-            <View className="rounded-lg bg-background-secondary gap-md mt-md mx-md p-md flex-row items-center">
-              <CText className="text-text-dark bg-primary-200 rounded-lg px-md py-xs text-right font-fsalbert-bold">
-                قريباً
-              </CText>
-              <CText className="text-text-primary flex-1 text-lg text-right font-fsalbert-bold">
-                خدمات الذكاء الاصطناعي
-              </CText>
-              <Image
-                source={aiServiceGif}
-                cachePolicy="memory-disk"
-                contentFit="contain"
-                style={{ width: 75, height: 75 }}
-              />
-            </View>
-
-            <View className="h-[1.5px] w-full bg-background-secondary my-md" />
-
-            <View className="flex-row-reverse gap-sm items-center mx-md">
-              {type === "أكاديمي" ? (
-                <BookOpen size={24} color={getThemeColors().text.primary} />
-              ) : (
-                <Brain size={24} color={getThemeColors().text.primary} />
-              )}
-              <CText className="text-text-primary flex-1 text-right text-xl font-fsalbert-bold">
-                {type !== "أكاديمي" ? "كورسات المهارات" : "الكورسات الأكاديمية"}
-              </CText>
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setType(type === "أكاديمي" ? "مهارات" : "أكاديمي");
-                }}
-                className="flex-row-reverse gap-sm items-center bg-secondary rounded-lg p-sm"
-              >
-                {type !== "أكاديمي" ? (
-                  <BookOpen size={16} color={getThemeColors().text.dark} />
-                ) : (
-                  <Brain size={16} color={getThemeColors().text.dark} />
-                )}
-                <CText className="text-text-dark text-right text-sm">
-                  {type === "أكاديمي"
-                    ? "كورسات المهارات"
-                    : "الكورسات الأكاديمية"}
-                </CText>
-              </TouchableOpacity>
-            </View>
 
             <TouchableOpacity
               onPress={() => navigation.navigate("Search" as never)}
-              className="bg-background-secondary rounded-lg p-md mx-md mt-md flex-row items-center gap-sm"
+              className="bg-background-secondary rounded-lg p-md m-md flex-row items-center gap-sm"
             >
               <CText className="text-text-primary text-right flex-1 font-fsalbert-bold">
                 ابحث
               </CText>
               <SearchIcon size={24} color={getThemeColors().text.primary} />
             </TouchableOpacity>
+
+            <View className="flex-row-reverse gap-sm mx-md mb-0">
+              <TouchableOpacity
+                onPress={() => setType("مهارات")}
+                className={`flex-1 rounded-lg pt-md items-center justify-center gap-sm ${type === "مهارات" ? "bg-primary-500" : "bg-background-secondary"}`}
+              >
+                <Brain size={32} color={type === "مهارات" ? getThemeColors().background.primary : getThemeColors().primary[500]} />
+                <CText className={`text-center text-lg ${type === "مهارات" ? "text-background-primary" : "text-primary-500"}`}>
+                  مهارات
+                </CText>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setType("أكاديمي")}
+                className={`flex-1 rounded-lg pt-md items-center justify-center gap-sm ${type === "أكاديمي" ? "bg-secondary" : "bg-background-secondary"}`}
+              >
+                <BookOpen size={32} color={type === "أكاديمي" ? getThemeColors().background.primary : "#f5b010ff"} />
+                <CText className={`text-center text-lg ${type === "أكاديمي" ? "text-background-primary" : "text-[#f5b010ff]"}`}>
+                  جامعات
+                </CText>
+              </TouchableOpacity>
+            </View>
           </>
         ),
         [
@@ -175,6 +175,8 @@ export default function Home() {
           navigation,
           setType,
           isTester,
+          carouselImages,
+          loadingCarousel
         ]
       )}
       ListEmptyComponent={useMemo(
@@ -206,6 +208,7 @@ export default function Home() {
           onRefresh={() => {
             setRefreshing(true);
             fetchCourses();
+            fetchCarouselImages();
           }}
           tintColor={getThemeColors().primary[500]}
           colors={[getThemeColors().primary[500]]}

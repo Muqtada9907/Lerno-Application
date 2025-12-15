@@ -1,4 +1,4 @@
-import CText from "@/components/CustomTextCom";
+import BackHeader from "@/components/headers/BackHeader";
 import ProfileHeader from '@/components/headers/ProfileHeader';
 import { getThemeColors } from '@/theme';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -34,6 +34,8 @@ export default function ProfileStack() {
                     color: getThemeColors().text.primary,
                 },
                 headerShadowVisible: false,
+                animationMatchesGesture: true,
+                animation: "slide_from_left"
             }}
         >
             <Stack.Screen
@@ -50,10 +52,8 @@ export default function ProfileStack() {
                 component={EditProfile}
                 options={{
                     headerTitle: "",
-                    headerBackTitle: "العودة",
-                    headerRight: () => <CText className="text-text-primary font-semibold text-lg px-sm">تعديل الملف الشخصي</CText>,
+                    header: () => <BackHeader title="تعديل الملف الشخصي" />,
                     headerShown: true,
-                    headerBackVisible: true,
                 }}
             />
             <Stack.Screen
@@ -61,10 +61,8 @@ export default function ProfileStack() {
                 component={ThemePage}
                 options={{
                     headerTitle: "",
-                    headerBackTitle: "العودة",
-                    headerRight: () => <CText className="text-text-primary font-semibold text-lg px-sm">المضهر</CText>,
+                    header: () => <BackHeader title="المضهر" />,
                     headerShown: true,
-                    headerBackVisible: true,
                 }}
             />
             <Stack.Screen
@@ -72,10 +70,8 @@ export default function ProfileStack() {
                 component={Notifications}
                 options={{
                     headerTitle: "",
-                    headerBackTitle: "العودة",
-                    headerRight: () => <CText className="text-text-primary font-semibold text-lg px-sm">الاشعارات</CText>,
+                    header: () => <BackHeader title="الاشعارات" />,
                     headerShown: true,
-                    headerBackVisible: true,
                 }}
             />
             <Stack.Screen
@@ -83,10 +79,8 @@ export default function ProfileStack() {
                 component={MyMCQs}
                 options={{
                     headerTitle: "",
-                    headerBackTitle: "العودة",
-                    headerRight: () => <CText className="text-text-primary font-semibold text-lg px-sm">الاختبارات</CText>,
+                    header: () => <BackHeader title="الاختبارات" />,
                     headerShown: true,
-                    headerBackVisible: true,
                 }}
             />
         </Stack.Navigator>

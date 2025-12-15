@@ -7,7 +7,14 @@ import { Moon, Sun } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
 
 export default function ThemePage() {
-  const { theme, setTheme, fontSizePreset, setFontSizePreset, winterTheme, setWinterTheme } = useStore();
+  const {
+    theme,
+    setTheme,
+    fontSizePreset,
+    setFontSizePreset,
+    winterTheme,
+    setWinterTheme,
+  } = useStore();
 
   const handleFontSizePreset = (preset: number) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -58,7 +65,7 @@ export default function ThemePage() {
         </TouchableOpacity>
       </View>
 
-      <TouchableOpacity 
+      <TouchableOpacity
         className="flex-row items-center justify-between mt-lg"
         onPress={() => {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);

@@ -87,15 +87,15 @@ function MCQBankPage() {
   const coursesToRender = !normalizedSearch
     ? coursesByType
     : coursesByType.filter((course: any) => {
-        const courseTitle = (course?.title ?? "").toLowerCase();
-        if (courseTitle.includes(normalizedSearch)) return true;
-        const courseMCQs = mcqs.filter(
-          (mcq: any) => mcq.course_id === course.id
-        );
-        return courseMCQs.some((mcq: any) =>
-          (mcq?.title ?? "").toLowerCase().includes(normalizedSearch)
-        );
-      });
+      const courseTitle = (course?.title ?? "").toLowerCase();
+      if (courseTitle.includes(normalizedSearch)) return true;
+      const courseMCQs = mcqs.filter(
+        (mcq: any) => mcq.course_id === course.id
+      );
+      return courseMCQs.some((mcq: any) =>
+        (mcq?.title ?? "").toLowerCase().includes(normalizedSearch)
+      );
+    });
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1">
@@ -239,78 +239,80 @@ function MCQBankPage() {
             <ActivityIndicator />
           </View>
         )}
-        {!loading &&
-          coursesToRender.length > 0 &&
-          coursesToRender
-            .slice() // make a shallow copy to avoid mutating original
-            .sort((a: any, b: any) => {
-              const aCount = mcqs.filter(
-                (mcq: any) => mcq.course_id === a.id
-              ).length;
-              const bCount = mcqs.filter(
-                (mcq: any) => mcq.course_id === b.id
-              ).length;
-              return bCount - aCount; // descending order
-            })
-            .map((course: any) => {
-              const courseMCQs = mcqs.filter(
-                (mcq: any) => mcq.course_id === course.id
-              );
-              const mcqsForDisplay = !normalizedSearch
-                ? courseMCQs
-                : courseMCQs.filter((mcq: any) =>
+        <View className="pb-md">
+          {!loading &&
+            coursesToRender.length > 0 &&
+            coursesToRender
+              .slice() // make a shallow copy to avoid mutating original
+              .sort((a: any, b: any) => {
+                const aCount = mcqs.filter(
+                  (mcq: any) => mcq.course_id === a.id
+                ).length;
+                const bCount = mcqs.filter(
+                  (mcq: any) => mcq.course_id === b.id
+                ).length;
+                return bCount - aCount; // descending order
+              })
+              .map((course: any) => {
+                const courseMCQs = mcqs.filter(
+                  (mcq: any) => mcq.course_id === course.id
+                );
+                const mcqsForDisplay = !normalizedSearch
+                  ? courseMCQs
+                  : courseMCQs.filter((mcq: any) =>
                     (mcq?.title ?? "").toLowerCase().includes(normalizedSearch)
                   );
 
-              return (
-                <LayoutList
-                  key={`layout-${course.id}`}
-                  preset="easeInEaseOut"
-                  dependencies={[mcqsForDisplay.length]}
-                >
-                  <Accordion
-                    key={course.id}
-                    title={course.title}
-                    className="mx-md mt-sm"
-                    rightIcon={
-                      <Book
-                        size={24}
-                        color={
-                          courseMCQs.length > 0
-                            ? getThemeColors().secondary
-                            : getThemeColors().gray[500]
-                        }
-                      />
-                    }
-                    leftContent={
-                      <CText
-                        className={`text-sm font-semibold ${courseMCQs.length > 0 ? "text-text-primary" : "text-gray-500"}`}
-                      >
-                        {courseMCQs.length > 0
-                          ? courseMCQs.length
-                          : "لا يوجد أسئلة"}
-                      </CText>
-                    }
+                return (
+                  <LayoutList
+                    key={`layout-${course.id}`}
+                    preset="easeInEaseOut"
+                    dependencies={[mcqsForDisplay.length]}
                   >
-                    {mcqsForDisplay.map((mcq: any, index: number) => (
-                      <MCQCard
-                        key={mcq.id}
-                        mcq_item={mcq}
-                        mcqsRows={mcqsQuestions?.filter(
-                          (mcqQuestion: any) => mcqQuestion.MCQ_id === mcq.id
-                        )}
-                        index={index}
-                      />
-                    ))}
-                    {mcqsForDisplay.length === 0 && (
-                      <CText className="text-text-secondary text-sm text-center font-semibold">
-                        لا يوجد أسئلة
-                      </CText>
-                    )}
-                  </Accordion>
-                </LayoutList>
-              );
-            })}
+                    <Accordion
+                      key={course.id}
+                      title={course.title}
+                      className="mx-md mt-sm"
+                      rightIcon={
+                        <Book
+                          size={24}
+                          color={
+                            courseMCQs.length > 0
+                              ? getThemeColors().secondary
+                              : getThemeColors().gray[500]
+                          }
+                        />
+                      }
+                      leftContent={
+                        <CText
+                          className={`text-sm font-semibold ${courseMCQs.length > 0 ? "text-text-primary" : "text-gray-500"}`}
+                        >
+                          {courseMCQs.length > 0
+                            ? courseMCQs.length
+                            : "لا يوجد أسئلة"}
+                        </CText>
+                      }
+                    >
+                      {mcqsForDisplay.map((mcq: any, index: number) => (
+                        <MCQCard
+                          key={mcq.id}
+                          mcq_item={mcq}
+                          mcqsRows={mcqsQuestions?.filter(
+                            (mcqQuestion: any) => mcqQuestion.MCQ_id === mcq.id
+                          )}
+                          index={index}
+                        />
+                      ))}
+                      {mcqsForDisplay.length === 0 && (
+                        <CText className="text-text-secondary text-sm text-center font-semibold">
+                          لا يوجد أسئلة
+                        </CText>
+                      )}
+                    </Accordion>
+                  </LayoutList>
+                );
+              })}
+        </View>
         {!loading && coursesToRender.length === 0 && (
           <View className="items-center mt-lg">
             <Empty message="لا توجد نتائج مطابقة" />

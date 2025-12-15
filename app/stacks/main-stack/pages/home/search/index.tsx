@@ -6,7 +6,7 @@ import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
 import { getThemeColors } from "@/theme";
 import { useNavigation } from "@react-navigation/native";
-import { Book, Brain, ChevronLeft, SearchIcon } from "lucide-react-native";
+import { Book, Brain, ChevronRight, SearchIcon } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -22,13 +22,13 @@ export default function Search() {
   const navigation = useNavigation();
   const [search, setSearch] = useState("");
   const [searchType, setSearchType] = useState("الكل");
-  const [allResults, setAllResults] = useState<any[]>([]); 
+  const [allResults, setAllResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
-  const [isTyping, setIsTyping] = useState(false); 
+  const [isTyping, setIsTyping] = useState(false);
 
-  
+
   const performSearch = async (searchTerm: string) => {
     if (searchTerm.trim() === "") {
       setAllResults([]);
@@ -42,14 +42,14 @@ export default function Search() {
     setIsTyping(false);
 
     try {
-      
+
       const { data, error } = await supabase
         .from("courses")
         .select("*")
         .ilike("title", `%${searchTerm.trim()}%`);
-      
+
       if (error) throw error;
-      
+
       setAllResults(data || []);
     } catch (err) {
       console.error("Search error:", err);
@@ -60,40 +60,40 @@ export default function Search() {
     }
   };
 
-  
+
   const filterByType = useCallback((courses: any[], type: string) => {
     if (type === "الكل") return courses;
-    
+
     return courses.filter(course => {
       if (!course.type) return false;
-      
+
       const courseType = course.type.toLowerCase().trim();
       const filterType = type.toLowerCase().trim();
-      
-      
+
+
       if (courseType === filterType) return true;
-      
-      
+
+
       if (type === "المهارات") {
-        return courseType === "مهارات" || courseType === "المهارات" || 
-               courseType.includes("مهارة") || courseType.includes("مهار");
+        return courseType === "مهارات" || courseType === "المهارات" ||
+          courseType.includes("مهارة") || courseType.includes("مهار");
       }
-      
+
       if (type === "آكاديمي") {
-        return courseType === "آكاديمي" || courseType === "اكاديمي" || 
-               courseType.includes("أكاديم") || courseType.includes("اكاديم");
+        return courseType === "آكاديمي" || courseType === "اكاديمي" ||
+          courseType.includes("أكاديم") || courseType.includes("اكاديم");
       }
-      
+
       return false;
     });
   }, []);
 
-  
+
   const searchResults = useMemo(() => {
     return filterByType(allResults, searchType);
   }, [allResults, searchType, filterByType]);
 
-  
+
   useEffect(() => {
     if (search === "") {
       setAllResults([]);
@@ -102,18 +102,18 @@ export default function Search() {
       return;
     }
 
-    
+
     setIsTyping(true);
 
     const timeoutId = setTimeout(() => {
       performSearch(search);
-    }, 300); 
+    }, 300);
 
     return () => clearTimeout(timeoutId);
-  }, [search]); 
+  }, [search]);
 
   const handleSearchTypeChange = useCallback((type: string) => {
-    setSearchType(type); 
+    setSearchType(type);
   }, []);
 
   const handleSearchSubmit = useCallback(() => {
@@ -133,16 +133,16 @@ export default function Search() {
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <SafeAreaView edges={["top"]} className="flex-1">
-        <View className="flex-row gap-sm items-end justify-between mx-md">
+        <View className="flex-row gap-sm items-center mx-md">
+          <CText className="text-text-primary flex-1 text-2xl text-right font-fsalbert-bold">
+            البحث
+          </CText>
           <Button
             title="عودة"
             color="transparent"
-            leftIcon={<ChevronLeft color={getThemeColors().text.primary} />}
+            rightIcon={<ChevronRight color={getThemeColors().text.primary} />}
             onPress={() => navigation.goBack()}
           />
-        <CText className="text-text-primary text-2xl text-right mx-xl mt-lg mb-sm font-fsalbert-bold">
-          البحث
-        </CText>
         </View>
         <View className="mx-md">
           <Input
@@ -213,7 +213,7 @@ export default function Search() {
           )}
 
           {!loading && !error && searchResults.length > 0 && (
-            <ScrollView 
+            <ScrollView
               keyboardDismissMode="on-drag"
               showsVerticalScrollIndicator={false}
               className="flex-1"
@@ -224,6 +224,7 @@ export default function Search() {
                   id={result.id}
                   image={result.thumbnail}
                   title={result.title}
+                  type={result.type}
                   category={result.category}
                 />
               ))}

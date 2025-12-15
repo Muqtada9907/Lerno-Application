@@ -496,26 +496,6 @@ const VideoControls = ({
           />
         </Animated.View>
       )}
-      {info?.isGradientVisible && (
-        <Animated.View
-          entering={FadeIn.duration(300)}
-          exiting={FadeOut.duration(300)}
-          style={{
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-            height: "100%",
-            pointerEvents: "none",
-          }}
-        >
-          <CText
-            className={`text-white text-right font-fsalbert-bold ${isFullScreen ? "mx-2xl my-lg text-2xl" : "mx-md text-xl"}`}
-          >
-            {videoInfo?.title}
-          </CText>
-        </Animated.View>
-      )}
       <View className="flex-1" />
         {!settingsVisible && (
         <Pressable

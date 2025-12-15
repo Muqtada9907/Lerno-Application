@@ -1,27 +1,25 @@
 import { MainStackParamList } from "@/app/stacks/main-stack";
 import CText from "@/components/CustomTextCom";
-import { useNotify } from "@/components/Notifys";
 import WebPage from "@/components/WebPage";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import {
   Eye,
   FileText,
-  LogOutIcon,
   PaletteIcon,
   ShieldCheck,
+  TriangleAlert
 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
+  Linking,
   RefreshControl,
   ScrollView,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import ProfileOptions from "../../profile-options";
 
@@ -35,13 +33,9 @@ export default function ProfilePage() {
     setUser,
     setProfile,
     setIsTester,
-    setIsVerified,
-    setIsCompleteProfile,
     streak,
     highestStreak,
   } = useStore();
-  const { confirm } = useNotify();
-  const [loading, setLoading] = useState("");
   const [loadingViews, setLoadingViews] = useState(false);
   const [views, setViews] = useState<
     { title: string; course_thumbnail: string; id: string }[]
@@ -87,35 +81,6 @@ export default function ProfilePage() {
     loadViews();
   }, []);
 
-  const logout = async () => {
-    const logout = await confirm({
-      id: Date.now(),
-      title: "هل انت متآكد؟",
-      desc: "سيؤدي ذلك الى تسجيل خروجك ولن تستطيع تسجيل الدخول من جهاز اخر حتى انقضاء الفترة الزمنية",
-      type: "warning",
-    });
-    if (logout) {
-      setLoading("logout");
-      const cooldownTime =
-        profile?.isTester === true
-          ? new Date().toISOString()
-          : new Date(Date.now() + profile?.cooldown_amount * 60 * 60 * 1000).toISOString();
-      await supabase
-        .from("profiles")
-        .update({
-          cooldown: cooldownTime,
-        })
-        .eq("id", user?.id);
-      await supabase.auth.signOut();
-      setUser(null);
-      setProfile(null);
-      setIsVerified(false);
-      setIsCompleteProfile(false);
-      navigation.navigate("stacks/auth-stack/index" as never);
-      setLoading("");
-    }
-  };
-
   const onRefresh = async () => {
     setRefreshing(true);
     try {
@@ -153,15 +118,24 @@ export default function ProfilePage() {
       }
       className="flex-1"
     >
-      <View className="relative h-48 items-center mb-md justify-center">
-        <LinearGradient
-          colors={["#7172e3", "rgba(113,114,227,0)"]}
-          style={{
-            position: "absolute",
-            width: "100%",
-            height: "100%",
-          }}
-        />
+      {!user?.user_metadata.email_verified && (
+        <View className="items-center justify-center m-md mb-0 rounded-lg p-md border-dashed border-warning border" style={{ backgroundColor: "rgba(255, 153, 0, 0.18)" }}>
+          <TriangleAlert color={getThemeColors().text.primary} size={48} />
+
+          <CText className="text-text-primary text-md text-center font-fsalbert-bold">
+            حسابك غير مؤكد!
+          </CText>
+          <CText className="text-text-primary text-sm text-center font-fsalbert">
+            لم تقم بادخال الرمز المكون من 6 ارقام لتآكيد حسابك!
+          </CText>
+          <TouchableOpacity className="bg-warning rounded-lg px-sm mt-sm" onPress={() => { Linking.openURL(`https://lerno.academy/verify?email=${user?.user_metadata.email}`) }}>
+            <CText className="text-text-primary text-sm text-center font-fsalbert-bold">
+              اعادة تآكيد حسابك
+            </CText>
+          </TouchableOpacity>
+        </View>
+      )}
+      <View className="items-center mb-md justify-center bg-[#7172e3] m-md rounded-lg p-md">
         <View className="flex-row items-center gap-sm">
           <Image
             source={require("@/assets/custom-icons/wired-flat-2550-logo-tinder-loop-cycle.gif")}
@@ -178,10 +152,10 @@ export default function ProfilePage() {
           </CText>
         </View>
 
-        <CText className="text-text-primary text-md text-center font-fsalbert-bold">
+        <CText className="text-white text-md text-center font-fsalbert-bold">
           سلسلة الايام المتتالية في التعلم
         </CText>
-        <CText className="text-text-secondary text-sm text-center font-fsalbert">
+        <CText className="text-white text-sm text-center font-fsalbert">
           اعلى سلسلة متتالية {highestStreak}
         </CText>
       </View>
@@ -192,64 +166,53 @@ export default function ProfilePage() {
             <CText className="text-text-primary text-right flex-1">
               نشاط المشاهدة
             </CText>
-            {/* <Button
-          size="small"
-          title="المزيد"
-          leftIcon={
-            <ChevronLeftIcon color={getThemeColors().text.dark} size={20} />
-          }
-          onPress={() => {
-            navigation.navigate("ProfileViews" as never);
-          }}
-          color={getThemeColors().quaternary}
-          contentColor={getThemeColors().text.dark}
-        /> */}
           </View>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ gap: 16 }}
-            className="mx-md overflow-visible mb-md items"
+            className="mx-md overflow-visible"
             style={{ direction: "rtl" }}
           >
             {loadingViews
               ? Array.from({ length: 3 }).map((_, index) => (
-                  <View key={index} className="flex items-start">
-                    <View
-                      style={{
-                        height: 156,
-                        aspectRatio: 16 / 9,
-                        borderRadius: 16,
-                        backgroundColor: getThemeColors().gray[900],
-                      }}
-                    />
-                    <View className="h-4 w-1/2 m-sm bg-gray-900 rounded-lg" />
-                  </View>
-                ))
-              : views.reverse().map((view) => (
-                  <TouchableOpacity
-                    onPress={() => {
-                      navigationMainStack.navigate("WatchPage", {
-                        id: view.id,
-                      });
+                <View key={index} className="flex items-start">
+                  <View
+                    style={{
+                      height: 156,
+                      aspectRatio: 16 / 9,
+                      borderRadius: 16,
+                      backgroundColor: getThemeColors().gray[900],
                     }}
-                    key={view.id}
-                  >
-                    <Image
-                      source={{ uri: view.course_thumbnail }}
-                      cachePolicy="memory-disk"
-                      contentFit="cover"
-                      style={{
-                        height: 156,
-                        aspectRatio: 16 / 9,
-                        borderRadius: 16,
-                      }}
-                    />
-                    <CText className="text-text-primary w-full text-left m-sm">
-                      {view.title}
-                    </CText>
-                  </TouchableOpacity>
-                ))}
+                  />
+                  <View className="h-4 w-1/2 m-sm bg-gray-900 rounded-lg" />
+                </View>
+              ))
+              : views.map((view) => (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigationMainStack.navigate("WatchPage", {
+                      id: view.id,
+                    });
+                  }}
+                  key={view.id}
+                  className="w-80"
+                >
+                  <Image
+                    source={{ uri: view.course_thumbnail }}
+                    cachePolicy="memory-disk"
+                    contentFit="cover"
+                    style={{
+                      width: "100%",
+                      aspectRatio: 16 / 9,
+                      borderRadius: 16,
+                    }}
+                  />
+                  <CText className="text-text-primary w-full text-left m-sm line-clamp-1">
+                    {view.title}
+                  </CText>
+                </TouchableOpacity>
+              ))}
           </ScrollView>
         </>
       )}
@@ -263,19 +226,12 @@ export default function ProfilePage() {
               navigation.navigate("MyMCQs" as never);
             },
           },
-          // {
-          //   label: "المشاهدة لاحقا",
-          //   icon: <ListVideo color={getThemeColors().primary[500]} size={24} />,
-          //   onPress: () => {
-          //     navigation.navigate("MyMCQs" as never);
-          //   },
-          // },
         ]}
       />
       <ProfileOptions
         options={[
           {
-            label: "المضهر",
+            label: "المظهر",
             icon: (
               <PaletteIcon color={getThemeColors().primary[500]} size={24} />
             ),
@@ -283,15 +239,6 @@ export default function ProfilePage() {
               navigation.navigate("ThemePage" as never);
             },
           },
-          // {
-          //   label: "اعدادات المشاهدة",
-          //   icon: (
-          //     <PlayCircle color={getThemeColors().primary[500]} size={24} />
-          //   ),
-          //   onPress: () => {
-          //     navigation.navigate("ThemePage" as never);
-          //   },
-          // },
           {
             label: "سياسات الخصوصية",
             icon: (
@@ -300,20 +247,6 @@ export default function ProfilePage() {
             onPress: () => {
               setWebPageVisible(true);
             },
-          },
-          {
-            label: "تسجيل الخروج",
-            icon:
-              loading === "logout" ? (
-                <ActivityIndicator
-                  size="small"
-                  color={getThemeColors().primary[500]}
-                />
-              ) : (
-                <LogOutIcon color={getThemeColors().warning} size={24} />
-              ),
-            onPress: logout,
-            withoutLeftContent: true,
           },
         ]}
       />

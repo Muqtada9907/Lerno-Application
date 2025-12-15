@@ -1,8 +1,7 @@
-import { useStore } from "@/hooks/useStore";
+
 import { getThemeColors } from "@/theme";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Auth from "./pages/Auth";
-import CompleteProfile from "./pages/complete-profile";
 import LoginPage from "./pages/login";
 import LoginOTP from "./pages/login-otp";
 import SignUpPage from "./pages/sign-up";
@@ -14,20 +13,16 @@ export type AuthStackParamList = {
   Login: undefined;
   SignUpOTP: { email: string };
   LoginOTP: { email: string };
-  CompleteProfile: undefined;
 };
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
 export default function AuthStack() {
-  const { user, isVerified, isCompleteProfile } = useStore();
-  const initialRouteName: keyof AuthStackParamList =
-    user && isVerified && !isCompleteProfile ? "CompleteProfile" : "Auth";
 
   return (
     <Stack.Navigator
-      key={initialRouteName}
-      initialRouteName={initialRouteName}
+      key={"Auth"}
+      initialRouteName={"Auth"}
       screenOptions={{
         contentStyle: {
           backgroundColor: getThemeColors().background.primary,
@@ -40,6 +35,8 @@ export default function AuthStack() {
         headerTitleStyle: {
           color: getThemeColors().text.primary,
         },
+        animationMatchesGesture: true,
+        animation: "slide_from_left"
       }}
     >
       <Stack.Screen
@@ -83,14 +80,6 @@ export default function AuthStack() {
           headerBackVisible: true,
           headerBackTitle: "العودة",
           title: "اعادة تعيين كلمة المرور",
-        }}
-      />
-      <Stack.Screen
-        name="CompleteProfile"
-        component={CompleteProfile}
-        options={{
-          headerShown: false,
-          gestureEnabled: false,
         }}
       />
     </Stack.Navigator>

@@ -10,7 +10,7 @@ import {
 } from "lucide-react-native";
 import { createContext, ReactNode, useCallback, useContext, useState } from "react";
 import { Platform, TouchableOpacity, View } from "react-native";
-import Animated, { FadeInUp, FadeOutUp, Layout, StretchInY, StretchOutY } from "react-native-reanimated";
+import Animated, { FadeInUp, FadeOutUp, Layout, SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Button from "../Button";
 import CText from "../CustomTextCom";
@@ -200,10 +200,10 @@ const Confirmation = ({
       {items.slice(0, 1).map((item, index) => (
         <Animated.View
           key={`${item.id}-${index}`}
-          entering={StretchInY.delay(index * 100)
+          entering={SlideInDown.delay(index * 100)
             .springify()
             .damping(100)}
-          exiting={StretchOutY.springify().damping(100).duration(100)}
+          exiting={SlideOutDown.springify().damping(100).duration(100)}
           layout={Layout.springify().damping(100).duration(100)}
           style={{
             backgroundColor: Platform.OS === "android" ? getThemeColors().background.secondary : "transparent",

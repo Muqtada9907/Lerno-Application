@@ -101,8 +101,8 @@ export default function Bookmarks() {
         </View>
       ) : (
         <ScrollView
-        keyboardDismissMode="on-drag"
-        className="overflow-visible"
+          keyboardDismissMode="on-drag"
+          className="overflow-visible"
         >
           {selectedTab === "courses" ? (
             courses
@@ -114,6 +114,7 @@ export default function Bookmarks() {
                   key={course.id}
                   id={course.id}
                   image={course.thumbnail}
+                  type={course.type}
                   title={course.title}
                   category={course.category}
                 />
@@ -125,15 +126,15 @@ export default function Bookmarks() {
               )
               .map((video: any) => (
                 <TouchableOpacity
-                onPress={() => {
+                  onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     navigation.navigate("WatchPage", { id: video.id });
-                }}
-                key={video.id}
-                className="flex-row-reverse items-center">
-                    <Play size={24} color={getThemeColors().text.primary} />
-                    <CText className="text-text-primary text-lg flex-1">{video.title}</CText>
-                    <ChevronLeft size={24} color={getThemeColors().text.primary} />
+                  }}
+                  key={video.id}
+                  className="flex-row-reverse items-center">
+                  <Play size={24} color={getThemeColors().text.primary} />
+                  <CText className="text-text-primary text-lg flex-1">{video.title}</CText>
+                  <ChevronLeft size={24} color={getThemeColors().text.primary} />
                 </TouchableOpacity>
               ))
           )}

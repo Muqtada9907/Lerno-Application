@@ -2,6 +2,7 @@ import { supabase } from "@/hooks/supabase";
 import { withRetry } from "@/hooks/supabaseWithRetry";
 import { useStore } from "@/hooks/useStore";
 import { createCSSVariables, getThemeColors } from "@/theme";
+import Constants from "expo-constants";
 import * as Crypto from "expo-crypto";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
@@ -14,10 +15,10 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { NotifyProvider } from "@/components/Notifys";
 import WinterThemeProvider from "@/components/winterTheme";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
 
-// Coordination flags to prevent concurrent fetches
 let isInitialCheckComplete = false;
 let isFetchingProfile = false;
 
@@ -35,6 +36,12 @@ export default function RootLayout() {
   const _hasHydrated = useStore((state) => state._hasHydrated);
   useStore((state) => state.theme);
   useStore((state) => state.fontSizePreset);
+
+  // Log app version
+  useEffect(() => {
+    const appVersion = Constants.expoConfig?.version || "unknown";
+    console.log("📱 App Version:", appVersion);
+  }, []);
 
   const [fontsLoaded] = useFonts({
     FSAlbertArabic: require("../assets/Font/alfont_com_AlFont_com_FSAlbertArabic-Regular.ttf"),
@@ -76,11 +83,10 @@ export default function RootLayout() {
     }
   }, [_hasHydrated, deviceId, setDeviceId]);
 
-  // Session check - only runs once on app startup
   useEffect(() => {
     console.log('=== _layout.tsx Session Check Effect ===');
     console.log('_hasHydrated:', _hasHydrated);
-    
+
     if (!_hasHydrated) {
       console.log('Waiting for hydration to complete...');
       return;
@@ -95,11 +101,11 @@ export default function RootLayout() {
     }
 
     console.log('Hydration complete, checking session...');
-    
+
     const checkSession = async () => {
       try {
         console.log('=== Fetching Session from _layout.tsx ===');
-        
+
         const sessionResult = await withRetry(
           () => supabase.auth.getSession(),
           {
@@ -128,27 +134,30 @@ export default function RootLayout() {
           );
           throw error;
         });
-        
+
         const { data: { session }, error } = sessionResult;
-        
+
         console.log('Session fetched successfully:', !!session);
         console.log('Session user:', session?.user?.id || 'No user');
-        
+
         if (error) {
           console.error('Session error:', error.message);
         }
-        
+
         if (session?.user) {
           console.log('=== Fetching Profile Data (Initial) ===');
-          
+
           // Set flag to prevent concurrent fetches
           isFetchingProfile = true;
-          
+
           try {
             const profileResult = await withRetry(
               async () => {
                 const result = await supabase
                   .from("profiles")
+                  .update({
+                    app_version: Constants.expoConfig?.version,
+                  })
                   .select("*")
                   .eq("id", session.user.id)
                   .single();
@@ -165,7 +174,7 @@ export default function RootLayout() {
             );
 
             const { data: profileData, error: profileError } = profileResult;
-            
+
             console.log('Profile fetch complete');
             console.log('Profile error:', profileError?.message || 'None');
             console.log('Profile data exists:', !!profileData);
@@ -186,7 +195,7 @@ export default function RootLayout() {
           console.log('No session found - user not logged in');
           setUser(null);
         }
-        
+
         // Mark initial check as complete
         isInitialCheckComplete = true;
       } catch (error) {
@@ -219,13 +228,12 @@ export default function RootLayout() {
       async (event, session) => {
         console.log('=== Auth State Change Event ===');
         console.log('Event:', event);
-        
-        // Skip INITIAL_SESSION - the main session check handles this
+
         if (event === 'INITIAL_SESSION') {
           console.log('Skipping INITIAL_SESSION (handled by main check)');
           return;
         }
-        
+
         // Handle user-initiated sign in (not during startup)
         if (event === 'SIGNED_IN' && session?.user && isInitialCheckComplete) {
           // Skip if already fetching
@@ -233,12 +241,12 @@ export default function RootLayout() {
             console.log('Profile fetch already in progress, skipping...');
             return;
           }
-          
+
           isFetchingProfile = true;
-          
+
           try {
             console.log('=== Fetching Profile on SIGNED_IN ===');
-            
+
             const profileResult = await withRetry(
               async () => {
                 const result = await supabase
@@ -283,7 +291,6 @@ export default function RootLayout() {
           setProfile(null);
           setIsVerified(false);
           setIsCompleteProfile(false);
-          // Reset flags for next session
           isInitialCheckComplete = false;
           isFetchingProfile = false;
         } else if (event === 'TOKEN_REFRESHED') {
@@ -310,31 +317,34 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView>
-      <SafeAreaProvider>
-        <StatusBar
-          style={statusBarStyle}
-          backgroundColor={colors.background.primary}
-        />
-        <NotifyProvider>
-          <WinterThemeProvider>
-            <View style={themeVars} className="flex-1">
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                  gestureEnabled: false,
-                  contentStyle: {
-                    backgroundColor: getThemeColors().background.primary,
-                  },
-                }}
-              >
-                <Stack.Screen name="stacks/auth-stack/index" />
-                <Stack.Screen name="stacks/main-stack/index" />
-                <Stack.Screen name="stacks/guests-stack/index" />
-              </Stack>
-            </View>
-          </WinterThemeProvider>
-        </NotifyProvider>
-      </SafeAreaProvider>
+      <BottomSheetModalProvider>
+        <SafeAreaProvider>
+          <StatusBar
+            style={statusBarStyle}
+            backgroundColor={colors.background.primary}
+          />
+          <NotifyProvider>
+            <WinterThemeProvider>
+              <View style={themeVars} className="flex-1">
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    gestureEnabled: false,
+                    contentStyle: {
+                      backgroundColor: getThemeColors().background.primary,
+                    },
+                    animationMatchesGesture: true,
+                    animation: "slide_from_left",
+                  }}
+                >
+                  <Stack.Screen name="stacks/auth-stack/index" />
+                  <Stack.Screen name="stacks/main-stack/index" />
+                </Stack>
+              </View>
+            </WinterThemeProvider>
+          </NotifyProvider>
+        </SafeAreaProvider>
+      </BottomSheetModalProvider>
     </GestureHandlerRootView>
   );
 }

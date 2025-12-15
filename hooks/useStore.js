@@ -13,6 +13,7 @@ export const useStore = create(
         type: "أكاديمي",
         user: null,
         profile: null,
+        phone: "",
         streak: [],
         highestStreak: 0,
         isTester: true,
@@ -24,6 +25,8 @@ export const useStore = create(
         seenTutorials: [],
         fontSizePreset: 1,
         deviceId: null,
+        welcomeStep: 0,
+        dismissedUpdateVersion: null,
         _hasHydrated: false,
         setHasHydrated: (state) => {
           set({ _hasHydrated: state });
@@ -40,19 +43,28 @@ export const useStore = create(
               isCompleteProfile: false,
               profile: null,
               isTester: false,
+              phone: "",
             });
           } else {
-            set({ user });
+            const phone = user?.user_metadata?.phone || user?.phone || "";
+            const verified =
+              user?.user_metadata?.verified || user?.verified || false;
+            set({ user, phone, isVerified: verified });
           }
         },
         setProfile: (profile) => set({ profile }),
+        setPhone: (phone) => set({ phone }),
         setIsVerified: (isVerified) => set({ isVerified }),
         setIsCompleteProfile: (isCompleteProfile) => set({ isCompleteProfile }),
         setSessionReady: (isSessionReady) => set({ isSessionReady }),
         setTheme: (theme) => set({ theme }),
         setWinterTheme: (winterTheme) => set({ winterTheme }),
-        setFontSizePreset: (presetIndex) => set({ fontSizePreset: presetIndex }),
+        setFontSizePreset: (presetIndex) =>
+          set({ fontSizePreset: presetIndex }),
         setSeenTutorials: (seenTutorials) => set({ seenTutorials }),
+        setWelcomeStep: (welcomeStep) => set({ welcomeStep }),
+        setDismissedUpdateVersion: (version) =>
+          set({ dismissedUpdateVersion: version }),
         setStreak: (streak) => set({ streak }),
         setHighestStreak: (highestStreak) => set({ highestStreak }),
       };
@@ -65,6 +77,7 @@ export const useStore = create(
         type: state.type,
         user: state.user,
         profile: state.profile,
+        phone: state.phone,
         isTester: state.isTester,
         isVerified: state.isVerified,
         isCompleteProfile: state.isCompleteProfile,
@@ -75,23 +88,26 @@ export const useStore = create(
         streak: state.streak,
         highestStreak: state.highestStreak,
         seenTutorials: state.seenTutorials,
+        welcomeStep: state.welcomeStep,
+        dismissedUpdateVersion: state.dismissedUpdateVersion,
       }),
       version: 1,
       onRehydrateStorage: () => {
-        console.log('=== Zustand Rehydration Starting ===');
+        console.log("=== Zustand Rehydration Starting ===");
         return (state, error) => {
           if (error) {
-            console.error('=== Zustand Rehydration Error ===', error);
+            console.error("=== Zustand Rehydration Error ===", error);
           }
 
           if (!error && state) {
-            console.log('=== Zustand Rehydration Complete ===');
-            console.log('Rehydrated state:', {
+            console.log("=== Zustand Rehydration Complete ===");
+            console.log("Rehydrated state:", {
               isVerified: state?.isVerified,
               isCompleteProfile: state?.isCompleteProfile,
               hasUser: !!state?.user,
               hasProfile: !!state?.profile,
               deviceId: state?.deviceId,
+              phone: state?.phone,
             });
           }
 
@@ -100,9 +116,9 @@ export const useStore = create(
           } else if (setStoreState) {
             setStoreState({ _hasHydrated: true });
           }
-          console.log('_hasHydrated set to true');
+          console.log("_hasHydrated set to true");
         };
       },
-    }
-  )
+    },
+  ),
 );

@@ -21,7 +21,7 @@ import Animated, { FadeIn, FadeOut, Layout } from "react-native-reanimated";
 interface ChapterProps {
   title: string;
   items: any[];
-  course: string;
+  course?: string;
 }
 
 export default function Chapter({ title, items, course }: ChapterProps) {
@@ -66,10 +66,10 @@ export default function Chapter({ title, items, course }: ChapterProps) {
   }, [items]);
 
   return (
-    <View>
+    <View className="mb-md">
       <TouchableOpacity
         onPress={() => setExpanded((prev) => !prev)}
-        className="flex-row items-center justify-between px-sm py-3 gap-md bg-background-secondary rounded-lg my-md"
+        className="flex-row items-center justify-between px-sm py-sm gap-md bg-background-secondary rounded-lg"
       >
         {expanded ? (
           <ChevronUp color={getThemeColors().secondary} size={20} />
@@ -80,7 +80,7 @@ export default function Chapter({ title, items, course }: ChapterProps) {
           {title}
         </CText>
         {items.length > 0 &&
-        items.every((item) => profile?.views?.includes(item.id)) ? (
+          items.every((item) => profile?.views?.includes(item.id)) ? (
           <CheckCircleIcon color={getThemeColors().success} size={20} />
         ) : (
           <CircleProgress
@@ -89,7 +89,7 @@ export default function Chapter({ title, items, course }: ChapterProps) {
             progress={
               items.length > 0
                 ? items.filter((item) => profile?.views?.includes(item.id))
-                    .length / items.length
+                  .length / items.length
                 : 0
             }
             strokeWidth={10}
@@ -97,62 +97,62 @@ export default function Chapter({ title, items, course }: ChapterProps) {
           />
         )}
       </TouchableOpacity>
-        {expanded && (
-          <Animated.View
-            entering={FadeIn.duration(300)}
-            exiting={FadeOut.duration(200)}
-            layout={Layout.springify().damping(100)}
-            className="gap-md overflow-hidden"
-          >
-            {items.length === 0 ? (
-              <CText className="text-text-secondary text-lg text-center py-xs">
-                لا يوجد عناصر
-              </CText>
+      {expanded && (
+        <Animated.View
+          entering={FadeIn.duration(300)}
+          exiting={FadeOut.duration(200)}
+          layout={Layout.springify().damping(100)}
+          className="gap-md overflow-hidden"
+        >
+          {items.length === 0 ? (
+            <CText className="text-text-secondary text-lg text-center">
+              لا يوجد عناصر
+            </CText>
+          ) : (
+            loading ? (
+              <ActivityIndicator size="large" color={getThemeColors().text.primary} />
             ) : (
-              loading ? (
-                <ActivityIndicator size="large" color={getThemeColors().text.primary} />
-              ) : (
-                videos.filter((item) => (item.accessable && isTester) || (!isTester)).map((item, idx) => (
-                  <Animated.View
-                    key={item.id || idx}
-                    entering={FadeIn.delay(idx * 50).duration(300)}
-                    exiting={FadeOut.duration(200)}
-                    layout={Layout.springify().damping(100)}
+              videos.filter((item) => (item.accessable && isTester) || (!isTester)).map((item, idx) => (
+                <Animated.View
+                  key={item.id || idx}
+                  entering={FadeIn.delay(idx * 50).duration(300)}
+                  exiting={FadeOut.duration(200)}
+                  layout={Layout.springify().damping(100)}
+                >
+                  <TouchableOpacity
+                    onPress={() =>
+                      item.accessable
+                        ? navigation.navigate("WatchPage", { id: item.id, course: course })
+                        : notify({
+                          title: "يجب عليك الاشتراك في الدورة لمشاهدة الفيديو",
+                          type: "error",
+                          with_timeout: true,
+                          id: Date.now(),
+                        })
+                    }
+                    className="flex-row items-center justify-end gap-sm p-sm mx-sm bg-background-tertiary rounded-lg"
                   >
-                    <TouchableOpacity
-                      onPress={() =>
-                        item.accessable
-                          ? navigation.navigate("WatchPage", { id: item.id, course: course })
-                          : notify({
-                            title: "يجب عليك الاشتراك في الدورة لمشاهدة الفيديو",
-                            type: "error",
-                            with_timeout: true,
-                            id: Date.now(),
-                          })
-                      }
-                      className="flex-row items-center justify-end gap-sm p-4 mx-sm bg-background-tertiary rounded-lg"
-                    >
-                      {!item.accessable ? (
-                        <Lock color={getThemeColors().text.primary} size={20} />
-                      ) : profile?.views?.includes(item.id) ? (
-                        <CheckCircleIcon color={getThemeColors().success} size={20} />
-                      ) : (
-                        <ChevronLeft
-                          color={getThemeColors().text.primary}
-                          size={20}
-                        />
-                      )}
-                      <CText className="text-text-primary text-lg text-right flex-1">
-                        {item.title || String(item)}
-                      </CText>
-                      <VideoIcon color={getThemeColors().text.primary} size={20} />
-                    </TouchableOpacity>
-                  </Animated.View>
-                ))
-              )
-            )}
-          </Animated.View>
-        )}
+                    {!item.accessable ? (
+                      <Lock color={getThemeColors().text.primary} size={20} />
+                    ) : profile?.views?.includes(item.id) ? (
+                      <CheckCircleIcon color={getThemeColors().success} size={20} />
+                    ) : (
+                      <ChevronLeft
+                        color={getThemeColors().text.primary}
+                        size={20}
+                      />
+                    )}
+                    <CText className="text-text-primary text-lg text-right flex-1">
+                      {item.title || String(item)}
+                    </CText>
+                    <VideoIcon color={getThemeColors().text.primary} size={20} />
+                  </TouchableOpacity>
+                </Animated.View>
+              ))
+            )
+          )}
+        </Animated.View>
+      )}
     </View>
   );
 }

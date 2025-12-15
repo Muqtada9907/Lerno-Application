@@ -74,6 +74,7 @@ export default function Courses({
               id={item.id}
               image={item.thumbnail}
               title={item.title}
+              type={item.type}
               category={item.category}
               onPress={() => {
                 onRequestClose();

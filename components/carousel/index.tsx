@@ -1,12 +1,21 @@
 import { getThemeColors } from "@/theme";
 import { Image } from "expo-image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dimensions, FlatList, View } from "react-native";
-import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
+import Animated, {
+  cancelAnimation,
+  Easing,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming
+} from "react-native-reanimated";
 
-function Carousel({ content }: { content: string[] }) {
+function Carousel({ content, loading }: { content: string[]; loading: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isInteracting, setIsInteracting] = useState(false);
   const flatListRef = useRef<FlatList>(null);
+  const progress = useSharedValue(1);
 
   const { width: screenWidth } = Dimensions.get("window");
   const ITEM_GAP = 16;
@@ -16,10 +25,17 @@ function Carousel({ content }: { content: string[] }) {
   const onScroll = (event: any) => {
     const contentOffsetX = event.nativeEvent.contentOffset.x;
     const currentIndex = Math.round(contentOffsetX / SNAP_INTERVAL);
-    setActiveIndex(currentIndex);
+    if (currentIndex !== activeIndex) {
+      setActiveIndex(currentIndex);
+    }
+  };
+
+  const onScrollBeginDrag = () => {
+    setIsInteracting(true);
   };
 
   const onScrollEndDrag = (event: any) => {
+    setIsInteracting(false);
     const contentOffsetX = event.nativeEvent.contentOffset.x;
     let proposedIndex = Math.round(contentOffsetX / SNAP_INTERVAL);
 
@@ -43,6 +59,31 @@ function Carousel({ content }: { content: string[] }) {
     setActiveIndex(index);
   };
 
+  const goToNext = () => {
+    if (loading || !content || content.length <= 1) return;
+    const nextIndex = (activeIndex + 1) % content.length;
+    scrollToIndex(nextIndex);
+  };
+
+  useEffect(() => {
+    if (loading || isInteracting || !content || content.length === 0) {
+      cancelAnimation(progress);
+      progress.value = 1;
+      return;
+    }
+
+    progress.value = 1;
+    progress.value = withTiming(0, { duration: 3000, easing: Easing.linear }, (finished) => {
+      if (finished) {
+        runOnJS(goToNext)();
+      }
+    });
+
+    return () => {
+      cancelAnimation(progress);
+    }
+  }, [activeIndex, isInteracting, loading, content]);
+
   const ItemSeparator = () => <View style={{ width: ITEM_GAP }} />;
 
   return (
@@ -51,18 +92,27 @@ function Carousel({ content }: { content: string[] }) {
         ref={flatListRef}
         horizontal
         inverted
-        data={content}
+        data={loading ? Array.from({ length: 4 }) : content}
         renderItem={({ item }) => (
-          <Image
-            source={{ uri: item }}
-            cachePolicy="memory-disk"
-            style={{
+          loading ? (
+            <View style={{
               width: ITEM_WIDTH,
               aspectRatio: 16 / 9,
               backgroundColor: getThemeColors().gray[800],
               borderRadius: 16,
-            }}
-          />
+            }} />
+          ) : (
+            <Image
+              source={{ uri: item }}
+              cachePolicy="memory-disk"
+              style={{
+                width: ITEM_WIDTH,
+                aspectRatio: 16 / 9,
+                backgroundColor: getThemeColors().gray[800],
+                borderRadius: 16,
+              }}
+            />
+          )
         )}
         ItemSeparatorComponent={ItemSeparator}
         showsHorizontalScrollIndicator={false}
@@ -75,6 +125,7 @@ function Carousel({ content }: { content: string[] }) {
         decelerationRate="fast"
         disableIntervalMomentum
         onScroll={onScroll}
+        onScrollBeginDrag={onScrollBeginDrag}
         scrollEventThrottle={16}
         onMomentumScrollEnd={onScrollEndDrag}
         onScrollEndDrag={onScrollEndDrag}
@@ -86,23 +137,26 @@ function Carousel({ content }: { content: string[] }) {
         })}
       />
       <View
-        style={{ transform: "translateX(-25%)" }}
-        className="absolute flex-row-reverse items-center bottom-md left-1/2 justify-center bg-quaternary gap-xs p-xs rounded-full"
+        className="flex-row-reverse items-center mt-md self-center justify-center bg-quaternary gap-xs p-xs rounded-full"
       >
-        {(() => {
-          const AnimatedStyle = (index: number) => useAnimatedStyle(() => ({
-            width: withTiming(index === activeIndex ? 16 : 8, { duration: 300 }),
-          }));
-          return content?.map((_, index) => (
-            <Animated.View
-              style={AnimatedStyle(index)}
-              key={index}
-              className={`h-sm rounded-full ${index === activeIndex ? "bg-primary-800" : "bg-tertiary"}`}
-            />
-          ));
-        })()}
+        {(loading ? Array.from({ length: 4 }) : content)?.map((_, index) => (
+          <CarouselIndicator key={index} isActive={index === activeIndex} />
+        ))}
       </View>
     </View>
+  );
+}
+
+function CarouselIndicator({ isActive }: { isActive: boolean }) {
+  const animatedStyle = useAnimatedStyle(() => ({
+    width: withTiming(isActive ? 32 : 8, { duration: 300 }),
+  }));
+
+  return (
+    <Animated.View
+      style={animatedStyle}
+      className={`h-sm rounded-full ${isActive ? "bg-primary-800" : "bg-tertiary"}`}
+    />
   );
 }
 

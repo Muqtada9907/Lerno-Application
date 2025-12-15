@@ -9,11 +9,11 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KeyRound, LockIcon } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
-    Keyboard,
-    KeyboardAvoidingView,
-    ScrollView,
-    TouchableWithoutFeedback,
-    View
+  Keyboard,
+  KeyboardAvoidingView,
+  ScrollView,
+  TouchableWithoutFeedback,
+  View
 } from "react-native";
 import { AuthStackParamList } from "../../index";
 
@@ -166,7 +166,7 @@ export default function LoginOTP({ navigation, route }: Props) {
     });
     
     setTimeout(() => {
-      navigation.navigate("Login");
+      navigation.goBack();
     }, 2000);
   }
 

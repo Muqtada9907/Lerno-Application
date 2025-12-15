@@ -11,7 +11,13 @@ export default function MCQAnswerPage({
 }: any) {
   return (
     <View className="flex-1 mx-xl gap-sm justify-center">
-      <CText className="text-text-primary text-right text-2xl font-semibold">
+      <CText
+        className="text-text-primary text-lg font-semibold"
+        style={{
+          textAlign: /^[a-zA-Z]/.test(MCQ?.question) ? "left" : "right",
+          direction: /^[a-zA-Z]/.test(MCQ?.question) ? "ltr" : "rtl"
+        }}
+      >
         {MCQ?.question}
       </CText>
       <View className="flex gap-sm">
@@ -21,17 +27,16 @@ export default function MCQAnswerPage({
             key={index}
             disabled={currentResult !== null}
             className={`flex-row-reverse items-center gap-sm p-4 rounded-lg
-                            ${
-                              currentResult !== null
-                                ? index === currentResult.correct_answer_index
-                                  ? "border-2 border-success bg-success"
-                                  : index === currentResult.answer_index
-                                    ? "border-2 border-error bg-error"
-                                    : "border-2 border-primary-500"
-                                : selectedAnswer === index
-                                  ? "border-2 border-primary-500 bg-primary-500"
-                                  : "border-2 border-primary-500"
-                            }
+                            ${currentResult !== null
+                ? index === currentResult.correct_answer_index
+                  ? "border-2 border-success bg-success"
+                  : index === currentResult.answer_index
+                    ? "border-2 border-error bg-error"
+                    : "border-2 border-primary-500"
+                : selectedAnswer === index
+                  ? "border-2 border-primary-500 bg-primary-500"
+                  : "border-2 border-primary-500"
+              }
                         `}
             onPress={() => setSelectedAnswer(index)}
           >
@@ -41,7 +46,7 @@ export default function MCQAnswerPage({
             </CText>
             {currentResult !== null ? (
               index === currentResult.answer_index &&
-              index !== currentResult.correct_answer_index ? (
+                index !== currentResult.correct_answer_index ? (
                 <XIcon size={24} color={getThemeColors().text.primary} />
               ) : index === currentResult.answer_index &&
                 index === currentResult.correct_answer_index ? (

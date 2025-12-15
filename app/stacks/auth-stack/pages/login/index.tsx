@@ -6,6 +6,7 @@ import Input from "@/components/TextInput";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
+import Constants from "expo-constants";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { LockIcon, LogIn, MailIcon } from "lucide-react-native";
@@ -34,7 +35,7 @@ export default function LoginPage({
   const [loading, setLoading] = useState(false);
   const [resetPasswordLoading, setResetPasswordLoading] = useState(false);
 
-  const { setUser, setIsCompleteProfile, setProfile, deviceId, setIsTester } =
+  const { setUser, setIsCompleteProfile, setProfile, deviceId, setIsTester, setPhone } =
     useStore();
 
   const validateForm = () => {
@@ -160,9 +161,11 @@ export default function LoginPage({
         }
 
         // Bind to current device and clear cooldown
+        const appVersion = Constants.expoConfig?.version || "unknown";
+        console.log('appVersion', appVersion);
         const { error: updateError, data: updatedProfile } = await supabase
           .from("profiles")
-          .update({ device_id: deviceId, cooldown: null })
+          .update({ device_id: deviceId, cooldown: null, app_version: appVersion })
           .eq("id", data.user.id)
           .select("*")
           .single();
@@ -184,9 +187,9 @@ export default function LoginPage({
         };
 
         setUser(data.user);
+        setPhone(data.user.user_metadata.phone)
         setProfile(normalizedProfile);
         setIsTester(normalizedProfile.is_tester);
-        setIsCompleteProfile(Boolean(normalizedProfile.username));
         router.replace("/stacks/main-stack");
         setLoading(false);
         return;
@@ -283,9 +286,11 @@ export default function LoginPage({
       }
 
       // Bind to current device and clear cooldown
+      const appVersion = Constants.expoConfig?.version || "unknown";
+      console.log('appVersion', appVersion);
       const { error: updateError, data: updatedProfile } = await supabase
         .from("profiles")
-        .update({ device_id: deviceId, cooldown: null })
+        .update({ device_id: deviceId, cooldown: null, app_version: appVersion })
         .eq("id", data.user.id)
         .select("*")
         .single();
@@ -305,6 +310,7 @@ export default function LoginPage({
         ...profileData,
         device_id: deviceId,
         cooldown: null,
+        app_version: appVersion,
       };
 
       setUser(data.user);
@@ -442,7 +448,7 @@ export default function LoginPage({
                 start={{ x: 0.5, y: 0 }}
                 style={{ flex: 1, position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: 0.5 }}
               />
-              <CText className="text-secondary text-center mx-xl text-xl font-normal">
+              <CText className="text-text-primary text-center mx-xl text-xl font-normal">
                 مرحبا بعودتك.
               </CText>
               <CText className="text-primary-800 text-2xl font-fsalbert-bold">

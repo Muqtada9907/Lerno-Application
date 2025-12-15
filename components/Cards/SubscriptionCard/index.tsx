@@ -38,6 +38,7 @@ export default function SubscriptionCard({ subs }: any) {
       image={Course?.thumbnail}
       title={Course?.title}
       category={Course?.category}
+      type={Course?.type}
       loading={Loading}
     />
   );

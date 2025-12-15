@@ -50,11 +50,12 @@ export default function CText({
   children,
   className,
   style,
+  ...props
 }: {
   children?: React.ReactNode;
   className?: string;
   style?: StyleProp<TextStyle>;
-}) {
+} & React.ComponentProps<typeof Text>) {
   const presetIndex = useStore((state) => state.fontSizePreset);
   const scale = getScaleForPreset(presetIndex);
   const { fontSize, filteredClassName } = stripAndExtractFontSize(className, scale);
@@ -64,7 +65,7 @@ export default function CText({
     : style;
 
   return (
-    <Text className={`font-fsalbert ${filteredClassName}`} style={mergedStyle}>
+    <Text className={`font-fsalbert ${filteredClassName}`} style={mergedStyle} {...props}>
       {children}
     </Text>
   );

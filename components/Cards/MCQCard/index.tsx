@@ -35,7 +35,7 @@ export default function MCQCard({
           MCQs: questionsArray,
         });
       }}
-      className="bg-background-secondary gap-md rounded-lg p-4 flex-row-reverse items-start justify-between"
+      className="bg-background-secondary mb-sm gap-md rounded-lg p-4 flex-row-reverse items-start justify-between"
     >
       <View className="items-center gap-sm">
         <CircleQuestionMark size={16} color={getThemeColors().text.primary} />

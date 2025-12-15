@@ -2,6 +2,7 @@ import HomeStack from "@/app/stacks/main-stack/pages/home";
 import MyCourses from "@/app/stacks/main-stack/pages/my-courses";
 import ProfileStack from "@/app/stacks/main-stack/pages/profile";
 import MainStackTabBar from "@/components/BottomTabBar/MainStackTabBar";
+import BackHeader from "@/components/headers/BackHeader";
 import { useNotify } from "@/components/Notifys";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
@@ -12,7 +13,9 @@ import { useEffect, useState } from "react";
 import CoursePage from "./pages/course-page";
 import MCQBankPage from "./pages/MCQ-bank";
 import MCQPage from "./pages/MCQ-page";
+import PDFReader from "./pages/PDFReader";
 import WatchPage from "./pages/watch";
+import Welcome from "./pages/Welcome";
 
 export type MainStackParamList = {
   MainTabs: undefined;
@@ -23,6 +26,8 @@ export type MainStackParamList = {
   CoursePage: { id: string };
   WatchPage: { id: string; course?: string };
   MCQPage: { MCQ: any; MCQs: any; step?: number };
+  Welcome: undefined;
+  PDFReader: { resource_id: string };
 };
 
 const Tab = createBottomTabNavigator<Omit<MainStackParamList, "CoursePage">>();
@@ -82,6 +87,7 @@ function MainTabs() {
 
 function MainStack() {
   const themeName = useStore((state) => state.theme);
+  const { profile, phone } = useStore();
   const { notify, removeItem } = useNotify();
   const [connected, setConnected] = useState(false);
 
@@ -111,12 +117,6 @@ function MainStack() {
         with_timeout: false,
       });
     } else {
-      notify({
-        id: Date.now(),
-        title: "استعدت اتصالك",
-        type: "success",
-        with_timeout: true,
-      });
       removeItem(0);
     }
   }, [connected, notify, removeItem]);
@@ -124,7 +124,16 @@ function MainStack() {
   return (
     <Stack.Navigator
       key={`stack-${themeName}`}
-      initialRouteName="MainTabs"
+      initialRouteName={
+        profile?.username === null ||
+          profile?.username === "" ||
+          phone === null ||
+          phone === "" ||
+          profile?.avatar_url === null ||
+          profile?.avatar_url === ""
+          ? "Welcome"
+          : "MainTabs"
+      }
       screenOptions={() => ({
         contentStyle: {
           backgroundColor: getThemeColors().background.primary,
@@ -135,6 +144,8 @@ function MainStack() {
         headerTitleStyle: {
           color: getThemeColors().text.primary,
         },
+        animationMatchesGesture: true,
+        animation: "slide_from_left",
       })}
     >
       <Stack.Screen
@@ -158,6 +169,14 @@ function MainStack() {
         }}
       />
       <Stack.Screen
+        name="PDFReader"
+        component={PDFReader}
+        options={{
+          headerTitle: "",
+          header: () => <BackHeader title="قارئ الملفات" />
+        }}
+      />
+      <Stack.Screen
         name="MCQPage"
         component={MCQPage}
         options={{
@@ -165,6 +184,14 @@ function MainStack() {
           headerBackTitle: "اجابة على الاختبار",
           headerShown: false,
           presentation: "modal",
+        }}
+      />
+      <Stack.Screen
+        name="Welcome"
+        component={Welcome}
+        options={{
+          headerTitle: "",
+          headerShown: false,
           gestureEnabled: false,
         }}
       />
