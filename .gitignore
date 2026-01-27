@@ -44,6 +44,3 @@ app-example
 
 # Example for using Yarn (ignoring npm lock file)
 package-lock.json
-
-# Example for using npm (ignoring Yarn lock file)
-yarn.lock
