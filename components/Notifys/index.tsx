@@ -10,7 +10,18 @@ import {
 } from "lucide-react-native";
 import { createContext, ReactNode, useCallback, useContext, useState } from "react";
 import { Platform, TouchableOpacity, View } from "react-native";
-import Animated, { FadeInUp, FadeOutUp, Layout, SlideInDown, SlideOutDown } from "react-native-reanimated";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Animated, {
+  FadeInUp,
+  FadeOutUp,
+  Layout,
+  runOnJS,
+  SlideInDown,
+  SlideOutDown,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Button from "../Button";
 import CText from "../CustomTextCom";
@@ -33,10 +44,39 @@ interface NotifyContextType {
 
 const NotifyContext = createContext<NotifyContextType | undefined>(undefined);
 
+// No-op implementations for when provider is not available
+const noOpNotify = (props: itemProps) => {
+  if (__DEV__) {
+    console.warn("useNotify: NotifyProvider not available, notify call ignored");
+  }
+};
+const noOpConfirm = async (
+  props: Omit<itemProps, "type"> & { type?: itemProps["type"] }
+) => {
+  if (__DEV__) {
+    console.warn("useNotify: NotifyProvider not available, confirm call ignored");
+  }
+  return false;
+};
+const noOpRemoveItem = () => {
+  if (__DEV__) {
+    console.warn("useNotify: NotifyProvider not available, removeItem call ignored");
+  }
+};
+
+const defaultContext: NotifyContextType = {
+  notify: noOpNotify,
+  confirm: noOpConfirm,
+  removeItem: noOpRemoveItem,
+};
+
 export const useNotify = () => {
   const context = useContext(NotifyContext);
   if (!context) {
-    throw new Error("useNotify must be used within a NotifyProvider");
+    if (__DEV__) {
+      console.warn("useNotify: NotifyProvider not available, using no-op implementation");
+    }
+    return defaultContext;
   }
   return context;
 };
@@ -57,11 +97,9 @@ export const NotifyProvider = ({ children }: NotifyProviderProps) => {
 
   const notify = useCallback((props: itemProps) => {
     setItems((prevItems) => [props, ...prevItems]);
-    if (props.with_timeout) {
-      setTimeout(() => {
-        setItems((prevItems) => prevItems.filter((item) => item.id !== props.id));
-      }, 3000);
-    }
+    setTimeout(() => {
+      setItems((prevItems) => prevItems.filter((item) => item.id !== props.id));
+    }, 3000);
   }, []);
 
   const removeConfirmItem = useCallback((id: number) => {
@@ -106,6 +144,118 @@ export const NotifyProvider = ({ children }: NotifyProviderProps) => {
   );
 };
 
+const SWIPE_THRESHOLD = 60; // Minimum swipe distance to dismiss (reduced for easier dismissal)
+const DISMISS_DISTANCE = 200; // Distance to animate when dismissing (enough to go off screen)
+
+const SwipeableNotification = ({
+  item,
+  index,
+  removeItem,
+}: {
+  item: itemProps;
+  index: number;
+  removeItem: (id: number) => void;
+}) => {
+  const { theme } = useStore();
+  const translateY = useSharedValue(0);
+  const opacity = useSharedValue(1);
+
+  const handleRemove = useCallback(() => {
+    removeItem(item.id);
+  }, [item.id, removeItem]);
+
+  const panGesture = Gesture.Pan()
+    .activeOffsetY([-10, -1]) // Only allow upward swipes (negative Y)
+    .onUpdate((event) => {
+      // Only allow swiping up (negative translationY), clamp downward swipes to 0
+      translateY.value = Math.min(event.translationY, 0);
+      // Reduce opacity as user swipes up
+      const progress = Math.min(Math.abs(translateY.value) / SWIPE_THRESHOLD, 1);
+      opacity.value = 1 - progress * 0.5;
+    })
+    .onEnd((event) => {
+      // Only dismiss if swiping up (negative translationY) and beyond threshold
+      const shouldDismiss = event.translationY < -SWIPE_THRESHOLD;
+
+      if (shouldDismiss) {
+        // Animate out upward and remove (use smaller distance to avoid overflow)
+        translateY.value = withSpring(
+          -DISMISS_DISTANCE,
+          {
+            damping: 1000,
+            stiffness: 1000,
+          },
+          () => {
+            runOnJS(handleRemove)();
+          }
+        );
+        opacity.value = withSpring(0);
+      } else {
+        // Spring back to original position
+        translateY.value = withSpring(0, {
+          damping: 1000,
+          stiffness: 1000,
+        });
+        opacity.value = withSpring(1);
+      }
+    });
+
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ translateY: translateY.value }],
+      opacity: opacity.value,
+    };
+  });
+
+  return (
+    <GestureDetector gesture={panGesture}>
+      <Animated.View
+        entering={FadeInUp.delay(index * 100)
+          .springify()
+          .damping(75)}
+        exiting={FadeOutUp.springify().damping(75)}
+        layout={Layout.springify().damping(75)}
+        style={[
+          {
+            backgroundColor: Platform.OS === "android" ? getThemeColors().background.secondary : "transparent",
+          },
+          animatedStyle,
+        ]}
+        className="rounded-lg mx-md p-md flex-row-reverse items-center gap-md relative overflow-hidden"
+      >
+        <BlurView
+          intensity={50}
+          tint={theme === "light" ? "light" : "dark"}
+          className="absolute top-0 left-0 right-0 bottom-0"
+        ></BlurView>
+
+        {item.type === "error" ? (
+          <CircleX color={getThemeColors().error} />
+        ) : item.type === "success" ? (
+          <CheckCircle color={getThemeColors().success} />
+        ) : item.type === "warning" ? (
+          <TriangleAlert color={getThemeColors().warning} />
+        ) : (
+          <Info color={getThemeColors().text.primary} />
+        )}
+        <CText
+          style={{ color: getThemeColors().text.primary }}
+          className="text-right flex-1"
+        >
+          {item.title}
+        </CText>
+        <TouchableOpacity
+          onPress={() => {
+            removeItem(item.id);
+          }}
+        >
+          <XIcon color={getThemeColors().text.primary} />
+        </TouchableOpacity>
+      </Animated.View>
+    </GestureDetector>
+  );
+};
+
 const Notifys = ({
   items,
   removeItem,
@@ -113,52 +263,16 @@ const Notifys = ({
   items: itemProps[];
   removeItem: (id: number) => void;
 }) => {
-  const { theme } = useStore();
   return (
     <SafeAreaView className="absolute w-full" edges={["top"]}>
       <View className="w-full gap-sm">
         {items.slice(0, 2).map((item, index) => (
-          <Animated.View
+          <SwipeableNotification
             key={`${item.id}-${index}`}
-            entering={FadeInUp.delay(index * 100)
-              .springify()
-              .damping(75)}
-            exiting={FadeOutUp.springify().damping(75)}
-            layout={Layout.springify().damping(75)}
-            style={{
-              backgroundColor: Platform.OS === "android" ? getThemeColors().background.secondary : "transparent",
-            }}
-            className="rounded-lg mx-md p-md flex-row-reverse items-center gap-md relative overflow-hidden"
-          >
-            <BlurView
-              intensity={50}
-              tint={theme === "light" ? "light" : "dark"}
-              className="absolute top-0 left-0 right-0 bottom-0"
-            ></BlurView>
-
-            {item.type === "error" ? (
-              <CircleX color={getThemeColors().error} />
-            ) : item.type === "success" ? (
-              <CheckCircle color={getThemeColors().success} />
-            ) : item.type === "warning" ? (
-              <TriangleAlert color={getThemeColors().warning} />
-            ) : (
-              <Info color={getThemeColors().text.primary} />
-            )}
-            <CText
-              style={{ color: getThemeColors().text.primary }}
-              className="text-right flex-1"
-            >
-              {item.title}
-            </CText>
-            <TouchableOpacity
-              onPress={() => {
-                removeItem(item.id);
-              }}
-            >
-              <XIcon color={getThemeColors().text.primary} />
-            </TouchableOpacity>
-          </Animated.View>
+            item={item}
+            index={index}
+            removeItem={removeItem}
+          />
         ))}
         {items.length > 2 && (
           <Animated.View

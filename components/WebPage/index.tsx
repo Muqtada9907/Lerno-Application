@@ -10,15 +10,21 @@ export default function WebPage({
   visible,
   setVisible,
   title,
+  children,
+  className,
+  titleClassName,
 }: {
-  url: string;
+  url?: string;
   visible: boolean;
   setVisible: (visible: boolean) => void;
   title: string;
+  children?: React.ReactNode;
+  className?: string;
+  titleClassName?: string;
 }) {
   return (
     <Modal presentationStyle="pageSheet" animationType="slide" visible={visible} onRequestClose={() => setVisible(false)}>
-      <SafeAreaView edges={["top"]} className="flex-1">
+      <SafeAreaView edges={["top"]} className={`flex-1 ${className}`}>
         <View className="flex-row-reverse w-full items-center">
           <TouchableOpacity
             onPress={() => setVisible(false)}
@@ -27,11 +33,13 @@ export default function WebPage({
             <CText className="text-text-primary">خروج</CText>
             <X size={24} color={getThemeColors().text.primary} />
           </TouchableOpacity>
-          <CText className="text-text-primary text-base font-semibold">{title}</CText>
+          <CText className={`text-text-primary text-base font-semibold ${titleClassName}`}>{title}</CText>
         </View>
-        <View className="flex-1 h-full w-full">
-          <WebView source={{ uri: url }} />
-        </View>
+        {children ? children : (
+          <View className="flex-1 h-full w-full">
+            <WebView source={{ uri: url || "" }} />
+          </View>
+        )}
       </SafeAreaView>
     </Modal>
   );

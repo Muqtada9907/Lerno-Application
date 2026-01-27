@@ -1,3 +1,4 @@
+import { FaceBookIcon, InstagramIcon, TelegramIcon } from "@/assets/custom-icons";
 import CText from "@/components/CustomTextCom";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
 import Input from "@/components/TextInput";
@@ -31,6 +32,7 @@ import {
   ActivityIndicator,
   Dimensions,
   Keyboard,
+  Linking,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
@@ -287,6 +289,7 @@ function DisplayNameChangeModal({
       const { data, error } = await supabase.auth.updateUser({
         data: {
           display_name: displayName,
+          name: displayName,
         },
       });
 
@@ -1040,7 +1043,7 @@ export default function EditProfile() {
             }}
           />
           <CText className="text-white text-2xl text-right font-fsalbert-bold mx-md">
-            {user?.user_metadata.display_name}
+            {user?.user_metadata.display_name || user?.user_metadata.name}
           </CText>
 
           <CText className="text-white text-lg text-right font-fsalbert-regular mx-md">
@@ -1106,12 +1109,12 @@ export default function EditProfile() {
             onPress: () => { },
             leftContent: (
               <CText className="text-text-primary text-sm font-fsalbert-light">
-                {user?.user_metadata.display_name}
+                {user?.user_metadata.display_name || user?.user_metadata.name}
               </CText>
             ),
             modal: (
               <DisplayNameChangeModal
-                oldDisplayName={user?.user_metadata.display_name || ""}
+                oldDisplayName={user?.user_metadata.display_name || user?.user_metadata.name || ""}
                 userId={user?.id || ""}
               />
             ),
@@ -1180,6 +1183,17 @@ export default function EditProfile() {
           },
         ]}
       />
+      <View className="flex-row justify-center items-center">
+        <TouchableOpacity className="p-sm rounded-lg" onPress={() => Linking.openURL("https://www.instagram.com/lerno.iq?")}>
+          <InstagramIcon color={getThemeColors().text.primary} size={24} />
+        </TouchableOpacity>
+        <TouchableOpacity className="p-sm rounded-lg" onPress={() => Linking.openURL("https://www.facebook.com/share/1GcpsD2Uwm/?mibextid=wwXIfr")}>
+          <FaceBookIcon color={getThemeColors().text.primary} size={24} />
+        </TouchableOpacity>
+        <TouchableOpacity className="p-sm rounded-lg" onPress={() => Linking.openURL("https://t.me/@Lerno_regs")}>
+          <TelegramIcon color={getThemeColors().text.primary} size={24} />
+        </TouchableOpacity>
+      </View>
       <CText className="text-text-primary text-sm text-center font-fsalbert-light mx-md mb-3xl">
         الاصدار {Constants.expoConfig?.version}
       </CText>

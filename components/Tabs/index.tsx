@@ -3,6 +3,8 @@ import { getThemeColors } from "@/theme";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Dimensions,
+  Platform,
   ScrollView,
   TouchableOpacity,
   View
@@ -27,6 +29,8 @@ interface TabsProps {
 
 export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
   const [previousTab, setPreviousTab] = useState(activeTab);
+  const { width: screenWidth } = Dimensions.get("window");
+  const isPad = Platform.OS === "ios" && Platform.isPad;
   
   // Calculate direction immediately during render
   const isMovingForward = activeTab > previousTab;
@@ -47,21 +51,27 @@ export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        className="mx-sm overflow-visible"
-        contentContainerStyle={{ flexDirection: "row" }}
+        className="overflow-visible"
+        contentContainerStyle={{ 
+          flexDirection: "row",
+        }}
         style={{ direction: "rtl" }}
       >
         {tabs.map((tab, index) => (
           <TouchableOpacity key={index} onPress={() => handleTabChange(index)}>
             <View
-              className={`flex-row items-center justify-center gap-sm py-sm px-8 ${
+              className={`flex-row items-center justify-center gap-sm ${
                 activeTab === index
                   ? "border-b-2 border-secondary"
                   : "border-b-2 border-background-secondary"
               }`}
+              style={{ 
+                paddingVertical: isPad ? 16 : 12,
+                paddingHorizontal: isPad ? 24 : 32,
+              }}
             >
               {tab.icon}
-              <CText className="text-text-primary font-semibold text-lg">
+              <CText className="font-fsalbert-bold" style={{ fontSize: isPad ? 18 : 16, color: activeTab === index ? getThemeColors().secondary : getThemeColors().text.primary }}>
                 {tab.label}
               </CText>
             </View>

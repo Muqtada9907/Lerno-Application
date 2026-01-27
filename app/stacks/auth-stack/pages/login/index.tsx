@@ -8,9 +8,9 @@ import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import Constants from "expo-constants";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { LockIcon, LogIn, MailIcon } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Keyboard,
@@ -19,6 +19,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from "react-native";
+import { OneSignal } from "react-native-onesignal";
 
 type NavigationProp = {
   navigate: (screen: string, params?: any) => void;
@@ -34,9 +35,35 @@ export default function LoginPage({
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [resetPasswordLoading, setResetPasswordLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const pathname = usePathname();
+  const oneSignal_id = OneSignal.User.getOnesignalId();
+  const {
+    setUser,
+    setIsCompleteProfile,
+    setProfile,
+    deviceId,
+    setIsTester,
+    setPhone,
+    user,
+    isVerified,
+  } = useStore();
 
-  const { setUser, setIsCompleteProfile, setProfile, deviceId, setIsTester, setPhone } =
-    useStore();
+  // Clear loading when user is successfully authenticated and verified
+  useEffect(() => {
+    if (user && isVerified && googleLoading) {
+      console.log("✅ Clearing Google loading state - user authenticated");
+      setGoogleLoading(false);
+    }
+  }, [user, isVerified, googleLoading]);
+
+  // Clear loading if we navigate away from login page
+  useEffect(() => {
+    if (!pathname?.includes("login") && googleLoading) {
+      console.log("✅ Clearing Google loading state - navigated away");
+      setGoogleLoading(false);
+    }
+  }, [pathname, googleLoading]);
 
   const validateForm = () => {
     if (!email.trim()) {
@@ -162,10 +189,15 @@ export default function LoginPage({
 
         // Bind to current device and clear cooldown
         const appVersion = Constants.expoConfig?.version || "unknown";
-        console.log('appVersion', appVersion);
+        console.log("appVersion", appVersion);
         const { error: updateError, data: updatedProfile } = await supabase
           .from("profiles")
-          .update({ device_id: deviceId, cooldown: null, app_version: appVersion })
+          .update({
+            device_id: deviceId,
+            cooldown: null,
+            app_version: appVersion,
+            oneSignal_id: oneSignal_id,
+          })
           .eq("id", data.user.id)
           .select("*")
           .single();
@@ -187,7 +219,7 @@ export default function LoginPage({
         };
 
         setUser(data.user);
-        setPhone(data.user.user_metadata.phone)
+        setPhone(data.user.user_metadata.phone);
         setProfile(normalizedProfile);
         setIsTester(normalizedProfile.is_tester);
         router.replace("/stacks/main-stack");
@@ -287,10 +319,15 @@ export default function LoginPage({
 
       // Bind to current device and clear cooldown
       const appVersion = Constants.expoConfig?.version || "unknown";
-      console.log('appVersion', appVersion);
+      console.log("appVersion", appVersion);
       const { error: updateError, data: updatedProfile } = await supabase
         .from("profiles")
-        .update({ device_id: deviceId, cooldown: null, app_version: appVersion })
+        .update({
+          device_id: deviceId,
+          cooldown: null,
+          app_version: appVersion,
+          oneSignal_id: oneSignal_id,
+        })
         .eq("id", data.user.id)
         .select("*")
         .single();
@@ -311,6 +348,7 @@ export default function LoginPage({
         device_id: deviceId,
         cooldown: null,
         app_version: appVersion,
+        oneSignal_id: oneSignal_id,
       };
 
       setUser(data.user);
@@ -330,72 +368,6 @@ export default function LoginPage({
       setLoading(false);
     }
   }
-
-  // async function signInWithEmail() {
-
-  //   if (!validateForm()) return;
-
-  //   setLoading(true);
-
-  //   try {
-  //     const { error, data } = await supabase.auth.signInWithPassword({
-  //       email: email.trim().toLowerCase(),
-  //       password: password,
-  //     });
-
-  //     if (error) {
-  //       notify({
-  //         id: Date.now(),
-  //         title: getLocalizedError(error),
-  //         type: "error"
-  //       });
-  //       setLoading(false);
-  //       return;
-  //     }
-
-  //     if (!data.user) {
-  //       notify({
-  //         id: Date.now(),
-  //         title: "فشل في تسجيل الدخول",
-  //         type: "error"
-  //       });
-  //       setLoading(false);
-  //       return;
-  //     }
-
-  //     const { data: profileData, error: profileError } = await supabase
-  //       .from("profiles")
-  //       .select("*")
-  //       .eq("id", data.user.id)
-  //       .single();
-
-  //     if (profileError || !profileData) {
-  //       notify({
-  //         id: Date.now(),
-  //         title: "فشل في جلب بيانات الحساب",
-  //         type: "error"
-  //       });
-  //       setLoading(false);
-  //       return;
-  //     }
-
-  //     setUser(data.user);
-  //     setProfile(profileData);
-  //     setIsTester(profileData.is_tester);
-  //     setIsCompleteProfile(true);
-  //     router.replace("/stacks/main-stack");
-
-  //   } catch (error) {
-  //     console.error("Login error:", error);
-  //     notify({
-  //       id: Date.now(),
-  //       title: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى",
-  //       type: "error"
-  //     });
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // }
 
   const forgotPassword = async () => {
     setResetPasswordLoading(true);
@@ -446,7 +418,15 @@ export default function LoginPage({
               <LinearGradient
                 colors={[getThemeColors().primary[800], "transparent"]}
                 start={{ x: 0.5, y: 0 }}
-                style={{ flex: 1, position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: 0.5 }}
+                style={{
+                  flex: 1,
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  opacity: 0.5,
+                }}
               />
               <CText className="text-text-primary text-center mx-xl text-xl font-normal">
                 مرحبا بعودتك.

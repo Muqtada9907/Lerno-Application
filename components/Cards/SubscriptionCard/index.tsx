@@ -2,7 +2,7 @@ import { supabase } from "@/hooks/supabase";
 import { useEffect, useState } from "react";
 import Card from "../CourseCard";
 
-export default function SubscriptionCard({ subs }: any) {
+export default function SubscriptionCard({ subs, className }: any) {
   const [Course, setCourse] = useState<any>();
   const [Loading, setLoading] = useState(false);
 
@@ -40,6 +40,7 @@ export default function SubscriptionCard({ subs }: any) {
       category={Course?.category}
       type={Course?.type}
       loading={Loading}
+      className={className}
     />
   );
 }

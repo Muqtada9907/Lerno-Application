@@ -14,7 +14,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 type ButtonProps = {
-  title: string;
+  title?: string;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   onPress?: (event: GestureResponderEvent) => void;
@@ -114,12 +114,14 @@ export default function Button({
             />
           )}
           {leftIcon && leftIcon}
+          {title && (
           <CText 
             className={["font-semibold", textClassName].join(" ")}
             style={{ color: contentColor }}
           >
             {title}
           </CText>
+          )}
           {rightIcon && rightIcon}
           {children && children}
         </View>

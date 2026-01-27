@@ -1,7 +1,7 @@
 import { getThemeColors } from "@/theme";
 import { Image } from "expo-image";
-import { useEffect, useRef, useState } from "react";
-import { Dimensions, FlatList, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Dimensions, FlatList, Platform, View } from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -18,8 +18,14 @@ function Carousel({ content, loading }: { content: string[]; loading: boolean })
   const progress = useSharedValue(1);
 
   const { width: screenWidth } = Dimensions.get("window");
-  const ITEM_GAP = 16;
-  const ITEM_WIDTH = screenWidth - 32;
+  const isPad = Platform.OS === "ios" && Platform.isPad;
+  
+  // For iPad: use max width of 700px, otherwise use full width minus padding
+  const MAX_ITEM_WIDTH = 700;
+  const ITEM_GAP = isPad ? 24 : 16;
+  const ITEM_WIDTH = isPad 
+    ? Math.min(MAX_ITEM_WIDTH, screenWidth - 64) 
+    : screenWidth - 32;
   const SNAP_INTERVAL = ITEM_WIDTH + ITEM_GAP;
 
   const onScroll = (event: any) => {
@@ -51,19 +57,19 @@ function Carousel({ content, loading }: { content: string[]; loading: boolean })
     }
   };
 
-  const scrollToIndex = (index: number) => {
+  const scrollToIndex = useCallback((index: number) => {
     flatListRef.current?.scrollToIndex({
       index,
       animated: true,
     });
     setActiveIndex(index);
-  };
+  }, []);
 
-  const goToNext = () => {
+  const goToNext = useCallback(() => {
     if (loading || !content || content.length <= 1) return;
     const nextIndex = (activeIndex + 1) % content.length;
     scrollToIndex(nextIndex);
-  };
+  }, [loading, content, activeIndex, scrollToIndex]);
 
   useEffect(() => {
     if (loading || isInteracting || !content || content.length === 0) {
@@ -82,9 +88,14 @@ function Carousel({ content, loading }: { content: string[]; loading: boolean })
     return () => {
       cancelAnimation(progress);
     }
-  }, [activeIndex, isInteracting, loading, content]);
+  }, [activeIndex, isInteracting, loading, content, goToNext, progress]);
 
   const ItemSeparator = () => <View style={{ width: ITEM_GAP }} />;
+
+  // Calculate padding to center content on iPad
+  const horizontalPadding = isPad 
+    ? Math.max(ITEM_GAP, (screenWidth - ITEM_WIDTH) / 2)
+    : ITEM_GAP;
 
   return (
     <View className="relative">
@@ -120,7 +131,7 @@ function Carousel({ content, loading }: { content: string[]; loading: boolean })
         snapToAlignment="start"
         contentContainerStyle={{
           overflow: "visible",
-          paddingHorizontal: ITEM_GAP,
+          paddingHorizontal: horizontalPadding,
         }}
         decelerationRate="fast"
         disableIntervalMomentum

@@ -9,6 +9,8 @@ import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Modal, Platform, View } from "react-native";
+import { LogLevel, OneSignal } from "react-native-onesignal";
+import NetInfo from "@react-native-community/netinfo";
 
 const DEFAULT_STORE_URLS = {
   android:
@@ -39,6 +41,12 @@ export default function Index() {
 
   const currentVersion = Constants.expoConfig?.version || "1.0.0";
 
+  useEffect(() => {
+    OneSignal.Debug.setLogLevel(LogLevel.Verbose);
+    OneSignal.initialize("749469f4-58bc-48ed-8c8f-0146993acab6");
+    OneSignal.Notifications.requestPermission(false);
+  }, []);
+
   const routeHref = useMemo(() => {
     if (user && isVerified) return "/stacks/main-stack";
     return "/stacks/auth-stack";
@@ -47,6 +55,18 @@ export default function Index() {
   useEffect(() => {
     const checkForUpdates = async () => {
       try {
+        // Check network connectivity first
+        const netInfoState = await NetInfo.fetch();
+        const isConnected = netInfoState.isConnected;
+        const isInternetReachable = netInfoState.isInternetReachable;
+
+        // If device has no internet or WiFi but internet is not reachable, skip update check
+        if (!isConnected || (netInfoState.type === "wifi" && !isInternetReachable)) {
+          console.log("Device is offline - skipping update check");
+          setUpdateCheckComplete(true);
+          return;
+        }
+
         const { data, error } = await supabase
           .from("updates")
           .select("*")

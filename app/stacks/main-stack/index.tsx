@@ -10,9 +10,11 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import * as Network from "expo-network";
 import { useEffect, useState } from "react";
+import { OneSignal } from "react-native-onesignal";
 import CoursePage from "./pages/course-page";
 import MCQBankPage from "./pages/MCQ-bank";
 import MCQPage from "./pages/MCQ-page";
+import Notifications from "./pages/notifications";
 import PDFReader from "./pages/PDFReader";
 import WatchPage from "./pages/watch";
 import Welcome from "./pages/Welcome";
@@ -25,9 +27,10 @@ export type MainStackParamList = {
   Profile: undefined;
   CoursePage: { id: string };
   WatchPage: { id: string; course?: string };
-  MCQPage: { MCQ: any; MCQs: any; step?: number };
+  MCQPage: { MCQ: any };
   Welcome: undefined;
   PDFReader: { resource_id: string };
+  Notifications: undefined;
 };
 
 const Tab = createBottomTabNavigator<Omit<MainStackParamList, "CoursePage">>();
@@ -92,6 +95,10 @@ function MainStack() {
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
+    OneSignal.User.addEmail(profile?.email);
+  }, []);
+
+  useEffect(() => {
     const checkNetworkStatus = async () => {
       try {
         const networkState = await Network.getNetworkStateAsync();
@@ -126,11 +133,11 @@ function MainStack() {
       key={`stack-${themeName}`}
       initialRouteName={
         profile?.username === null ||
-          profile?.username === "" ||
-          phone === null ||
-          phone === "" ||
-          profile?.avatar_url === null ||
-          profile?.avatar_url === ""
+        profile?.username === "" ||
+        phone === null ||
+        phone === "" ||
+        profile?.avatar_url === null ||
+        profile?.avatar_url === ""
           ? "Welcome"
           : "MainTabs"
       }
@@ -173,7 +180,7 @@ function MainStack() {
         component={PDFReader}
         options={{
           headerTitle: "",
-          header: () => <BackHeader title="قارئ الملفات" />
+          header: () => <BackHeader title="قارئ الملفات" />,
         }}
       />
       <Stack.Screen
@@ -193,6 +200,15 @@ function MainStack() {
           headerTitle: "",
           headerShown: false,
           gestureEnabled: false,
+        }}
+      />
+      <Stack.Screen
+        name="Notifications"
+        component={Notifications}
+        options={{
+          headerTitle: "",
+          header: () => <BackHeader title="الاشعارات" />,
+          headerShown: true,
         }}
       />
     </Stack.Navigator>

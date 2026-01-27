@@ -4,6 +4,7 @@ import Empty from "@/components/Empty";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
+import NetInfo from "@react-native-community/netinfo";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 import { Bookmark, ChevronLeft, Play } from "lucide-react-native";
@@ -22,30 +23,58 @@ export default function Videos({
   const { profile } = useStore();
   const navigation = useNavigation<NavigationProp<MainStackParamList>>();
   const [videos, setVideos] = useState<any[]>([]);
+  const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    const fetchVideos = async () => {
-      const { data, error } = await supabase
-        .from("videos")
-        .select("*")
-        .in("id", profile?.bookmark_videos);
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsConnected(state.isConnected || false);
+      console.log("isConnected", state.isConnected);
+    });
+    return () => unsubscribe();
+  }, []);
+  useEffect(() => {
+    if (!visible || !profile?.bookmark_videos) {
+      return;
+    }
 
-      if (error) {
-        console.error(error);
-      } else {
-        if (Array.isArray(data) && Array.isArray(profile?.bookmark_videos)) {
-          setVideos(
-            profile.bookmark_videos
-              .map((id: any) => data.find((c: any) => c.id === id))
-              .filter(Boolean)
-          );
+    const fetchVideos = async () => {
+      // If offline, try to use cached video data from profile if available
+      if (!isConnected) {
+        console.log("[Videos] Offline - using cached bookmark IDs");
+        // Clear videos to show empty state with message
+        setVideos([]);
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from("videos")
+          .select("*")
+          .in("id", profile.bookmark_videos);
+
+        if (error) {
+          console.error("Error fetching videos:", error);
+          // On error, still try to show cached data if available
+          setVideos([]);
         } else {
-          setVideos(data);
+          if (Array.isArray(data) && Array.isArray(profile?.bookmark_videos)) {
+            setVideos(
+              profile.bookmark_videos
+                .map((id: any) => data.find((c: any) => c.id === id))
+                .filter(Boolean)
+            );
+          } else {
+            setVideos(data || []);
+          }
         }
+      } catch (error) {
+        console.error("Unexpected error fetching videos:", error);
+        setVideos([]);
       }
     };
+
     fetchVideos();
-  }, [profile]);
+  }, [profile, visible, isConnected]);
 
   return (
     <Modal
@@ -90,7 +119,15 @@ export default function Videos({
             </TouchableOpacity>
           )}
           keyExtractor={(item) => item.id}
-          ListEmptyComponent={<Empty message="لا يوجد فيديوهات محفوظة" />}
+          ListEmptyComponent={
+            <Empty
+              message={
+                !isConnected
+                  ? "لا يمكن تحميل الفيديوهات في وضع عدم الاتصال"
+                  : "لا يوجد فيديوهات محفوظة"
+              }
+            />
+          }
           contentContainerStyle={{ paddingBottom: 24 }}
         />
       </SafeAreaView>

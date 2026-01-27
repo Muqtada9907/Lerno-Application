@@ -2,7 +2,7 @@
   "expo": {
     "name": "ليرنو",
     "slug": "lerno",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "lerno",
@@ -13,13 +13,16 @@
       "bundleIdentifier": "com.anonymous.lerno.academy",
       "infoPlist": {
         "CFBundleDevelopmentRegion": "en",
-        "CFBundleLocalizations": [
-          "en",
-          "en",
-          "en",
-          "en"
-        ],
-        "ITSAppUsesNonExemptEncryption": false
+        "CFBundleLocalizations": ["en", "en", "en", "en"],
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleURLTypes": [
+          {
+            "CFBundleURLSchemes": [
+              "lerno",
+              "com.googleusercontent.apps.505540665138-e3ngknj66u18bgkv2difdavgg5o5cko0"
+            ]
+          }
+        ]
       }
     },
     "android": {
@@ -68,7 +71,13 @@
           ]
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.505540665138-e3ngknj66u18bgkv2difdavgg5o5cko0"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -92,4 +101,3 @@
     "owner": "muqtada_muhsin"
   }
 }
-

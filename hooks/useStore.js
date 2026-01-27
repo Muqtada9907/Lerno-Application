@@ -2,6 +2,32 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+// Create a storage adapter that explicitly implements the StateStorage interface
+const asyncStorageAdapter = {
+  getItem: async (name) => {
+    try {
+      return await AsyncStorage.getItem(name);
+    } catch (error) {
+      console.error("AsyncStorage getItem error:", error);
+      return null;
+    }
+  },
+  setItem: async (name, value) => {
+    try {
+      await AsyncStorage.setItem(name, value);
+    } catch (error) {
+      console.error("AsyncStorage setItem error:", error);
+    }
+  },
+  removeItem: async (name) => {
+    try {
+      await AsyncStorage.removeItem(name);
+    } catch (error) {
+      console.error("AsyncStorage removeItem error:", error);
+    }
+  },
+};
+
 let setStoreState;
 
 export const useStore = create(
@@ -20,6 +46,7 @@ export const useStore = create(
         isVerified: false,
         isCompleteProfile: false,
         isSessionReady: false,
+        holdAuthListener: false,
         theme: "light",
         winterTheme: true,
         seenTutorials: [],
@@ -28,6 +55,23 @@ export const useStore = create(
         welcomeStep: 0,
         dismissedUpdateVersion: null,
         _hasHydrated: false,
+        // Video download state
+        downloadingVideos: {}, // { videoId: { progress: number, status: string, error?: string } }
+        setDownloadingVideos: (downloadingVideos) => set({ downloadingVideos }),
+        updateDownloadProgress: (videoId, progress, status, error) => {
+          const state = get();
+          set({
+            downloadingVideos: {
+              ...state.downloadingVideos,
+              [videoId]: { progress, status, ...(error && { error }) },
+            },
+          });
+        },
+        removeDownloadingVideo: (videoId) => {
+          const state = get();
+          const { [videoId]: removed, ...rest } = state.downloadingVideos;
+          set({ downloadingVideos: rest });
+        },
         setHasHydrated: (state) => {
           set({ _hasHydrated: state });
         },
@@ -57,6 +101,7 @@ export const useStore = create(
         setIsVerified: (isVerified) => set({ isVerified }),
         setIsCompleteProfile: (isCompleteProfile) => set({ isCompleteProfile }),
         setSessionReady: (isSessionReady) => set({ isSessionReady }),
+        setHoldAuthListener: (holdAuthListener) => set({ holdAuthListener }),
         setTheme: (theme) => set({ theme }),
         setWinterTheme: (winterTheme) => set({ winterTheme }),
         setFontSizePreset: (presetIndex) =>
@@ -71,7 +116,7 @@ export const useStore = create(
     },
     {
       name: "lerno-app-state",
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => asyncStorageAdapter),
       partialize: (state) => ({
         isGuest: state.isGuest,
         type: state.type,
@@ -81,6 +126,7 @@ export const useStore = create(
         isTester: state.isTester,
         isVerified: state.isVerified,
         isCompleteProfile: state.isCompleteProfile,
+        holdAuthListener: state.holdAuthListener,
         theme: state.theme,
         winterTheme: state.winterTheme,
         fontSizePreset: state.fontSizePreset,
@@ -119,6 +165,6 @@ export const useStore = create(
           console.log("_hasHydrated set to true");
         };
       },
-    },
-  ),
+    }
+  )
 );

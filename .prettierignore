@@ -1,0 +1,15 @@
+node_modules
+.expo
+.expo-shared
+dist
+build
+*.log
+.cache
+.next
+out
+coverage
+.idea
+.vscode
+*.lock
+yarn.lock
+package-lock.json

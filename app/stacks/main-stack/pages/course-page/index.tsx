@@ -1,7 +1,12 @@
-import { Play, QuestionMarkIcon } from "@/assets/custom-icons";
-import Button from "@/components/Button";
+import {
+  Lerno,
+  Play,
+  QuestionMarkIcon,
+  TelegramIcon,
+} from "@/assets/custom-icons";
 import MCQCard from "@/components/Cards/MCQCard";
 import ResourceCard, { Resource } from "@/components/Cards/Resource_Card";
+import VideoCard from "@/components/Cards/VideoCard";
 import CircleProgress from "@/components/CircleProgress";
 import CText from "@/components/CustomTextCom";
 import Empty from "@/components/Empty";
@@ -17,6 +22,7 @@ import {
   useNavigation,
   useRoute,
 } from "@react-navigation/native";
+import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -24,24 +30,38 @@ import {
   Book,
   Bookmark,
   BookmarkCheck,
+  BookOpen,
   Brain,
+  Check,
   CheckCircle,
   CheckCircleIcon,
   ChevronLeft,
   ChevronRight,
   CircleQuestionMark,
   Compass,
+  Copy,
   Eye,
   Info,
   Link,
   ListVideo,
   Lock,
   Package,
-  Tag
+  Tag,
 } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, TouchableOpacity, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  ActivityIndicator,
+  Dimensions,
+  Linking,
+  Platform,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { MainStackParamList } from "../../index";
 
 // Type definitions
@@ -119,14 +139,21 @@ interface LoadingState {
 export default function CoursePage() {
   const route = useRoute();
   const { id } = route.params as { id: string };
+  const { width: screenWidth } = Dimensions.get("window");
+  const isPad = Platform.OS === "ios" && Platform.isPad;
+  const MAX_CONTENT_WIDTH = 1200;
+  const HORIZONTAL_PADDING = isPad ? 48 : 8;
+  const contentWidth = isPad
+    ? Math.min(MAX_CONTENT_WIDTH, screenWidth - HORIZONTAL_PADDING * 2)
+    : screenWidth;
+
   const [course, setCourse] = useState<Course | null>(null);
   const [plans, setPlans] = useState<ProcessedPlan[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
   const [webPageVisible, setWebPageVisible] = useState(false);
   const [chapters, setChapters] = useState<CourseChapter[]>([]);
   const [mcqRows, setMcqRows] = useState<MCQ[]>([]);
-  const [mcqsRows, setMcqsRows] = useState<MCQOption[]>([]);
-  const { profile, isTester, theme, setProfile } = useStore();
+  const { profile, isTester, setProfile } = useStore();
   const { notify } = useNotify();
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [videos, setVideos] = useState<Video[]>([]);
@@ -147,262 +174,456 @@ export default function CoursePage() {
   const tabs = [
     {
       label: "المحتوى",
-      icon: <Compass color={getThemeColors().text.primary} size={24} />,
+      icon: (
+        <Compass
+          color={
+            activeTab === 0
+              ? getThemeColors().secondary
+              : getThemeColors().text.primary
+          }
+          size={24}
+        />
+      ),
       loading: loading.chapters && loading.videos,
       content: (
-        <View className="mx-md pb-48 mt-md">
-          {chapters?.length === 0 && <Empty message="لا يوجد محتوى متاح" />}
-          {chapters?.map((chapter: CourseChapter) => (
-            <View key={chapter.id}>
-              <View className="flex-row items-center gap-sm mb-md">
-                <CText className="text-primary-800 flex-1 text-right text-lg font-fsalbert-bold">
-                  {chapter.title}
-                </CText>
-                <ListVideo size={32} color={getThemeColors().primary[800]} />
-              </View>
-
-              <View className="gap-sm">
-                {videos
-                  ?.filter((video: Video) => video.chapter === chapter.id)
-                  .map((video: Video) => (
-                    <View key={video.id} className="gap-sm">
-                      <TouchableOpacity
-                        className={`p-md rounded-lg flex-row items-center gap-sm ${profile?.views?.includes(video.id)
-                          ? "bg-green-100"
-                          : "bg-background-secondary"
-                          }`}
-                        onPress={() => {
-                          if (
-                            videoUrls?.find((v: any) => v.video_id === video.id)
-                              ?.video_id
-                          ) {
-                            navigation.navigate("WatchPage", {
-                              id: video.id,
-                              course: id,
-                            });
-                          } else {
-                            notify({
-                              id: Date.now(),
-                              title: "الفيديو غير متاح عليك الاشتراك للمشاهدة",
-                              type: "warning",
-                            });
-                          }
-                        }}
-                      >
-                        {videoUrls?.find((v: any) => v.video_id === video.id)
-                          ?.video_id ? (
-                          profile?.views?.includes(video.id) ? (
-                            <CheckCircleIcon
-                              size={24}
-                              color={getThemeColors().success}
-                            />
-                          ) : (
-                            <ChevronLeft
-                              size={24}
-                              color={getThemeColors().text.primary}
-                            />
-                          )
-                        ) : (
-                          <Lock
-                            color={getThemeColors().text.primary}
-                            size={24}
-                          />
-                        )}
-                        <CText
-                          className={`text-text-${profile?.views?.includes(video.id) ? "dark" : "primary"
-                            } flex-1 text-right text-md font-fsalbert`}
-                        >
-                          {video.title}
-                        </CText>
-                        <Play size={24} color={getThemeColors().text.dark} />
-                      </TouchableOpacity>
-                      {mcqRows
-                        ?.filter((m: any) => m.video_id === video.id)
-                        .map((m: any) => (
-                          <TouchableOpacity
-                            key={m.id}
-                            className="flex-row items-center gap-sm"
-                            onPress={() => {
-                              navigation.navigate("MCQPage", {
-                                MCQ: m,
-                                MCQs: mcqsRows.filter(
-                                  (mcq: any) => mcq.MCQ_id === m.id
-                                ),
-                              });
-                            }}
+        <View style={{ paddingHorizontal: HORIZONTAL_PADDING }}>
+          <View
+            className="pb-48 mt-md"
+            style={{
+              maxWidth: isPad ? contentWidth : undefined,
+              alignSelf: isPad ? "center" : undefined,
+              width: "100%",
+            }}
+          >
+            {chapters?.length === 0 && <Empty message="لا يوجد محتوى متاح" />}
+            {chapters?.map((chapter: CourseChapter) => {
+              const viewedVideoIds = new Set(profile?.views || []);
+              return (
+                <View key={chapter.id}>
+                  <View className="flex-row items-center gap-sm mt-md mb-sm bg-background-secondary p-sm rounded-lg">
+                    <CText
+                      className="text-primary-800 flex-1 text-right text-lg font-fsalbert-bold"
+                      style={{ fontSize: isPad ? 20 : 18 }}
+                    >
+                      {chapter.title}
+                    </CText>
+                    <ListVideo
+                      size={isPad ? 36 : 32}
+                      color={getThemeColors().primary[800]}
+                    />
+                  </View>
+                  <View className="gap-sm flex-1">
+                    {(() => {
+                      const chapterVideos =
+                        videos?.filter(
+                          (video: Video) => video.chapter === chapter.id
+                        ) || [];
+                      return chapterVideos.map(
+                        (video: Video, index: number) => (
+                          <View
+                            key={video.id}
+                            className="flex-row-reverse gap-sm"
                           >
-                            <View className="flex-row items-center gap-sm bg-background-secondary p-sm rounded-lg flex-1">
-                              <CText className="text-text-primary text-xs text-right font-fsalbert flex-1">
-                                {m.title}
-                              </CText>
-                              <QuestionMarkIcon
-                                size={24}
-                                color={getThemeColors().primary[800]}
-                              />
+                            <View className="flex-col items-center gap-sm">
+                              {index === 0 ? (
+                                <View className="flex-1" />
+                              ) : (
+                                <View
+                                  className={`flex-1 border-dashed border-l-[2px] border-${viewedVideoIds.has(video.id) ? "success" : "primary-500"}`}
+                                />
+                              )}
+                              {viewedVideoIds.has(video.id) ? (
+                                <View className="w-6 h-6 bg-success rounded-full items-center justify-center">
+                                  <Check
+                                    size={12}
+                                    color={getThemeColors().white}
+                                  />
+                                </View>
+                              ) : (
+                                <View className="w-6 h-6 bg-primary-500 rounded-full items-center justify-center">
+                                  <Play
+                                    size={12}
+                                    color={getThemeColors().white}
+                                  />
+                                </View>
+                              )}
+                              {index === chapterVideos.length - 1 ? (
+                                <View className="flex-1" />
+                              ) : (
+                                <View
+                                  className={`flex-1 border-dashed border-l-[2px] border-${viewedVideoIds.has(video.id) ? "success" : "primary-500"}`}
+                                />
+                              )}
                             </View>
-                            <View className="h-4 w-4 m-md bg-primary-800 rounded-sm" />
-                          </TouchableOpacity>
-                        ))}
-                    </View>
-                  ))}
-              </View>
-            </View>
-          ))}
+                            <View className="gap-sm flex-1">
+                              <VideoCard
+                                video={{
+                                  id: video.id,
+                                  title: video.title,
+                                  thumbnail: (video as any).thumbnail,
+                                }}
+                                currentVideoId={undefined}
+                                isViewed={viewedVideoIds.has(video.id)}
+                                hasUrl={
+                                  !!videoUrls?.find(
+                                    (v: any) => v.video_id === video.id
+                                  )?.video_id
+                                }
+                                course={id}
+                                fallbackThumbnail={
+                                  course?.thumbnail || undefined
+                                }
+                              />
+                              {mcqRows
+                                ?.filter((m: any) => m.video_id === video.id)
+                                .map((m: any) => (
+                                  <TouchableOpacity
+                                    key={m.id}
+                                    className="flex-row items-center gap-sm"
+                                    onPress={() => {
+                                      navigation.navigate("MCQPage", {
+                                        MCQ: m,
+                                      });
+                                    }}
+                                  >
+                                    <View className="flex-row items-center gap-sm bg-background-secondary p-sm rounded-lg flex-1">
+                                      <CText className="text-text-primary text-xs text-right font-fsalbert flex-1">
+                                        {m.title}
+                                      </CText>
+                                      <QuestionMarkIcon
+                                        size={24}
+                                        color={getThemeColors().primary[800]}
+                                      />
+                                    </View>
+                                    <View className="h-4 w-4 m-md bg-primary-800 rounded-sm" />
+                                  </TouchableOpacity>
+                                ))}
+                            </View>
+                          </View>
+                        )
+                      );
+                    })()}
+                  </View>
+                  {(() => {
+                    const chapterResources =
+                      resources?.filter(
+                        (m: any) => m.chapter_id === chapter.id
+                      ) || [];
+                    return chapterResources.map((m: any, index: number) => (
+                      <View key={m.id} className="flex-row-reverse gap-sm">
+                        <View className="flex-col items-center gap-sm">
+                          {index === 0 ? (
+                            <View className="flex-1" />
+                          ) : (
+                            <View className="flex-1 border-dashed border-l-[2px] border-error" />
+                          )}
+                          <View className="w-6 h-6 bg-error rounded-full" />
+                          {index === chapterResources.length - 1 ? (
+                            <View className="flex-1" />
+                          ) : (
+                            <View className="flex-1 border-dashed border-l-[2px] border-error" />
+                          )}
+                        </View>
+                        <ResourceCard className="flex-1 my-sm" resource={m} />
+                      </View>
+                    ));
+                  })()}
+                </View>
+              );
+            })}
+          </View>
         </View>
       ),
     },
     {
       label: "الملحقات",
-      icon: <Link color={getThemeColors().text.primary} size={24} />,
+      icon: (
+        <Link
+          color={
+            activeTab === 1
+              ? getThemeColors().secondary
+              : getThemeColors().text.primary
+          }
+          size={24}
+        />
+      ),
       loading: loading.resources,
       content: (
-        <View className="m-md gap-md">
-          <View className="gap-md">
+        <View style={{ paddingHorizontal: HORIZONTAL_PADDING }}>
+          <View
+            className="gap-md mt-md"
+            style={{
+              maxWidth: isPad ? contentWidth : undefined,
+              alignSelf: isPad ? "center" : undefined,
+              width: "100%",
+            }}
+          >
             {resources?.map((resource: Resource) => (
-              <ResourceCard key={resource.id} resource={resource} videoTitle={videos?.find((video: Video) => video.id === resource.video_id)?.title || ""} />
+              <ResourceCard key={resource.id} resource={resource} />
             ))}
-            {resources?.length === 0 && <Empty message="لا يوجد ملحقات متاحة" />}
+            {resources?.length === 0 && (
+              <Empty message="لا يوجد ملحقات متاحة" />
+            )}
           </View>
         </View>
       ),
     },
     {
       label: "الحزم",
-      icon: <Package color={getThemeColors().text.primary} size={24} />,
+      icon: (
+        <Package
+          color={
+            activeTab === 2
+              ? getThemeColors().secondary
+              : getThemeColors().text.primary
+          }
+          size={24}
+        />
+      ),
       loading:
         loading.plans &&
         loading.subscription &&
         loading.chapters &&
         loading.videos,
       content: (
-        <View className="m-md gap-md">
-          {plans?.length === 0 && <Empty message="لا يوجد حزم متاحة" />}
-          {plans?.map((plan) => {
-            return (
-              <View
-                key={plan.id}
-                className="flex-row items-center rounded-lg bg-background-secondary overflow-hidden"
-              >
+        <View style={{ paddingHorizontal: HORIZONTAL_PADDING }}>
+          <View
+            className="gap-md mt-md"
+            style={{
+              maxWidth: isPad ? contentWidth : undefined,
+              alignSelf: isPad ? "center" : undefined,
+              width: "100%",
+              flexDirection: isPad && plans.length > 0 ? "row" : "column",
+              flexWrap: isPad ? "wrap" : "nowrap",
+              gap: isPad ? 20 : 12,
+            }}
+          >
+            {plans?.length === 0 && <Empty message="لا يوجد حزم متاحة" />}
+            {plans?.map((plan: ProcessedPlan, index: number) => {
+              // Calculate width accounting for gap between cards (20px gap, so subtract 20 and divide by 2)
+              const planCardWidth = isPad ? (contentWidth - 20) / 2 : undefined;
+              return (
                 <View
-                  className={`justify-center flex-row p-4 flex-1 h-full items-center ${subscription?.plan_id === plan.id ? "bg-gray-900" : "bg-secondary"}`}
+                  key={plan.id}
+                  className="rounded-lg bg-background-secondary overflow-hidden flex-col"
+                  style={{
+                    width: planCardWidth,
+                    flex: isPad ? 0 : 1,
+                    minHeight: isPad ? 200 : undefined,
+                  }}
                 >
-                  {subscription?.plan_id === plan.id ? (
-                    <View className="flex-row items-center gap-xs mt-1">
-                      <CheckCircleIcon
-                        color={getThemeColors().success}
-                        size={16}
-                      />
-                      <CText className="text-success text-sm font-fsalbert-bold">
-                        الخطة الحالية
-                      </CText>
-                    </View>
-                  ) : (
-                    <CText className="text-text-dark text-lg font-fsalbert-bold">
-                      {plan.price
-                        ? `${plan.price.toLocaleString()} د.ع`
-                        : "مجاني"}
-                    </CText>
-                  )}
-                </View>
-                <View className="p-4 items-end justify-center gap-sm">
-                  <CText className="text-text-primary text-lg font-fsalbert-bold mb-1">
-                    {plan.title}
-                  </CText>
-                  <CText className="text-text-secondary mb-1">
-                    عدد الفصول: {plan.chapters?.length}
-                  </CText>
-                  <CText className="text-text-secondary">
-                    عدد الفيديوهات: {plan.videos?.length}
-                  </CText>
-                  <Button
-                    title="اشتراك"
-                    variant="outlined"
-                    color={getThemeColors().primary[800]}
-                    onPress={() => {
-                      setWebPageVisible(true);
+                  <View
+                    className={`justify-center flex-row items-center ${subscription?.plan_id === plan.id ? "bg-gray-900" : "bg-secondary"}`}
+                    style={{
+                      padding: isPad ? 24 : 16,
+                      minHeight: 80,
                     }}
-                    size="small"
-                  />
+                  >
+                    {subscription?.plan_id === plan.id ? (
+                      <View className="flex-row items-center gap-xs">
+                        <CheckCircleIcon
+                          color={getThemeColors().success}
+                          size={isPad ? 24 : 16}
+                        />
+                        <CText
+                          className="text-success font-fsalbert-bold"
+                          style={{ fontSize: isPad ? 16 : 13 }}
+                        >
+                          الخطة الحالية
+                        </CText>
+                      </View>
+                    ) : (
+                      <CText
+                        className="text-text-dark font-fsalbert-bold"
+                        style={{ fontSize: isPad ? 24 : 18 }}
+                      >
+                        {plan.price
+                          ? `${plan.price.toLocaleString()} د.ع`
+                          : "مجاني"}
+                      </CText>
+                    )}
+                  </View>
+                  <View
+                    className="items-end justify-center gap-sm flex-1"
+                    style={{
+                      padding: isPad ? 24 : 16,
+                    }}
+                  >
+                    <CText
+                      className="text-text-primary font-fsalbert-bold mb-1"
+                      style={{ fontSize: isPad ? 22 : 18 }}
+                    >
+                      {plan.title}
+                    </CText>
+                    <CText
+                      className="text-text-secondary mb-1"
+                      style={{ fontSize: isPad ? 16 : 14 }}
+                    >
+                      عدد الفصول: {plan.chapters?.length}
+                    </CText>
+                    <CText
+                      className="text-text-secondary mb-2"
+                      style={{ fontSize: isPad ? 16 : 14 }}
+                    >
+                      عدد الفيديوهات: {plan.videos?.length}
+                    </CText>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setWebPageVisible(true);
+                      }}
+                      className="bg-primary-500 flex-row items-center justify-center p-sm rounded-md"
+                    >
+                      <CText className="text-white flex-1 text-center text-sm font-fsalbert-bold">
+                        اشتراك
+                      </CText>
+                    </TouchableOpacity>
+                  </View>
                 </View>
-              </View>
-            );
-          })}
+              );
+            })}
+          </View>
         </View>
       ),
     },
     {
       label: "الاسئلة",
       icon: (
-        <CircleQuestionMark color={getThemeColors().text.primary} size={24} />
+        <CircleQuestionMark
+          color={
+            activeTab === (isTester ? 2 : 3)
+              ? getThemeColors().secondary
+              : getThemeColors().text.primary
+          }
+          size={24}
+        />
       ),
       loading: loading.mcqRows && loading.mcqsRows,
       content: (
-        <View className="m-md gap-sm">
-          {mcqRows?.length === 0 && <Empty message="لا يوجد اسئلة متاحة" />}
-          {mcqRows?.map((mcq_item: MCQ, index: number) => (
-            <MCQCard
-              key={mcq_item.id}
-              mcq_item={mcq_item}
-              mcqsRows={mcqsRows?.filter(
-                (mcq: MCQOption) => mcq.MCQ_id === mcq_item.id
-              )}
-              index={index}
-            />
-          ))}
+        <View style={{ paddingHorizontal: HORIZONTAL_PADDING }}>
+          <View
+            className="gap-sm mt-md"
+            style={{
+              maxWidth: isPad ? contentWidth : undefined,
+              alignSelf: isPad ? "center" : undefined,
+              width: "100%",
+            }}
+          >
+            {mcqRows?.length === 0 && <Empty message="لا يوجد اسئلة متاحة" />}
+            {mcqRows?.map((mcq_item: MCQ, index: number) => (
+              <MCQCard key={mcq_item.id} mcq_item={mcq_item} index={index} />
+            ))}
+          </View>
         </View>
       ),
     },
     {
       label: "التفاصيل",
-      icon: <Info color={getThemeColors().text.primary} size={24} />,
+      icon: (
+        <Info
+          color={
+            activeTab === (isTester ? 3 : 4)
+              ? getThemeColors().secondary
+              : getThemeColors().text.primary
+          }
+          size={24}
+        />
+      ),
       loading: loading.course,
       content: (
-        <View className="m-md gap-sm">
-          <View className="flex-row-reverse items-center gap-sm">
-            <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
-              <Eye size={24} color={getThemeColors().text.primary} />
-              <CText className="text-text-primary text-lg font-fsalbert-bold mb-1">
-                {(videos && videos.length > 0
-                  ? videos.reduce(
-                    (acc: number, video: any) => acc + (video.views || 0),
-                    0
-                  )
-                  : 0
-                ).toLocaleString()}
-              </CText>
+        <View style={{ paddingHorizontal: HORIZONTAL_PADDING }}>
+          <View
+            className="gap-sm mt-md"
+            style={{
+              maxWidth: isPad ? contentWidth : undefined,
+              alignSelf: isPad ? "center" : undefined,
+              width: "100%",
+            }}
+          >
+            <View className="flex-row-reverse items-center gap-sm">
+              <View
+                className="flex-1 bg-background-secondary rounded-lg justify-center items-center gap-sm"
+                style={{ padding: isPad ? 16 : 12 }}
+              >
+                <Eye
+                  size={isPad ? 28 : 24}
+                  color={getThemeColors().text.primary}
+                />
+                <CText
+                  className="text-text-primary font-fsalbert-bold mb-1"
+                  style={{ fontSize: isPad ? 20 : 18 }}
+                >
+                  {(videos && videos.length > 0
+                    ? videos.reduce(
+                        (acc: number, video: any) => acc + (video.views || 0),
+                        0
+                      )
+                    : 0
+                  ).toLocaleString()}
+                </CText>
+              </View>
+              <View
+                className="flex-1 bg-background-secondary rounded-lg justify-center items-center gap-sm"
+                style={{ padding: isPad ? 16 : 12 }}
+              >
+                <Tag
+                  size={isPad ? 28 : 24}
+                  color={getThemeColors().text.primary}
+                />
+                <CText
+                  className="text-text-primary font-fsalbert-bold mb-1"
+                  style={{ fontSize: isPad ? 20 : 18 }}
+                >
+                  {course?.category}
+                </CText>
+              </View>
+              <View
+                className="flex-1 bg-background-secondary rounded-lg justify-center items-center gap-sm"
+                style={{ padding: isPad ? 16 : 12 }}
+              >
+                {course?.type === "مهارات" ? (
+                  <Brain
+                    size={isPad ? 28 : 24}
+                    color={getThemeColors().text.primary}
+                  />
+                ) : (
+                  <Book
+                    size={isPad ? 28 : 24}
+                    color={getThemeColors().text.primary}
+                  />
+                )}
+                <CText
+                  className="text-text-primary font-fsalbert-bold mb-1"
+                  style={{ fontSize: isPad ? 20 : 18 }}
+                >
+                  {course?.type}
+                </CText>
+              </View>
             </View>
-            <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
-              <Tag size={24} color={getThemeColors().text.primary} />
-              <CText className="text-text-primary text-lg font-fsalbert-bold mb-1">
-                {course?.category}
-              </CText>
-            </View>
-            <View className="flex-1 bg-background-secondary rounded-lg p-sm justify-center items-center gap-sm">
-              {course?.type === "مهارات" ? (
-                <Brain size={24} color={getThemeColors().text.primary} />
-              ) : (
-                <Book size={24} color={getThemeColors().text.primary} />
-              )}
-              <CText className="text-text-primary text-lg font-fsalbert-bold mb-1">
-                {course?.type}
-              </CText>
-            </View>
+            <CText
+              className="text-text-primary font-fsalbert-bold mb-1 text-right"
+              style={{ fontSize: isPad ? 20 : 18 }}
+            >
+              الوصف
+            </CText>
+            <CText
+              className="text-text-secondary mb-1 text-right"
+              style={{ fontSize: isPad ? 16 : 14, lineHeight: isPad ? 24 : 20 }}
+            >
+              {course?.description}
+            </CText>
+            <CText
+              className="text-text-secondary mb-1 text-right"
+              style={{ fontSize: isPad ? 16 : 14 }}
+            >
+              {course?.created_at
+                ? new Date(course.created_at).toLocaleDateString("ar-EG", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })
+                : ""}
+            </CText>
           </View>
-          <CText className="text-text-primary text-lg font-fsalbert-bold mb-1 text-right">
-            الوصف
-          </CText>
-          <CText className="text-text-secondary text-md mb-1 text-right">
-            {course?.description}
-          </CText>
-          <CText className="text-text-secondary text-md mb-1 text-right">
-            {course?.created_at
-              ? new Date(course.created_at).toLocaleDateString("ar-EG", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })
-              : ""}
-          </CText>
         </View>
       ),
     },
@@ -455,22 +676,22 @@ export default function CoursePage() {
         return;
       }
 
-      const planIds = plansData?.map((plan) => plan.id) || [];
+      const planIds = plansData?.map((plan: Plan) => plan.id) || [];
 
       // Fetch chapters and videos in parallel for better performance
       const [chaptersResult, videosResult] = await Promise.allSettled([
         // Fetch chapters if we have plans
         planIds.length > 0
           ? supabase
-            .from("chapters")
-            .select("*")
-            .in("plan_id", planIds)
-            .order("order", { ascending: true })
+              .from("chapters")
+              .select("*")
+              .in("plan_id", planIds)
+              .order("order", { ascending: true })
           : Promise.resolve({ data: [], error: null }),
         // Fetch all videos for the course
         supabase
           .from("videos")
-          .select("chapter, title, description, id, views")
+          .select("chapter, title, description, id, views, thumbnail")
           .eq("course", id)
           .order("created_at", { ascending: true }),
       ]);
@@ -496,8 +717,8 @@ export default function CoursePage() {
         videosData =
           chapterIds.length > 0
             ? (videosResult.value.data || []).filter((video: any) =>
-              chapterIds.includes(video.chapter)
-            )
+                chapterIds.includes(video.chapter)
+              )
             : videosResult.value.data || [];
         setVideos(videosData);
         if (videosData.length > 0) {
@@ -526,11 +747,11 @@ export default function CoursePage() {
         // Fetch subscription data
         profile?.id
           ? supabase
-            .from("subscriptions")
-            .select("*")
-            .eq("user_id", profile.id)
-            .eq("course_id", id)
-            .single()
+              .from("subscriptions")
+              .select("*")
+              .eq("user_id", profile.id)
+              .eq("course_id", id)
+              .single()
           : Promise.resolve({ data: null, error: null }),
       ]);
 
@@ -543,22 +764,6 @@ export default function CoursePage() {
       }
       setLoading((prev) => ({ ...prev, mcqRows: false }));
 
-      // Fetch MCQ options if we have MCQ rows
-      let mcqsRowsData: MCQOption[] = [];
-      if (mcqRowsData.length > 0) {
-        const mcqIds = mcqRowsData.map((mcq: MCQ) => mcq.id);
-        const { data: mcqsRows, error: mcqsRowsError } = await supabase
-          .from("MCQs")
-          .select("*")
-          .in("MCQ_id", mcqIds);
-
-        if (mcqsRowsError) {
-          console.error("MCQ options fetch error:", mcqsRowsError);
-        } else {
-          mcqsRowsData = mcqsRows || [];
-          setMcqsRows(mcqsRowsData);
-        }
-      }
       setLoading((prev) => ({ ...prev, mcqsRows: false }));
 
       // Handle subscription data
@@ -580,7 +785,6 @@ export default function CoursePage() {
         console.error("Subscription fetch error:", subscriptionResult.reason);
       }
       setLoading((prev) => ({ ...prev, subscription: false }));
-
 
       // Fetch plans data
       const { data: resourcesData, error: resourcesError } = await supabase
@@ -718,12 +922,27 @@ export default function CoursePage() {
   };
 
   return (
-    <SafeAreaView className="flex-1 overflow-hidden">
-      <TouchableOpacity className="absolute top-0 right-0 p-xs flex-row items-center" style={{ zIndex: 1, marginTop: useSafeAreaInsets().top }} onPress={() => navigation.goBack()}>
-        <CText className="text-text-primary text-right text-lg font-fsalbert-bold">
+    <SafeAreaView edges={["top"]} className="flex-1 overflow-hidden">
+      <TouchableOpacity
+        className="absolute top-0 right-0 flex-row items-center"
+        style={{
+          zIndex: 1,
+          marginTop: useSafeAreaInsets().top,
+          padding: isPad ? 16 : 8,
+          paddingRight: isPad ? HORIZONTAL_PADDING + 16 : 8,
+        }}
+        onPress={() => navigation.goBack()}
+      >
+        <CText
+          className="text-text-primary text-right font-fsalbert-bold"
+          style={{ fontSize: isPad ? 20 : 18 }}
+        >
           عودة
         </CText>
-        <ChevronRight size={24} color={getThemeColors().text.primary} />
+        <ChevronRight
+          size={isPad ? 28 : 24}
+          color={getThemeColors().text.primary}
+        />
       </TouchableOpacity>
       <ParallaxScrollView
         headerImage={
@@ -752,70 +971,215 @@ export default function CoursePage() {
           light: getThemeColors().background.secondary,
         }}
         headerContent={
-          <View className="relative flex-1 flex-row self-stretch p-xs items-end justify-between">
-            <TouchableOpacity className={`p-xs rounded-lg flex-row items-center ${profile?.bookmark_courses.includes(id) ? "bg-secondary" : "bg-background-secondary"}`} onPress={handleBookmarkPress}>
-              {loadingBookmark ? <ActivityIndicator size="small" color={getThemeColors().black} /> : profile?.bookmark_courses.includes(id) ? (
-                <BookmarkCheck size={24} color={getThemeColors().black} />
+          <View
+            className="relative flex-1 flex-row self-stretch items-end justify-between"
+            style={{
+              padding: isPad ? 24 : 8,
+              paddingHorizontal: isPad ? HORIZONTAL_PADDING + 24 : 8,
+            }}
+          >
+            <TouchableOpacity
+              className={`rounded-lg p-sm flex-row items-center ${profile?.bookmark_courses.includes(id) ? "bg-secondary" : "bg-background-secondary"}`}
+              onPress={handleBookmarkPress}
+            >
+              {loadingBookmark ? (
+                <ActivityIndicator
+                  size="small"
+                  color={getThemeColors().black}
+                />
+              ) : profile?.bookmark_courses.includes(id) ? (
+                <BookmarkCheck
+                  size={isPad ? 28 : 24}
+                  color={getThemeColors().black}
+                />
               ) : (
-                <Bookmark size={24} color={getThemeColors().text.primary} />
+                <Bookmark
+                  size={isPad ? 28 : 24}
+                  color={getThemeColors().text.primary}
+                />
               )}
-              <CText className={`mx-sm text-right text-lg font-fsalbert-bold ${profile?.bookmark_courses.includes(id) ? "text-black" : "text-text-primary"}`}>
+              <CText
+                className={`mx-sm text-right font-fsalbert-bold ${profile?.bookmark_courses.includes(id) ? "text-black" : "text-text-primary"}`}
+                style={{ fontSize: isPad ? 18 : 16 }}
+              >
                 {profile?.bookmark_courses.includes(id) ? "محفوظ" : "حفظ"}
               </CText>
             </TouchableOpacity>
             {!isTester && (
-              <TouchableOpacity className="p-xs bg-background-secondary rounded-lg flex-row items-center" onPress={() => setActiveTab(tabs.findIndex((tab: { label: string }) => tab.label === "الحزم"))}>
-                <CText className={`mx-sm text-right text-lg font-fsalbert-bold ${profile?.subscription ? "text-black" : "text-text-primary"}`}>
+              <TouchableOpacity
+                className="bg-background-secondary rounded-lg p-sm flex-row items-center"
+                onPress={() =>
+                  setActiveTab(
+                    tabs.findIndex(
+                      (tab: { label: string }) => tab.label === "الحزم"
+                    )
+                  )
+                }
+              >
+                <CText
+                  className={`mx-sm text-right font-fsalbert-bold ${profile?.subscription ? "text-black" : "text-text-primary"}`}
+                  style={{ fontSize: isPad ? 18 : 16 }}
+                >
                   {subscription ? "مشترك" : "غير مشترك"}
                 </CText>
-                {subscription ? <CheckCircle size={24} color={getThemeColors().black} /> : <CheckCircle size={24} color={getThemeColors().text.primary} />}
+                {subscription ? (
+                  <CheckCircle
+                    size={isPad ? 28 : 24}
+                    color={getThemeColors().black}
+                  />
+                ) : (
+                  <Lock
+                    size={isPad ? 28 : 24}
+                    color={getThemeColors().text.primary}
+                  />
+                )}
               </TouchableOpacity>
             )}
           </View>
         }
       >
-        <View className="flex flex-colum gap-md bg-background-primary mt-md">
-          <View className="flex-row items-center justify-between gap-sm mx-md">
-            {profile?.views?.filter((view: string) =>
-              videos?.map((video: Video) => video.id).includes(view)
-            ).length !== videos?.length ? (
-              <CircleProgress
-                stroke={getThemeColors().primary[500]}
-                size={24}
-                progress={
+        <View
+          className="flex flex-colum gap-md bg-background-primary mt-md"
+          style={{ paddingHorizontal: HORIZONTAL_PADDING }}
+        >
+          <View
+            style={{
+              maxWidth: isPad ? contentWidth : undefined,
+              alignSelf: isPad ? "center" : undefined,
+              width: "100%",
+            }}
+          >
+            <View className="flex-row items-center justify-between gap-sm">
+              {profile?.views?.filter((view: string) =>
+                videos?.map((video: Video) => video.id).includes(view)
+              ).length !== videos?.length ? (
+                <CircleProgress
+                  stroke={getThemeColors().primary[500]}
+                  size={isPad ? 28 : 24}
+                  progress={
+                    profile?.views?.filter((view: string) =>
+                      videos?.map((video: Video) => video.id).includes(view)
+                    ).length / (videos?.length || 1)
+                  }
+                />
+              ) : (
+                <CheckCircleIcon
+                  size={isPad ? 28 : 24}
+                  color={getThemeColors().success}
+                />
+              )}
+              <CText
+                className="text-text-secondary text-right font-fsalbert-bold"
+                style={{ fontSize: isPad ? 15 : 13 }}
+              >
+                {
                   profile?.views?.filter((view: string) =>
                     videos?.map((video: Video) => video.id).includes(view)
-                  ).length / (videos?.length || 1)
+                  ).length
                 }
-              />
-            ) : (
-              <CheckCircleIcon size={24} color={getThemeColors().success} />
-            )}
-            <CText className="text-text-secondary text-right text-sm font-fsalbert-bold">
-              {
-                profile?.views?.filter((view: string) =>
-                  videos?.map((video: Video) => video.id).includes(view)
-                ).length
-              }
-              \{videos?.length}
-            </CText>
-            <CText className="text-text-primary flex-1 text-right text-lg font-fsalbert-bold">
-              {course?.title}
-            </CText>
+                \{videos?.length}
+              </CText>
+              <CText
+                className="text-text-primary flex-1 text-right font-fsalbert-bold"
+                style={{ fontSize: isPad ? 22 : 18 }}
+              >
+                {course?.title}
+              </CText>
+            </View>
+            <View className="flex-row items-center gap-md justify-end">
+              <View className="flex-row justify-center items-center gap-sm">
+                <CText className="text-text-secondary text-sm font-fsalbert">
+                  {course?.category}
+                </CText>
+                <Tag size={16} color={getThemeColors().text.secondary} />
+              </View>
+              {course?.type && (
+                <View className="flex-row justify-center items-center gap-sm">
+                  <CText
+                    className={`text-sm font-fsalbert ${course?.type === "أكاديمي" ? "text-secondary" : "text-primary-500"}`}
+                  >
+                    {course?.type}
+                  </CText>
+                  {course?.type === "أكاديمي" && (
+                    <BookOpen size={16} color={getThemeColors().secondary} />
+                  )}
+                  {course?.type === "مهارات" && (
+                    <Brain size={16} color={getThemeColors().primary[500]} />
+                  )}
+                </View>
+              )}
+            </View>
+            <Tabs
+              tabs={tabs.filter((tab) => !isTester || tab.label !== "الحزم")}
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+            />
           </View>
-          <Tabs
-            tabs={tabs.filter((tab) => !isTester || tab.label !== "الحزم")}
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-          />
         </View>
       </ParallaxScrollView>
       <WebPage
         title="الاشتراك"
-        url="https://lerno.academy/subscribe"
         visible={webPageVisible}
         setVisible={setWebPageVisible}
-      />
+        className="bg-primary-800"
+        titleClassName="text-white font-fsalbert-bold text-xl"
+      >
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ padding: 16, gap: 16 }}
+          showsVerticalScrollIndicator={false}
+        >
+          <View className="items-center justify-center my-3xl">
+            <Lerno size={100} color="#FFFFFF" />
+          </View>
+          <View className="gap-sm">
+            <CText className="text-white text-xl text-center font-fsalbert-bold">
+              اشترك في دورة {course?.title}
+            </CText>
+            <CText className="text-white/80 text-base text-center font-fsalbert">
+              للاشتراك في هذه الدورة، يمكنك التواصل معنا من خلال القنوات
+              التالية:
+            </CText>
+          </View>
+
+          <View className="gap-md mt-md">
+            <TouchableOpacity
+              onPress={() => {
+                const url = `https://t.me/Lerno_regs`;
+                Linking.openURL(url).catch((err) => {
+                  console.error("Failed to open Telegram:", err);
+                });
+              }}
+              className="flex-row-reverse items-center gap-md bg-white/10 p-md rounded-lg"
+            >
+              <TelegramIcon size={40} color="#FFFFFF" />
+              <View className="flex-1 gap-xs">
+                <CText className="text-white text-right text-lg font-fsalbert-bold">
+                  تيليجرام
+                </CText>
+                <CText className="text-white/70 text-right text-sm font-fsalbert">
+                  https://t.me/Lerno_regs
+                </CText>
+              </View>
+              <ChevronLeft size={24} color="#FFFFFF" />
+              <TouchableOpacity
+                onPress={async () => {
+                  await Clipboard.setStringAsync("https://t.me/Lerno_regs");
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  notify({
+                    id: Date.now(),
+                    title: "تم نسخ الرابط",
+                    type: "success",
+                  });
+                }}
+                className="bg-white/10 p-md rounded-lg"
+              >
+                <Copy size={24} color="#FFFFFF" />
+              </TouchableOpacity>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </WebPage>
     </SafeAreaView>
   );
 }

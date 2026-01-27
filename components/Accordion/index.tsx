@@ -10,15 +10,37 @@ interface AccordionProps {
   leftContent?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
+  onPress?: () => void;
+  isOpen?: boolean;
+  onToggle?: (nextOpen: boolean) => void;
 }
 
-export function Accordion({ title, children, className, rightIcon, leftContent }: AccordionProps) {
-  const [open, setOpen] = useState(false);
+export function Accordion({
+  title,
+  children,
+  className,
+  rightIcon,
+  leftContent,
+  onPress,
+  isOpen,
+  onToggle,
+}: AccordionProps) {
+  const [openInternal, setOpenInternal] = useState(false);
+  const controlled = typeof isOpen === "boolean";
+  const open = controlled ? isOpen : openInternal;
 
   return (
     <View className={className}>
       <TouchableOpacity
-        onPress={() => setOpen((prev) => !prev)}
+        onPress={() => {
+          const next = !open;
+          if (controlled) {
+            onToggle?.(next);
+          } else {
+            setOpenInternal(next);
+          }
+          onPress?.();
+        }}
         className="flex-row-reverse items-center gap-md bg-background-secondary rounded-lg px-md py-md"
         activeOpacity={0.8}
       >
@@ -27,13 +49,13 @@ export function Accordion({ title, children, className, rightIcon, leftContent }
           {title}
         </CText>
         {leftContent}
-        {open ? <ChevronUpIcon size={24} color={getThemeColors().text.primary} /> : <ChevronDownIcon size={24} color={getThemeColors().text.primary} />}
+        {open ? (
+          <ChevronUpIcon size={24} color={getThemeColors().text.primary} />
+        ) : (
+          <ChevronDownIcon size={24} color={getThemeColors().text.primary} />
+        )}
       </TouchableOpacity>
-      {open && (
-        <View className="px-md py-sm">
-          {children}
-        </View>
-      )}
+      {open && <View className="px-md py-sm">{children}</View>}
     </View>
   );
 }

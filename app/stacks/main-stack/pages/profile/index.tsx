@@ -2,18 +2,20 @@ import BackHeader from "@/components/headers/BackHeader";
 import ProfileHeader from '@/components/headers/ProfileHeader';
 import { getThemeColors } from '@/theme';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import Downloads from './pages/downloads';
 import EditProfile from './pages/edit-profile';
 import MyMCQs from './pages/my-mcqs';
-import Notifications from './pages/notifications';
 import ProfilePage from './pages/profile-page';
 import ThemePage from './pages/theme-page';
+import Views from "./pages/Views";
 
 export type ProfileStackParamList = {
     ProfilePage: undefined;
     EditProfile: undefined;
+    Downloads: undefined;
     ThemePage: undefined;
-    Notifications: undefined;
     MyMCQs: undefined;
+    Views: undefined;
 };
 
 const Stack = createNativeStackNavigator<ProfileStackParamList>();
@@ -57,20 +59,29 @@ export default function ProfileStack() {
                 }}
             />
             <Stack.Screen
+                name="Views"
+                component={Views}
+                options={{
+                    headerTitle: "",
+                    header: () => <BackHeader title="المشاهدات" />,
+                    headerShown: true,
+                }}
+            />
+            <Stack.Screen
+                name="Downloads"
+                component={Downloads as any}
+                options={{
+                    headerTitle: "",
+                    header: () => <BackHeader title="التنزيلات" />,
+                    headerShown: true,
+                }}
+            />
+            <Stack.Screen
                 name="ThemePage"
                 component={ThemePage}
                 options={{
                     headerTitle: "",
                     header: () => <BackHeader title="المضهر" />,
-                    headerShown: true,
-                }}
-            />
-            <Stack.Screen
-                name="Notifications"
-                component={Notifications}
-                options={{
-                    headerTitle: "",
-                    header: () => <BackHeader title="الاشعارات" />,
                     headerShown: true,
                 }}
             />

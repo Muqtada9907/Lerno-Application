@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  ExternalLink,
   Monitor,
   Pen,
   RotateCcw,
@@ -222,6 +223,18 @@ const PDFReader = () => {
                   className="bg-background-tertiary w-[44px] h-[44px] items-center justify-center rounded-full"
                 >
                   <Download size={20} color={colors.text.secondary} />
+                </TouchableOpacity>
+              )}
+              
+              {resource?.download_url && (
+                <TouchableOpacity
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    Linking.openURL(resource.download_url);
+                  }}
+                  className="bg-background-tertiary w-[44px] h-[44px] items-center justify-center rounded-full"
+                >
+                  <ExternalLink size={20} color={colors.text.secondary} />
                 </TouchableOpacity>
               )}
             </View>

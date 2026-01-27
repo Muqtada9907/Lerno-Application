@@ -13,6 +13,7 @@ interface PDFReaderProps {
   onZoomChange?: (zoom: number) => void;
   onLoad?: (totalPages: number) => void;
   onError?: (error: string) => void;
+  disableMoving?: boolean;
 }
 
 interface PDFReaderRef {
@@ -41,7 +42,7 @@ interface PDFMessage {
   progress?: number;
 }
 
-const PDFReaderComponent = forwardRef<PDFReaderRef, PDFReaderProps>(({ pdfUrl, className, style, onPageChange, onZoomChange, onLoad, onError }, ref) => {
+const PDFReaderComponent = forwardRef<PDFReaderRef, PDFReaderProps>(({ pdfUrl, className, style, onPageChange, onZoomChange, onLoad, onError, disableMoving }, ref) => {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

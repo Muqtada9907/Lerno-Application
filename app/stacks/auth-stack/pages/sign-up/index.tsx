@@ -7,21 +7,22 @@ import WebPage from "@/components/WebPage";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
+import { usePathname } from "expo-router";
 import {
-    ChevronLeft,
-    LockIcon,
-    LogIn,
-    MailIcon,
-    UserIcon,
+  ChevronLeft,
+  LockIcon,
+  LogIn,
+  MailIcon,
+  UserIcon,
 } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    Keyboard,
-    KeyboardAvoidingView,
-    ScrollView,
-    TouchableWithoutFeedback,
-    View,
+  ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
+  ScrollView,
+  TouchableWithoutFeedback,
+  View,
 } from "react-native";
 
 type NavigationProp = {
@@ -39,9 +40,27 @@ export default function SignUpPage({
   const [confirmPassword, setConfirmPassword] = useState("");
   const [webPageVisible, setWebPageVisible] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const pathname = usePathname();
 
-  const { setUser } = useStore();
+  const { setUser, user, isVerified } = useStore();
   const { notify } = useNotify();
+
+  // Clear loading when user is successfully authenticated and verified
+  useEffect(() => {
+    if (user && isVerified && googleLoading) {
+      console.log('✅ Clearing Google loading state - user authenticated');
+      setGoogleLoading(false);
+    }
+  }, [user, isVerified, googleLoading]);
+
+  // Clear loading if we navigate away from sign-up page
+  useEffect(() => {
+    if (!pathname?.includes('sign-up') && googleLoading) {
+      console.log('✅ Clearing Google loading state - navigated away');
+      setGoogleLoading(false);
+    }
+  }, [pathname, googleLoading]);
   const getLocalizedError = (error: any) => {
     const errorMap: Record<string, string> = {
       "User already registered": "هذا البريد الإلكتروني مسجل بالفعل",

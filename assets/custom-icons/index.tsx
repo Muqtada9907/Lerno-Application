@@ -352,6 +352,227 @@ export function QuestionMarkIcon({
   );
 }
 
+export function Volume({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  strokeWidth?: number;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      fill="none"
+      stroke={color}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2 * (size / 24)}
+      className="lucide lucide-volume1-icon lucide-volume-1"
+      {...props}
+    >
+      <Path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM16 9a5 5 0 0 1 0 6" />
+    </Svg>
+  );
+}
+
+export function HD({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  strokeWidth?: number;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      fill={color}
+      viewBox="0 -960 960 960"
+      {...props}
+    >
+      <Path d="M240-360h60v-80h80v80h60v-240h-60v100h-80v-100h-60v240Zm280 0h160q17 0 28.5-11.5T720-400v-160q0-17-11.5-28.5T680-600H520v240Zm60-60v-120h80v120h-80ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z" />
+    </Svg>
+  );
+}
+
+export function FHD({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  strokeWidth?: number;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      fill={color}
+      viewBox="0 -960 960 960"
+      {...props}
+    >
+      <Path d="M380-360h60v-80h60v80h60v-240h-60v100h-60v-100h-60v240Zm220 0h140q17 0 28.5-11.5T780-400v-160q0-17-11.5-28.5T740-600H600v240Zm60-60v-120h60v120h-60Zm-480 60h60v-80h80v-60h-80v-40h100v-60H180v240Zm-60 200q-33 0-56.5-23.5T40-240v-480q0-33 23.5-56.5T120-800h720q33 0 56.5 23.5T920-720v480q0 33-23.5 56.5T840-160H120Zm0-80h720v-480H120v480Zm0 0v-480 480Z" />
+    </Svg>
+  );
+}
+
+export function RotateDevice({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  strokeWidth?: number;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      fill="none"
+      stroke={color}
+      strokeLinecap="round"
+      strokeWidth={2 * (size / 24)}
+      {...props}
+    >
+      <Path d="M2 12c.131 3.194 2.198 9.442 9.3 9.978.418.031.627.047.687-.08.06-.126-.091-.273-.393-.567l-1.356-1.32M22 12c-.131-3.193-2.198-9.442-9.3-9.978-.418-.031-.627-.047-.687.08-.06.126.091.273.393.567l1.356 1.32M8.076 13.446C6.713 12.083 6.03 11.4 6 10.585c-.03-.817.603-1.45 1.868-2.716 1.266-1.265 1.899-1.898 2.716-1.868.816.03 1.498.712 2.86 2.075l2.48 2.478c1.362 1.363 2.044 2.045 2.074 2.862.03.816-.603 1.449-1.868 2.715-1.266 1.265-1.899 1.898-2.716 1.868-.816-.03-1.498-.712-2.86-2.075l-2.48-2.478Z" />
+    </Svg>
+  );
+}
+
+export function GoogleIcon({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={24}
+      height={24}
+      preserveAspectRatio="xMidYMid"
+      viewBox="-3 0 262 262"
+      {...props}
+    >
+      <Path
+        fill={color || "#4285F4"}
+        d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622 38.755 30.023 2.685.268c24.659-22.774 38.875-56.282 38.875-96.027"
+      />
+      <Path
+        fill={color || "#34A853"}
+        d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055-34.523 0-63.824-22.773-74.269-54.25l-1.531.13-40.298 31.187-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1"
+      />
+      <Path
+        fill={color || "#FBBC05"}
+        d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82 0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602l42.356-32.782"
+      />
+      <Path
+        fill={color || "#EB4335"}
+        d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0 79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251"
+      />
+    </Svg>
+  );
+}
+
+export function InstagramIcon({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      fill="none"
+      stroke={color}
+      strokeLinejoin="round"
+      strokeWidth={1.5}
+      color={color}
+      {...props}
+    >
+      <Path d="M2.5 12c0-4.478 0-6.718 1.391-8.109S7.521 2.5 12 2.5c4.478 0 6.718 0 8.109 1.391S21.5 7.521 21.5 12c0 4.478 0 6.718-1.391 8.109C18.717 21.5 16.479 21.5 12 21.5c-4.478 0-6.718 0-8.109-1.391C2.5 18.717 2.5 16.479 2.5 12Z" />
+      <Path d="M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM17.508 6.5h-.01" />
+    </Svg>
+  );
+}
+
+export function FaceBookIcon({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      fill="none"
+      stroke={color}
+      strokeLinejoin="round"
+      strokeWidth={1.5}
+      color={color}
+      {...props}
+    >
+      <Path d="M2.5 12c0-4.478 0-6.718 1.391-8.109S7.521 2.5 12 2.5c4.478 0 6.718 0 8.109 1.391S21.5 7.521 21.5 12c0 4.478 0 6.718-1.391 8.109C18.717 21.5 16.479 21.5 12 21.5c-4.478 0-6.718 0-8.109-1.391C2.5 18.717 2.5 16.479 2.5 12Z" />
+      <Path d="M16.927 8.026h-2.945a1.9 1.9 0 0 0-1.9 1.886l-.086 11.515m-1.914-7.425h4.803" />
+    </Svg>
+  );
+}
+
+export function TelegramIcon({
+  color,
+  props,
+  size = 24,
+}: {
+  color: string;
+  props?: any;
+  size?: number;
+}) {
+  return (
+    <Svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      fill="none"
+      stroke={color}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={1.5}
+      color={color}
+      {...props}
+    >
+      <Path d="m11.985 15.408 3.242 3.686c1.2 1.365 1.801 2.048 2.43 1.881.628-.166.844-1.064 1.275-2.861l2.39-9.968c.665-2.768.997-4.151.259-4.834-.738-.683-2.017-.175-4.575.84L5.14 8.865c-2.046.813-3.069 1.219-3.134 1.917a1.177 1.177 0 0 0 0 .214c.063.699 1.084 1.108 3.128 1.927.925.371 1.388.557 1.72.912.038.04.073.082.108.124.306.38.436.88.697 1.876l.489 1.867c.253.97.38 1.456.713 1.522.333.066.622-.336 1.201-1.141l1.924-2.674Zm0 0-.317-.33c-.362-.378-.543-.566-.543-.8 0-.235.18-.423.543-.8l3.573-3.724" />
+    </Svg>
+  );
+}
+
 export function Lerno({
   color,
   strokeWidth = 2.5,

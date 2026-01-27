@@ -1,4 +1,4 @@
-
+import BackHeader from "@/components/headers/BackHeader";
 import { getThemeColors } from "@/theme";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Auth from "./pages/Auth";
@@ -18,7 +18,6 @@ export type AuthStackParamList = {
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
 export default function AuthStack() {
-
   return (
     <Stack.Navigator
       key={"Auth"}
@@ -36,7 +35,7 @@ export default function AuthStack() {
           color: getThemeColors().text.primary,
         },
         animationMatchesGesture: true,
-        animation: "slide_from_left"
+        animation: "slide_from_left",
       }}
     >
       <Stack.Screen
@@ -51,20 +50,18 @@ export default function AuthStack() {
         name="SignUp"
         component={SignUpPage}
         options={{
+          headerTitle: "",
+          header: () => <BackHeader title="تسجيل حساب جديد" />,
           headerShown: true,
-          headerBackVisible: true,
-          headerBackTitle: "العودة",
-          title: "تسجيل حساب",
         }}
       />
       <Stack.Screen
         name="Login"
         component={LoginPage}
         options={{
+          headerTitle: "",
+          header: () => <BackHeader title="تسجيل الدخول" />,
           headerShown: true,
-          headerBackVisible: true,
-          headerBackTitle: "العودة",
-          title: "تسجيل الدخول",
         }}
       />
       <Stack.Screen

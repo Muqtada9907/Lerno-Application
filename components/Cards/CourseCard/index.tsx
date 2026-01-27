@@ -28,6 +28,8 @@ interface CardProps {
   order?: number;
   guest?: boolean;
   className?: string;
+  disabled?: boolean;
+  withMargin?: boolean;
   loading?: boolean;
   onPress?: () => void;
 }
@@ -42,6 +44,8 @@ export default function Card({
   order,
   guest,
   className,
+  disabled = false,
+  withMargin = true,
   loading,
   onPress,
 }: CardProps) {
@@ -122,8 +126,8 @@ export default function Card({
   };
 
   return !loading ? (
-    <Animated.View entering={FadeIn.duration(500).delay((order || 0) * 300)} className={["m-md mb-0", className].join(" ")}>
-      <TouchableOpacity className="w-full aspect-video overflow-hidden rounded-lg bg-gray-500" onPress={handlePress} onLongPress={handleBookmarkPress}>
+    <Animated.View entering={FadeIn.duration(500).delay((order || 0) * 300)} className={[withMargin ? "m-md mb-0" : "", className].join(" ")}>
+      <TouchableOpacity className="w-full aspect-video overflow-hidden rounded-lg bg-gray-500" onPress={handlePress} onLongPress={handleBookmarkPress} disabled={disabled}>
         <Image
           accessibilityLabel="course image"
           source={{ uri: image }}

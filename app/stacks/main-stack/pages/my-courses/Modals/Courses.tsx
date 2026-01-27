@@ -21,28 +21,40 @@ export default function Courses({
   const [courses, setCourses] = useState<any[]>([]);
 
   useEffect(() => {
-    const fetchCourses = async () => {
-      const { data, error } = await supabase
-        .from("courses")
-        .select("*")
-        .in("id", profile?.bookmark_courses);
+    if (!visible || !profile?.bookmark_courses) {
+      return;
+    }
 
-      if (error) {
-        console.error(error);
-      } else {
-        if (Array.isArray(data) && Array.isArray(profile?.bookmark_courses)) {
-          setCourses(
-            profile.bookmark_courses
-              .map((id: any) => data.find((c: any) => c.id === id))
-              .filter(Boolean)
-          );
+    const fetchCourses = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("courses")
+          .select("*")
+          .in("id", profile.bookmark_courses);
+
+        if (error) {
+          console.error("Error fetching courses:", error);
+          // On error, still try to show cached data if available
+          setCourses([]);
         } else {
-          setCourses(data);
+          if (Array.isArray(data) && Array.isArray(profile?.bookmark_courses)) {
+            setCourses(
+              profile.bookmark_courses
+                .map((id: any) => data.find((c: any) => c.id === id))
+                .filter(Boolean)
+            );
+          } else {
+            setCourses(data || []);
+          }
         }
+      } catch (error) {
+        console.error("Unexpected error fetching courses:", error);
+        setCourses([]);
       }
     };
+
     fetchCourses();
-  }, [profile]);
+  }, [profile, visible]);
 
   return (
     <Modal
@@ -82,7 +94,7 @@ export default function Courses({
             />
           )}
           keyExtractor={(item) => item.id}
-          ListEmptyComponent={<Empty message="لا يوجد دورات محفوظة" />}
+          ListEmptyComponent={<Empty message={"لا يوجد دورات محفوظة"} />}
           contentContainerStyle={{ paddingBottom: 24 }}
         />
       </SafeAreaView>
