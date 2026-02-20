@@ -223,6 +223,7 @@ function MainStack() {
           headerTitle: "",
           header: () => <BackHeader title="الاشعارات" />,
           headerShown: true,
+          presentation: "modal",
         }}
       />
     </Stack.Navigator>

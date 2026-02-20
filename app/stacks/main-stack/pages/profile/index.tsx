@@ -83,6 +83,7 @@ export default function ProfileStack() {
                     headerTitle: "",
                     header: () => <BackHeader title="المضهر" />,
                     headerShown: true,
+                    presentation: "modal",
                 }}
             />
             <Stack.Screen

@@ -1,5 +1,4 @@
 import CText from "@/components/CustomTextCom";
-import Switch from "@/components/Switch";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import * as Haptics from "expo-haptics";
@@ -12,8 +11,6 @@ export default function ThemePage() {
     setTheme,
     fontSizePreset,
     setFontSizePreset,
-    winterTheme,
-    setWinterTheme,
   } = useStore();
 
   const handleFontSizePreset = (preset: number) => {
@@ -64,19 +61,6 @@ export default function ThemePage() {
           </View>
         </TouchableOpacity>
       </View>
-
-      <TouchableOpacity
-        className="flex-row items-center justify-between mt-lg"
-        onPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-          setWinterTheme(!winterTheme);
-        }}
-      >
-        <Switch isActive={winterTheme} switchToActive={() => {}} />
-        <CText className="text-text-primary text-lg flex-1 text-right font-fsalbert-bold">
-          الثيم الشتوي
-        </CText>
-      </TouchableOpacity>
 
       <CText className="text-text-primary text-lg font-fsalbert-bold mb-sm mt-lg">
         حجم الخط

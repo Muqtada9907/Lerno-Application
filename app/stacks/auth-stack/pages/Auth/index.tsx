@@ -5,6 +5,7 @@ import { useNotify } from "@/components/Notifys";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
+import { useNetInfo } from "@react-native-community/netinfo";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import Constants from "expo-constants";
 import * as Haptics from "expo-haptics";
@@ -31,9 +32,9 @@ type NavigationProp = {
 export default function Auth({ navigation }: { navigation: NavigationProp }) {
   const router = useRouter();
   const {
-    isSessionReady,
     setWelcomeStep,
     setUser,
+    profile,
     setProfile,
     setPhone,
     setIsVerified,
@@ -45,6 +46,11 @@ export default function Auth({ navigation }: { navigation: NavigationProp }) {
   const { notify } = useNotify();
   const [oneSignal_id, setOneSignal_id] = useState<string | null>(null);
   const [bunnyImages, setBunnyImages] = useState<string[]>([]);
+  const netInfo = useNetInfo();
+
+  useEffect(() => {
+    console.log("netInfo", netInfo);
+  }, [netInfo]);
 
   useEffect(() => {
     const listBunnyImages = async () => {
@@ -79,8 +85,7 @@ export default function Auth({ navigation }: { navigation: NavigationProp }) {
 
         const data = await response.json();
 
-        // Build and log full public URLs for each image
-        const baseCdnUrl = "https://resorces.b-cdn.net";
+        const baseCdnUrl = "https://auth-images.b-cdn.net";
         const imageUrls = (Array.isArray(data) ? data : [])
           .filter((item) => !item.IsDirectory)
           .map((item) => `${baseCdnUrl}/${encodeURIComponent(item.ObjectName)}`);
@@ -224,6 +229,12 @@ export default function Auth({ navigation }: { navigation: NavigationProp }) {
 
   const handleAuthAction = useCallback(
     async (target: "SignUp" | "Login" | "none") => {
+
+      if (!netInfo.isInternetReachable && profile?.id) {
+        router.replace("/stacks/main-stack");
+        return;
+      }
+
       if (target !== "none") {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
@@ -242,7 +253,7 @@ export default function Auth({ navigation }: { navigation: NavigationProp }) {
       }
       navigation.navigate(target);
     },
-    [navigation, router]
+    [navigation, router, profile?.id]
   );
 
   useEffect(() => {
@@ -339,7 +350,6 @@ export default function Auth({ navigation }: { navigation: NavigationProp }) {
             onPress={() => handleAuthAction("SignUp")}
             color={getThemeColors().secondary}
             contentColor={getThemeColors().primary[800]}
-            disabled={!isSessionReady}
           />
           <Button
             title="تسجيل الدخول"
@@ -347,7 +357,6 @@ export default function Auth({ navigation }: { navigation: NavigationProp }) {
             color={getThemeColors().secondary}
             variant="outlined"
             contentColor={getThemeColors().white}
-            disabled={!isSessionReady}
           />
           <Button
             title="تسجيل الدخول بجوجل"

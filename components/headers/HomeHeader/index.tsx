@@ -17,7 +17,6 @@ import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 export default function Header() {
   const { user, streak } = useStore();
   const navigation = useNavigation();
-  console.log(user);
   return (
     <RNSafeAreaView edges={["top"]} className="pb-4">
       <View className="flex-row items-center px-8 pt-4 gap-sm">

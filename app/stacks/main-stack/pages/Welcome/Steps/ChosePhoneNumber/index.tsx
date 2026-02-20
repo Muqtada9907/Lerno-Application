@@ -43,10 +43,12 @@ const RuleIndicator = ({ status, label }: { status: RuleStatus; label: string })
 export default function ChosePhoneNumber({
   phone,
   setPhone,
+  is_tester,
   loading = false,
 }: {
   phone: string;
   setPhone: (phone: string) => void;
+  is_tester: boolean;
   loading?: boolean;
 }) {
   const trimmed = phone.trim();
@@ -72,7 +74,7 @@ export default function ChosePhoneNumber({
   return (
     <View className="flex-1 justify-end">
       <CText className="text-white text-center mx-xl text-3xl font-fsalbert-bold">
-        ادخل رقم الهاتف
+        ادخل رقم الهاتف {is_tester && "( ختياري )"}
       </CText>
       <View className="mx-xl">
         <Input

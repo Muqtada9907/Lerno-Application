@@ -42,7 +42,7 @@ const isNetworkError = (error: any): boolean => {
 };
 
 export default function MyCourses() {
-  const { profile, isTester } = useStore();
+  const { profile } = useStore();
   const [subscriptions, setSubscriptions] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -670,13 +670,15 @@ export default function MyCourses() {
         <CText className="text-text-primary mx-md flex-1 text-2xl text-right font-fsalbert-bold">
           دوراتي
         </CText>
-        <TouchableOpacity
-          onPress={handleEnterCode}
-          className="flex-row items-center gap-sm bg-secondary rounded-lg p-sm"
-        >
-          <Plus size={24} color="black" />
-          <CText className="text-black text-md font-semibold">ادخل الكود</CText>
-        </TouchableOpacity>
+        {!profile.is_tester && (
+          <TouchableOpacity
+            onPress={handleEnterCode}
+            className="flex-row items-center gap-sm bg-secondary rounded-lg p-sm"
+          >
+            <Plus size={24} color="black" />
+            <CText className="text-black text-md font-semibold">ادخل الكود</CText>
+          </TouchableOpacity>
+        )}
       </View>
       <ScrollView
         refreshControl={
@@ -738,12 +740,12 @@ export default function MyCourses() {
           </TouchableOpacity>
         </View>
 
-        {!isTester && (
+        {!profile?.is_tester && (
           <CText className="text-text-primary text-xl text-right mx-md">
             اشتراكاتي
           </CText>
         )}
-        {loading && !isTester && (
+        {loading && !profile?.is_tester && (
           <View className="mx-md pb-2xl gap-md mt-md">
             {Array.from({ length: 3 }).map((_, index) => (
               <View key={index} className="gap-sm items-end">
@@ -753,12 +755,12 @@ export default function MyCourses() {
             ))}
           </View>
         )}
-        {!loading && subscriptions.length === 0 && !isTester && (
+        {!loading && subscriptions.length === 0 && !profile?.is_tester && (
           <View className="items-center justify-center h-full">
             <Empty message="لا يوجد دورات مشترية" />
           </View>
         )}
-        {!loading && !isTester && subscriptions.length !== 0 && (
+        {!loading && !profile?.is_tester && subscriptions.length !== 0 && (
           <View className="mt-sm">
             <View
               className={isTablet ? "flex-row flex-wrap justify-between" : ""}

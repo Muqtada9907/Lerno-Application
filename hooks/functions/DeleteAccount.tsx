@@ -12,13 +12,11 @@ export function useDeleteAccount(): UseDeleteAccountReturn {
   const [isLoading, setIsLoading] = useState(false);
   const navigation = useNavigation();
   const {
-    profile,
     user,
     setUser,
     setProfile,
     setIsVerified,
     setIsCompleteProfile,
-    setIsTester,
   } = useStore();
 
   const deleteAccount = async () => {
@@ -46,7 +44,6 @@ export function useDeleteAccount(): UseDeleteAccountReturn {
       setProfile(null);
       setIsVerified(false);
       setIsCompleteProfile(false);
-      setIsTester(false);
 
       navigation.dispatch(
         CommonActions.reset({

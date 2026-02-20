@@ -25,7 +25,7 @@ interface ChapterProps {
 }
 
 export default function Chapter({ title, items, course }: ChapterProps) {
-  const { profile, isTester } = useStore();
+  const { profile } = useStore();
   const navigation = useNavigation<NavigationProp<MainStackParamList>>();
   const [expanded, setExpanded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -112,7 +112,7 @@ export default function Chapter({ title, items, course }: ChapterProps) {
             loading ? (
               <ActivityIndicator size="large" color={getThemeColors().text.primary} />
             ) : (
-              videos.filter((item) => (item.accessable && isTester) || (!isTester)).map((item, idx) => (
+              videos.filter((item) => (item.accessable && profile?.is_tester) || (!profile?.is_tester)).map((item, idx) => (
                 <Animated.View
                   key={item.id || idx}
                   entering={FadeIn.delay(idx * 50).duration(300)}

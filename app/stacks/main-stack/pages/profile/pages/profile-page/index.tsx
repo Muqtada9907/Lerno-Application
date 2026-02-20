@@ -47,7 +47,6 @@ export default function ProfilePage() {
     profile,
     setUser,
     setProfile,
-    setIsTester,
   } = useStore();
   const [loadingViews, setLoadingViews] = useState(false);
   const [views, setViews] = useState<ViewWithVideoData[]>([]);
@@ -279,7 +278,6 @@ export default function ProfilePage() {
 
         setUser(currentUser);
         setProfile(profile);
-        setIsTester(profile.is_tester);
       }
     } catch (error) {
       console.error("Error refreshing profile:", error);
@@ -478,7 +476,17 @@ export default function ProfilePage() {
         ]}
       />
       <ProfileOptions
-        options={[
+        options={profile?.is_tester ? [
+          {
+            label: "المظهر",
+            icon: (
+              <PaletteIcon color={getThemeColors().primary[500]} size={24} />
+            ),
+            onPress: () => {
+              navigation.navigate("ThemePage" as never);
+            },
+          }
+        ] : [
           {
             label: "المظهر",
             icon: (

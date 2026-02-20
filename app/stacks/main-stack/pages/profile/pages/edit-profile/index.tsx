@@ -1183,17 +1183,19 @@ export default function EditProfile() {
           },
         ]}
       />
-      <View className="flex-row justify-center items-center">
-        <TouchableOpacity className="p-sm rounded-lg" onPress={() => Linking.openURL("https://www.instagram.com/lerno.iq?")}>
-          <InstagramIcon color={getThemeColors().text.primary} size={24} />
-        </TouchableOpacity>
-        <TouchableOpacity className="p-sm rounded-lg" onPress={() => Linking.openURL("https://www.facebook.com/share/1GcpsD2Uwm/?mibextid=wwXIfr")}>
-          <FaceBookIcon color={getThemeColors().text.primary} size={24} />
-        </TouchableOpacity>
-        <TouchableOpacity className="p-sm rounded-lg" onPress={() => Linking.openURL("https://t.me/@Lerno_regs")}>
-          <TelegramIcon color={getThemeColors().text.primary} size={24} />
-        </TouchableOpacity>
-      </View>
+      {!profile.is_tester && (
+        <View className="flex-row justify-center items-center">
+          <TouchableOpacity className="p-sm rounded-lg" onPress={() => Linking.openURL("https://www.instagram.com/lerno.iq?")}>
+            <InstagramIcon color={getThemeColors().text.primary} size={24} />
+          </TouchableOpacity>
+          <TouchableOpacity className="p-sm rounded-lg" onPress={() => Linking.openURL("https://www.facebook.com/share/1GcpsD2Uwm/?mibextid=wwXIfr")}>
+            <FaceBookIcon color={getThemeColors().text.primary} size={24} />
+          </TouchableOpacity>
+          <TouchableOpacity className="p-sm rounded-lg" onPress={() => Linking.openURL("https://t.me/@Lerno_regs")}>
+            <TelegramIcon color={getThemeColors().text.primary} size={24} />
+          </TouchableOpacity>
+        </View>
+      )}
       <CText className="text-text-primary text-sm text-center font-fsalbert-light mx-md mb-3xl">
         الاصدار {Constants.expoConfig?.version}
       </CText>

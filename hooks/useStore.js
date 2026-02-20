@@ -42,19 +42,16 @@ export const useStore = create(
         phone: "",
         streak: [],
         highestStreak: 0,
-        isTester: true,
         isVerified: false,
         isCompleteProfile: false,
         isSessionReady: false,
         holdAuthListener: false,
         theme: "light",
-        winterTheme: true,
         seenTutorials: [],
         fontSizePreset: 1,
         deviceId: null,
         welcomeStep: 0,
         dismissedUpdateVersion: null,
-        _hasHydrated: false,
         ratedApp: false,
         // Video download state
         downloadingVideos: {}, // { videoId: { progress: number, status: string, error?: string } }
@@ -73,12 +70,8 @@ export const useStore = create(
           const { [videoId]: removed, ...rest } = state.downloadingVideos;
           set({ downloadingVideos: rest });
         },
-        setHasHydrated: (state) => {
-          set({ _hasHydrated: state });
-        },
         setIsGuest: (isGuest) => set({ isGuest }),
         setType: (type) => set({ type }),
-        setIsTester: (isTester) => set({ isTester }),
         setRatedApp: (ratedApp) => set({ ratedApp }),
         setDeviceId: (deviceId) => set({ deviceId }),
         setUser: (user) => {
@@ -88,7 +81,6 @@ export const useStore = create(
               isVerified: false,
               isCompleteProfile: false,
               profile: null,
-              isTester: false,
               phone: "",
             });
           } else {
@@ -103,9 +95,9 @@ export const useStore = create(
         setIsVerified: (isVerified) => set({ isVerified }),
         setIsCompleteProfile: (isCompleteProfile) => set({ isCompleteProfile }),
         setSessionReady: (isSessionReady) => set({ isSessionReady }),
+        setHasHydrated: (hasHydrated) => set({ _hasHydrated: hasHydrated }),
         setHoldAuthListener: (holdAuthListener) => set({ holdAuthListener }),
         setTheme: (theme) => set({ theme }),
-        setWinterTheme: (winterTheme) => set({ winterTheme }),
         setFontSizePreset: (presetIndex) =>
           set({ fontSizePreset: presetIndex }),
         setSeenTutorials: (seenTutorials) => set({ seenTutorials }),
@@ -114,6 +106,7 @@ export const useStore = create(
           set({ dismissedUpdateVersion: version }),
         setStreak: (streak) => set({ streak }),
         setHighestStreak: (highestStreak) => set({ highestStreak }),
+        _hasHydrated: false,
       };
     },
     {
@@ -125,12 +118,10 @@ export const useStore = create(
         user: state.user,
         profile: state.profile,
         phone: state.phone,
-        isTester: state.isTester,
         isVerified: state.isVerified,
         isCompleteProfile: state.isCompleteProfile,
         holdAuthListener: state.holdAuthListener,
         theme: state.theme,
-        winterTheme: state.winterTheme,
         fontSizePreset: state.fontSizePreset,
         deviceId: state.deviceId,
         streak: state.streak,
@@ -139,6 +130,7 @@ export const useStore = create(
         welcomeStep: state.welcomeStep,
         dismissedUpdateVersion: state.dismissedUpdateVersion,
         ratedApp: state.ratedApp,
+        _hasHydrated: state._hasHydrated,
       }),
       version: 1,
       onRehydrateStorage: () => {
@@ -160,15 +152,11 @@ export const useStore = create(
               ratedApp: state?.ratedApp,
             });
           }
-
-          if (state?.setHasHydrated) {
-            state.setHasHydrated(true);
-          } else if (setStoreState) {
-            setStoreState({ _hasHydrated: true });
-          }
-          console.log("_hasHydrated set to true");
+          setStoreState({ _hasHydrated: true });
         };
       },
-    }
-  )
+    },
+  ),
 );
+
+export const useHasHydrated = () => useStore((state) => state._hasHydrated);

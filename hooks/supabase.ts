@@ -1,5 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient } from "@supabase/supabase-js";
+import { useEffect } from "react";
+import { useStore } from "./useStore";
 
 const isReactNative =
   typeof navigator !== "undefined" && navigator.product === "ReactNative";
@@ -30,35 +32,56 @@ const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error(
-    "Missing Supabase configuration. Please set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY."
+    "Missing Supabase configuration. Please set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.",
   );
 }
 
-/**
- * Offline-first Supabase client configuration
- *
- * - Loads auth state from AsyncStorage first (never waits for network)
- * - Token refresh only happens when internet is confirmed
- * - Session persistence works offline
- */
+// Call this once at app startup, e.g. in _layout.tsx
+export function useAuthListener() {
+  useEffect(() => {
+    // Check initial session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      const store = useStore.getState();
+      if (session?.user) {
+        store.setUser(session.user);
+      } else {
+        store.setUser(null);
+      }
+      store.setSessionReady(true); // <-- this was never called
+    });
+
+    // Listen for future auth changes
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const store = useStore.getState();
+      if (session?.user) {
+        store.setUser(session.user);
+      } else {
+        store.setUser(null);
+        store.setProfile(null);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+}
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     storage: isReactNative
       ? (AsyncStorage as unknown as KeyValueStore)
       : memoryStorage,
-    autoRefreshToken: true, // We'll handle this manually based on connectivity
-    persistSession: true, // Critical for offline mode
+    autoRefreshToken: true,
+    persistSession: true,
     detectSessionInUrl: true,
-    // Don't block on network requests during initialization
     flowType: "pkce",
   },
   global: {
-    // Don't throw errors on network failures - let components handle offline state
     fetch: async (url, options = {}) => {
       try {
-        // Create timeout manually (AbortSignal.timeout may not be available)
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
 
         const response = await fetch(url, {
           ...options,
@@ -68,15 +91,12 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
         clearTimeout(timeoutId);
         return response;
       } catch (error: any) {
-        // Network errors are expected in offline mode
         if (
           error.name === "AbortError" ||
           error.message?.includes("Network request failed") ||
           error.message?.includes("timeout") ||
           error.message?.includes("Failed to fetch")
         ) {
-          // Return a response that indicates network failure
-          // Components should check connectivity before making requests
           throw error;
         }
         throw error;

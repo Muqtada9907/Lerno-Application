@@ -13,9 +13,8 @@ import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import {
-  useFocusEffect,
   useNavigation,
-  useRoute,
+  useRoute
 } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import * as Clipboard from "expo-clipboard";
@@ -91,6 +90,41 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import type { MainStackParamList } from "../../index";
+
+// Nested shape for single course query (plans -> chapters -> videos -> urls)
+interface NestedVideoUrl {
+  video_id: string;
+}
+interface NestedVideo {
+  id: string;
+  title?: string;
+  description?: string;
+  views?: number;
+  thumbnail?: string;
+  created_at?: string;
+  chapter?: string;
+  order?: number;
+  urls?: NestedVideoUrl[];
+}
+interface NestedChapter {
+  id: string;
+  title: string;
+  plan_id: string;
+  order: number;
+  videos?: NestedVideo[];
+}
+interface NestedPlan {
+  id: string;
+  title?: string;
+  price?: number;
+  course_id?: string;
+  chapters?: NestedChapter[];
+}
+interface CourseQueryData {
+  thumbnail?: string | null;
+  plans?: NestedPlan[];
+  MCQ?: any[];
+}
 
 const AILoadingIndicator = () => {
   const scale = useSharedValue(1);
@@ -745,8 +779,6 @@ function WatchPage() {
   } = useStore();
   const [loading, setLoading] = useState("video");
   const { notify } = useNotify();
-  const { winterTheme, setWinterTheme } = useStore();
-  const previousWinterTheme = useRef<boolean | null>(null);
   const [video, setVideo] = useState<any>(null);
   const [videoUrl, setVideoUrl] = useState<string>("");
   const [remoteVideoUrl, setRemoteVideoUrl] = useState<string>("");
@@ -891,7 +923,6 @@ function WatchPage() {
       }
       if (data) {
         setComments(data);
-        console.log(data);
       }
     } catch (e) {
       console.error(e);
@@ -927,22 +958,6 @@ function WatchPage() {
       navigation.goBack();
     }
   }, [video?.course, navigation]);
-
-  useFocusEffect(
-    useCallback(() => {
-      if (previousWinterTheme.current === null) {
-        previousWinterTheme.current = winterTheme;
-      }
-      setWinterTheme(false);
-      return () => {
-        if (previousWinterTheme.current !== null) {
-          setWinterTheme(previousWinterTheme.current);
-          previousWinterTheme.current = null;
-        }
-      };
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [navigation, setWinterTheme, winterTheme, isFullScreen])
-  );
 
   // Helper function to sync views to database
   const syncViewsToDatabase = async () => {
@@ -1049,44 +1064,54 @@ function WatchPage() {
     const fetchData = async () => {
       setLoading("video");
       try {
-        // Run initial queries in parallel for better performance
-        const [localDownloadCheck, videoResult, videoUrlResult] =
-          await Promise.all([
-            // Check if video is downloaded locally (non-blocking)
-            profile?.id
-              ? isVideoDownloaded(profile.id, id).then(async (isDownloaded) => {
-                if (isDownloaded) {
-                  const metadata = await getDownloadMetadata(profile.id, id);
-                  return { isDownloaded: true, metadata };
-                }
-                return { isDownloaded: false, metadata: null };
-              })
-              : Promise.resolve({ isDownloaded: false, metadata: null }),
-            // Fetch video data
-            supabase.from("videos").select("*").eq("id", id).maybeSingle(),
-            // Fetch video URL
-            supabase
-              .from("urls")
-              .select("url")
-              .eq("video_id", id)
-              .maybeSingle(),
-          ]);
+        // Initial parallel: current video (with url), local download check, resources, mini_quiz
+        const videoWithUrlPromise = supabase
+          .from("videos")
+          .select("*, urls(url)")
+          .eq("id", id)
+          .maybeSingle();
+        const resourcePromise = supabase
+          .from("resources")
+          .select("*")
+          .eq("video_id", id);
+        const miniQuizPromise = supabase
+          .from("mini_quiz")
+          .select("*")
+          .eq("video_id", id);
+
+        const [localDownloadCheck, videoWithUrlResult] = await Promise.all([
+          profile?.id
+            ? isVideoDownloaded(profile.id, id).then(async (isDownloaded) => {
+              if (isDownloaded) {
+                const metadata = await getDownloadMetadata(profile.id, id);
+                return { isDownloaded: true, metadata };
+              }
+              return { isDownloaded: false, metadata: null };
+            })
+            : Promise.resolve({ isDownloaded: false, metadata: null }),
+          videoWithUrlPromise,
+        ]);
 
         let { isDownloaded, metadata: localMetadata } = localDownloadCheck;
-        const { data: videoData, error: videoError } = videoResult;
-        const { data: videoUrlData } = videoUrlResult;
+        const { data: videoWithUrlData, error: videoError } = videoWithUrlResult;
+        const videoData = videoWithUrlData
+          ? (() => {
+            const { urls: _urls, ...rest } = videoWithUrlData as any;
+            return rest;
+          })()
+          : null;
+        const videoUrlData = videoWithUrlData?.urls?.[0]
+          ? { url: (videoWithUrlData as any).urls[0].url }
+          : null;
 
         if (videoError) {
           console.error("Error fetching video:", videoError.message);
         }
 
-        // Always store the remote URL for downloads if available
         if (videoUrlData?.url) {
           setRemoteVideoUrl(videoUrlData.url);
         }
 
-        // Also check if downloaded using the Bunny Stream videoId from URL
-        // (downloads are saved under the Bunny videoId, not the database ID)
         if (!isDownloaded && videoUrlData?.url && profile?.id) {
           const urlParts = videoUrlData.url.split("/").filter(Boolean);
           const bunnyVideoId =
@@ -1106,17 +1131,13 @@ function WatchPage() {
           }
         }
 
-        // Set initial download state based on downloaded or currently downloading
         if (isMounted) {
-          // Extract bunny videoId for checking download state
           const urlParts = videoUrlData?.url?.split("/").filter(Boolean) || [];
           const bunnyVideoId =
             urlParts.length >= 1 ? urlParts[urlParts.length - 1] : id;
-
           if (isDownloaded) {
             setDownloadingState("downloaded");
           } else if (downloadingVideos[bunnyVideoId] || downloadingVideos[id]) {
-            // Check if currently downloading from global store (check both IDs)
             const currentProgress =
               downloadingVideos[bunnyVideoId] || downloadingVideos[id];
             if (currentProgress.status === "pending") {
@@ -1129,17 +1150,14 @@ function WatchPage() {
           }
         }
 
-        // If video not in database but is downloaded locally, use local data
         if (!videoData && isDownloaded && localMetadata) {
           console.log(
             "Video not in database but found locally, using downloaded version"
           );
           if (isMounted) {
-            // Use stored video data if available, otherwise create minimal data
             if (localMetadata.videoData) {
               setVideo(localMetadata.videoData);
             } else {
-              // Fallback to minimal data for older downloads
               setVideo({
                 id: localMetadata.videoId,
                 title: `فيديو محمل`,
@@ -1147,7 +1165,6 @@ function WatchPage() {
                 views: 0,
               });
             }
-            // Use local file path for playback
             setVideoUrl(localMetadata.filePath || "");
           }
           fetchedVideoData = null;
@@ -1162,7 +1179,6 @@ function WatchPage() {
               title: "الفيديو غير متوفر",
               type: "error",
             });
-            // Navigate back after a short delay
             setTimeout(() => {
               if (navigation.canGoBack()) {
                 navigation.goBack();
@@ -1171,10 +1187,8 @@ function WatchPage() {
           }
           return;
         } else {
-          // Video found in database
           if (isMounted) {
             setVideo(videoData);
-            // Use local file if downloaded, otherwise use remote URL for playback
             if (isDownloaded && localMetadata?.filePath) {
               setVideoUrl(localMetadata.filePath);
             } else {
@@ -1184,111 +1198,115 @@ function WatchPage() {
           fetchedVideoData = videoData;
         }
 
-        let courseId = videoData?.course || course;
-
-        // Fetch resource in parallel (doesn't depend on courseId)
-        const resourcePromise = supabase
-          .from("resources")
-          .select("*")
-          .eq("video_id", id);
-
-        // --- Mini Quiz: setup promise to run in parallel with resources fetch
-        // We get video id from videoData (videoData?.id), but for fallback if not present, use the "id" variable
-        const miniQuizPromise = supabase
-          .from("mini_quiz")
-          .select("*")
-          .eq("video_id", (videoData && videoData.id) || id);
+        const courseId = videoData?.course || course;
 
         if (courseId) {
-          // Fetch videos, MCQ data, and course thumbnail in parallel
-          const [videosResult, mcqResult, courseResult] = await Promise.all([
-            supabase
-              .from("videos")
-              .select("*")
-              .eq("course", courseId)
-              .order("order", { ascending: true })
-              .order("created_at", { ascending: true }),
-            supabase.from("MCQ").select("*").eq("course_id", String(courseId)),
+          // One query for course: thumbnail + plans -> chapters -> videos -> urls + MCQ
+          // Views are user-specific → fetch separately (in parallel)
+          const [courseResult, viewsResult] = await Promise.all([
             supabase
               .from("courses")
-              .select("thumbnail")
+              .select(
+                `
+                thumbnail,
+                plans (
+                  *,
+                  chapters (
+                    *,
+                    videos (
+                      id,
+                      title,
+                      description,
+                      views,
+                      thumbnail,
+                      created_at,
+                      chapter,
+                      order,
+                      urls (
+                        video_id
+                      )
+                    )
+                  )
+                ),
+                MCQ (*)
+              `
+              )
               .eq("id", courseId)
-              .maybeSingle(),
+              .single(),
+            profile?.id
+              ? supabase
+                .from("views")
+                .select("video_id")
+                .eq("user_id", profile.id)
+              : Promise.resolve({ data: [] }),
           ]);
 
-          const { data: videosData, error: videosError } = videosResult;
-          const { data: mcqData, error: mcqError } = mcqResult;
-          const { data: courseData } = courseResult;
+          const courseData = courseResult.data as CourseQueryData | null;
+          const courseErr = courseResult.error;
 
-          if (videosError) {
-            console.error(
-              "Error fetching related videos:",
-              videosError.message
-            );
+          if (courseErr && courseErr.code !== "PGRST116") {
+            console.error("Error fetching course data:", courseErr.message);
           }
 
-          // Now fetch dependent data in parallel
-          const videoIds = videosData?.map((v: any) => v.id) || [];
-          const chapterIds = Array.isArray(videosData)
-            ? [
-              ...new Set(
-                videosData.map((v: any) => v.chapter).filter(Boolean)
-              ),
-            ]
-            : [];
-          const mcqRows = mcqData || [];
+          if (courseData && isMounted) {
+            const chaptersData = (courseData.plans || [])
+              .flatMap((p: NestedPlan) =>
+                (p.chapters || []).map((c: NestedChapter) => ({
+                  id: c.id,
+                  title: c.title,
+                  plan_id: c.plan_id,
+                  order: c.order,
+                }))
+              )
+              .sort((a: any, b: any) => a.order - b.order);
 
-          // Fetch views for all course videos using the new views system (in parallel)
-          const [videoUrlsResult, chaptersResult, viewsResult] =
-            await Promise.all([
-              videoIds.length > 0
-                ? supabase
-                  .from("urls")
-                  .select("video_id")
-                  .in("video_id", videoIds)
-                : Promise.resolve({ data: [] }),
-              chapterIds.length > 0
-                ? supabase
-                  .from("chapters")
-                  .select("*")
-                  .in("id", chapterIds)
-                  .order("order", { ascending: true })
-                : Promise.resolve({ data: [] }),
-              profile?.id && videoIds.length > 0
-                ? supabase
-                  .from("views")
-                  .select("video_id")
-                  .eq("user_id", profile.id)
-                  .in("video_id", videoIds)
-                : Promise.resolve({ data: [] }),
-            ]);
+            const videosData = (courseData.plans || [])
+              .flatMap((p: NestedPlan) =>
+                (p.chapters || []).flatMap((c: NestedChapter) =>
+                  (c.videos || []).map((v: NestedVideo) => ({
+                    ...v,
+                    chapter: c.id,
+                  }))
+                )
+              )
+              .sort((a: any, b: any) => {
+                const orderA = a.order ?? 0;
+                const orderB = b.order ?? 0;
+                if (orderA !== orderB) return orderA - orderB;
+                return (
+                  new Date(a.created_at || 0).getTime() -
+                  new Date(b.created_at || 0).getTime()
+                );
+              });
 
-          if (isMounted) {
-            setVideos(videosData);
-            setVideoUrls(videoUrlsResult.data || []);
-            setChapters(chaptersResult.data || []);
-            // Set course thumbnail for fallback
-            if (courseData?.thumbnail) {
-              setCourseThumbnail(courseData.thumbnail);
-            }
-            // Set viewed video IDs from the new views system
+            const urlsList = (courseData.plans || [])
+              .flatMap((p: NestedPlan) =>
+                (p.chapters || []).flatMap((c: NestedChapter) =>
+                  (c.videos || []).flatMap((v: NestedVideo) =>
+                    (v.urls || []).map((u) => ({ video_id: u.video_id }))
+                  )
+                )
+              );
+
+            const videoIds = videosData.map((v: any) => v.id);
             const viewedIds = new Set<string>();
             if (viewsResult.data) {
               viewsResult.data.forEach((view: any) => {
-                if (view.video_id) {
+                if (view.video_id && videoIds.includes(view.video_id)) {
                   viewedIds.add(view.video_id);
                 }
               });
             }
-            setViewedVideoIds(viewedIds);
-            // Update course video IDs ref for subscription filtering
-            courseVideoIdsRef.current = new Set(videoIds);
-            if (mcqError) {
-              console.error("Error fetching MCQ rows:", mcqError.message);
-              setMcqRows([]);
-            } else {
-              setMcqRows(mcqRows);
+
+            setVideos(videosData);
+            setVideoUrls(urlsList);
+            setChapters(chaptersData);
+            if (courseData.thumbnail) {
+              setCourseThumbnail(courseData.thumbnail);
             }
+            setViewedVideoIds(viewedIds);
+            courseVideoIdsRef.current = new Set(videoIds);
+            setMcqRows(courseData.MCQ || []);
           }
         } else {
           if (isMounted) {
@@ -1298,7 +1316,6 @@ function WatchPage() {
           }
         }
 
-        // Await resource result and mini_quiz result in parallel
         const [resourceResponse, miniQuizResponse] = await Promise.all([
           resourcePromise,
           miniQuizPromise,
@@ -1314,12 +1331,8 @@ function WatchPage() {
         }
 
         if (isMounted) {
-          setResource(resourceData as Resource[]);
-          console.log("Resource Data:", resourceData);
-          setMiniQuiz(miniQuizData);
-          if (miniQuizData) {
-            console.log("Mini Quiz Data:", miniQuizData);
-          }
+          setResource((resourceData as Resource[]) ?? []);
+          setMiniQuiz(miniQuizData ?? null);
         }
       } catch (err) {
         console.error("Unexpected error fetching video and related data:", err);
@@ -1401,8 +1414,6 @@ function WatchPage() {
     highestStreak,
     setStreak,
     setHighestStreak,
-    winterTheme,
-    setWinterTheme,
     downloadingVideos,
     navigation,
     notify,

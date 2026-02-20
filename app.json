@@ -13,9 +13,24 @@
       "bundleIdentifier": "com.anonymous.lerno",
       "infoPlist": {
         "CFBundleDevelopmentRegion": "en",
-        "CFBundleLocalizations": ["en", "en", "en", "en"],
+        "CFBundleLocalizations": [
+          "en",
+          "en",
+          "en",
+          "en",
+          "en",
+          "en",
+          "en",
+          "en"
+        ],
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleURLTypes": [
+          {
+            "CFBundleURLSchemes": [
+              "lerno",
+              "com.googleusercontent.apps.505540665138-e3ngknj66u18bgkv2difdavgg5o5cko0"
+            ]
+          },
           {
             "CFBundleURLSchemes": [
               "lerno",
@@ -42,9 +57,16 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
       ],
-      "package": "com.anonymous.lerno",
+      "package": "com.anonymous.lerno.academy",
       "softwareKeyboardLayoutMode": "resize"
     },
     "web": {
@@ -83,21 +105,18 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "666f0392-7a8f-4486-aca7-334d015893f2"
-      }
-    },
     "runtimeVersion": {
       "policy": "appVersion"
     },
-    "updates": {
-      "url": "https://u.expo.dev/666f0392-7a8f-4486-aca7-334d015893f2",
-      "requestHeaders": {
-        "expo-channel-name": "production"
+    "owner": "muqtada",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "137195ee-2a64-4f50-943c-89291330b19a"
       }
     },
-    "owner": "muqtada_muhsin"
+    "updates": {
+      "url": "https://u.expo.dev/137195ee-2a64-4f50-943c-89291330b19a"
+    }
   }
 }

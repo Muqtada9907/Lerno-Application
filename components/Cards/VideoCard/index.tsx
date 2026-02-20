@@ -1,12 +1,13 @@
 import { MainStackParamList } from "@/app/stacks/main-stack";
 import CText from "@/components/CustomTextCom";
 import { useNotify } from "@/components/Notifys";
+import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
-import { Lock } from "lucide-react-native";
+import { Hourglass, Lock } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
 import { Pause, Play } from "../../../assets/custom-icons";
 
@@ -33,6 +34,7 @@ export default function VideoCard({
   fallbackThumbnail,
   onPress,
 }: VideoCardProps) {
+  const {profile} = useStore();
   const navigation =
     useNavigation<NativeStackNavigationProp<MainStackParamList>>();
   const { notify } = useNotify();
@@ -55,7 +57,7 @@ export default function VideoCard({
     } else {
       notify({
         id: Date.now(),
-        title: "الفيديو غير متاح عليك الاشتراك للمشاهدة",
+        title: profile.is_tester ? "الفيديو تحت الاعداد يرجى الانتضار" : "الفيديو غير متاح عليك الاشتراك للمشاهدة",
         type: "warning",
       });
     }
@@ -85,6 +87,8 @@ export default function VideoCard({
           <Pause size={24} color={getThemeColors().text.primary} />
         ) : hasUrl ? (
           <Play size={24} color={getThemeColors().text.primary} />
+        ) : profile.is_tester ? (
+          <Hourglass color={getThemeColors().text.primary} size={20} />
         ) : (
           <Lock color={getThemeColors().text.primary} size={24} />
         )}

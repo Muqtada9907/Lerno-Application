@@ -7,9 +7,9 @@ import NetInfo from "@react-native-community/netinfo";
 import Constants from "expo-constants";
 import { Image } from "expo-image";
 import * as Linking from "expo-linking";
-import { useRouter } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Modal, Platform, View } from "react-native";
+import { router } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+import { Modal, Platform, View } from "react-native";
 import { LogLevel, OneSignal } from "react-native-onesignal";
 
 const DEFAULT_STORE_URLS = {
@@ -27,13 +27,11 @@ interface UpdateInfo {
 }
 
 export default function Index() {
-  const router = useRouter();
-  const user = useStore((state) => state.user);
-  const isVerified = useStore((state) => state.isVerified);
-  const hasHydrated = useStore((state) => state._hasHydrated);
   const isSessionReady = useStore((state) => state.isSessionReady);
-  const lastRouteRef = useRef<string | null>(null);
-
+  const hasHydrated = useStore((state) => state._hasHydrated);
+  const profile = useStore((state) => state.profile);
+  const setProfile = useStore((state) => state.setProfile);
+  const setUser = useStore((state) => state.setUser);
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [dismissedThisSession, setDismissedThisSession] = useState(false);
@@ -47,21 +45,13 @@ export default function Index() {
     OneSignal.Notifications.requestPermission(false);
   }, []);
 
-  const routeHref = useMemo(() => {
-    if (user && isVerified) return "/stacks/main-stack";
-    return "/stacks/auth-stack";
-  }, [user, isVerified]);
-
   useEffect(() => {
     const checkForUpdates = async () => {
       try {
-        // Check network connectivity first
         const netInfoState = await NetInfo.fetch();
         const isConnected = netInfoState.isConnected;
-        // Handle null values - if null, assume online (NetInfo still checking)
         const isInternetReachable = netInfoState.isInternetReachable ?? true;
 
-        // If device has no internet or WiFi but internet is not reachable, skip update check
         if (!isConnected || (netInfoState.type === "wifi" && !isInternetReachable)) {
           console.log("Device is offline - skipping update check");
           setUpdateCheckComplete(true);
@@ -100,30 +90,13 @@ export default function Index() {
       }
     };
 
-    if (hasHydrated) {
       checkForUpdates();
-    }
-  }, [hasHydrated, currentVersion, dismissedThisSession]);
+  }, [currentVersion, dismissedThisSession]);
 
   useEffect(() => {
-    if (!hasHydrated || !isSessionReady || !updateCheckComplete) return;
+    if (!isSessionReady || !updateCheckComplete) return;
     if (showUpdateModal && updateInfo?.forced) return;
-    if (lastRouteRef.current === routeHref) return;
-    lastRouteRef.current = routeHref;
-
-    const timeout = setTimeout(() => {
-      router.replace(routeHref as any);
-    }, 0);
-    return () => clearTimeout(timeout);
-  }, [
-    hasHydrated,
-    isSessionReady,
-    routeHref,
-    router,
-    showUpdateModal,
-    updateInfo,
-    updateCheckComplete,
-  ]);
+  }, [isSessionReady, updateCheckComplete, showUpdateModal, updateInfo]);
 
   const handleUpdate = () => {
     const storeUrl =
@@ -138,49 +111,19 @@ export default function Index() {
     setShowUpdateModal(false);
   };
 
-  const colors = getThemeColors();
+  const routeHref = useMemo(() => {
+    if (profile?.id) return "/stacks/main-stack";
+    return "/stacks/auth-stack";
+  }, [profile]);
 
-  if (!hasHydrated || !isSessionReady) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-          backgroundColor: colors.primary[800],
-          gap: 24,
-        }}
-      >
-        <Image
-          source={require("@/assets/images/mini-lerno-logo.png")}
-          style={{ width: 80, height: 80 }}
-          contentFit="contain"
-        />
+  useEffect(() => {
+    // Don't navigate until store is hydrated from AsyncStorage
+    // AND Supabase has confirmed the session state
+    if (!hasHydrated || !isSessionReady) return;
+    if (showUpdateModal && updateInfo?.forced) return;
 
-        <CText
-          style={{
-            color: "#ffffff",
-            fontSize: 28,
-            fontFamily: "FSAlbertArabicBold",
-          }}
-        >
-          ليرنو
-        </CText>
-        <ActivityIndicator size="small" color="#ffffff" />
-
-        <CText
-          style={{
-            color: "rgba(255,255,255,0.5)",
-            fontSize: 12,
-            position: "absolute",
-            bottom: 40,
-          }}
-        >
-          v{currentVersion}
-        </CText>
-      </View>
-    );
-  }
+    router.replace(routeHref as any);
+  }, [hasHydrated, isSessionReady, routeHref, showUpdateModal, updateInfo]);
 
   return (
     <Modal

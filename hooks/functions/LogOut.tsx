@@ -18,7 +18,6 @@ export function useLogout(): UseLogoutReturn {
     setProfile,
     setIsVerified,
     setIsCompleteProfile,
-    setIsTester,
   } = useStore();
 
   const logout = async () => {
@@ -27,14 +26,12 @@ export function useLogout(): UseLogoutReturn {
     setIsLoading(true);
 
     try {
-      // Calculate cooldown - testers have no cooldown
-      const cooldownTime = profile?.isTester
+      const cooldownTime = profile?.is_tester
         ? new Date().toISOString()
         : new Date(
             Date.now() + (profile?.cooldown_amount || 0) * 60 * 60 * 1000
           ).toISOString();
 
-      // Update cooldown in database
       const { error: updateError } = await supabase
         .from("profiles")
         .update({ cooldown: cooldownTime })
@@ -44,21 +41,17 @@ export function useLogout(): UseLogoutReturn {
         console.error("Error updating cooldown:", updateError);
       }
 
-      // Sign out from Supabase
       const { error: signOutError } = await supabase.auth.signOut();
 
       if (signOutError) {
         throw signOutError;
       }
 
-      // Clear local state
       setUser(null);
       setProfile(null);
       setIsVerified(false);
       setIsCompleteProfile(false);
-      setIsTester(false);
-
-      // Navigate to auth screen and reset stack
+      
       navigation.dispatch(
         CommonActions.reset({
           index: 0,

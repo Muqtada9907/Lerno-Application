@@ -89,6 +89,7 @@ interface Video {
   chapter: string;
   views: number;
   created_at?: string;
+  thumbnail?: string;
 }
 
 interface Plan {
@@ -111,13 +112,6 @@ interface MCQ {
   video_id: string;
 }
 
-interface MCQOption {
-  id: string;
-  MCQ_id: string;
-  option: string;
-  is_correct: boolean;
-}
-
 interface Subscription {
   id: string;
   user_id: string;
@@ -134,6 +128,37 @@ interface LoadingState {
   mcqRows: boolean;
   mcqsRows: boolean;
   resources: boolean;
+}
+
+// Nested shape returned by the single course query
+interface NestedVideo {
+  id: string;
+  title: string;
+  description: string;
+  views: number;
+  thumbnail?: string;
+  created_at?: string;
+  chapter?: string;
+  urls?: { video_id: string }[];
+}
+interface NestedChapter {
+  id: string;
+  title: string;
+  plan_id: string;
+  order: number;
+  videos?: NestedVideo[];
+}
+interface NestedPlan {
+  id: string;
+  title: string;
+  price: number;
+  course_id: string;
+  chapters?: NestedChapter[];
+}
+interface CourseQueryData extends Course {
+  plans?: NestedPlan[];
+  MCQ?: MCQ[];
+  resources?: Resource[];
 }
 
 export default function CoursePage() {
@@ -153,7 +178,7 @@ export default function CoursePage() {
   const [webPageVisible, setWebPageVisible] = useState(false);
   const [chapters, setChapters] = useState<CourseChapter[]>([]);
   const [mcqRows, setMcqRows] = useState<MCQ[]>([]);
-  const { profile, isTester, setProfile } = useStore();
+  const { profile, setProfile } = useStore();
   const { notify } = useNotify();
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [videos, setVideos] = useState<Video[]>([]);
@@ -178,7 +203,7 @@ export default function CoursePage() {
         <Compass
           color={
             activeTab === 0
-              ? getThemeColors().secondary
+              ? getThemeColors().white
               : getThemeColors().text.primary
           }
           size={24}
@@ -260,7 +285,7 @@ export default function CoursePage() {
                                 video={{
                                   id: video.id,
                                   title: video.title,
-                                  thumbnail: (video as any).thumbnail,
+                                  thumbnail: video.thumbnail,
                                 }}
                                 currentVideoId={undefined}
                                 isViewed={viewedVideoIds.has(video.id)}
@@ -341,7 +366,7 @@ export default function CoursePage() {
         <Link
           color={
             activeTab === 1
-              ? getThemeColors().secondary
+              ? getThemeColors().white
               : getThemeColors().text.primary
           }
           size={24}
@@ -374,7 +399,7 @@ export default function CoursePage() {
         <Package
           color={
             activeTab === 2
-              ? getThemeColors().secondary
+              ? getThemeColors().white
               : getThemeColors().text.primary
           }
           size={24}
@@ -490,8 +515,8 @@ export default function CoursePage() {
       icon: (
         <CircleQuestionMark
           color={
-            activeTab === (isTester ? 2 : 3)
-              ? getThemeColors().secondary
+            activeTab === (profile?.is_tester ? 2 : 3)
+              ? getThemeColors().white
               : getThemeColors().text.primary
           }
           size={24}
@@ -521,8 +546,8 @@ export default function CoursePage() {
       icon: (
         <Info
           color={
-            activeTab === (isTester ? 3 : 4)
-              ? getThemeColors().secondary
+            activeTab === (profile?.is_tester ? 3 : 4)
+              ? getThemeColors().white
               : getThemeColors().text.primary
           }
           size={24}
@@ -554,9 +579,9 @@ export default function CoursePage() {
                 >
                   {(videos && videos.length > 0
                     ? videos.reduce(
-                        (acc: number, video: any) => acc + (video.views || 0),
-                        0
-                      )
+                      (acc: number, video: any) => acc + (video.views || 0),
+                      0
+                    )
                     : 0
                   ).toLocaleString()}
                 </CText>
@@ -617,10 +642,10 @@ export default function CoursePage() {
             >
               {course?.created_at
                 ? new Date(course.created_at).toLocaleDateString("ar-EG", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })
                 : ""}
             </CText>
           </View>
@@ -633,7 +658,6 @@ export default function CoursePage() {
   const fetchCourse = useCallback(async () => {
     let isMounted = true;
 
-    // Reset all loading states to true
     setLoading({
       course: true,
       plans: true,
@@ -646,105 +670,38 @@ export default function CoursePage() {
     });
 
     try {
-      // Fetch course data first
-      const { data: courseData, error: courseError } = await supabase
-        .from("courses")
-        .select("*")
-        .eq("id", id)
-        .single();
-
-      if (courseError) {
-        console.error("Course fetch error:", courseError);
-        setLoading((prev) => ({ ...prev, course: false }));
-        return;
-      }
-
-      if (isMounted) {
-        setCourse(courseData);
-        setLoading((prev) => ({ ...prev, course: false }));
-      }
-
-      // Fetch plans data
-      const { data: plansData, error: plansError } = await supabase
-        .from("plans")
-        .select("*")
-        .eq("course_id", id);
-
-      if (plansError) {
-        console.error("Plans fetch error:", plansError);
-        setLoading((prev) => ({ ...prev, plans: false }));
-        return;
-      }
-
-      const planIds = plansData?.map((plan: Plan) => plan.id) || [];
-
-      // Fetch chapters and videos in parallel for better performance
-      const [chaptersResult, videosResult] = await Promise.allSettled([
-        // Fetch chapters if we have plans
-        planIds.length > 0
-          ? supabase
-              .from("chapters")
-              .select("*")
-              .in("plan_id", planIds)
-              .order("order", { ascending: true })
-          : Promise.resolve({ data: [], error: null }),
-        // Fetch all videos for the course
+      // One query for course + plans + chapters + videos + urls + MCQ + resources
+      const [mainResult, subscriptionResult] = await Promise.all([
         supabase
-          .from("videos")
-          .select("chapter, title, description, id, views, thumbnail")
-          .eq("course", id)
-          .order("created_at", { ascending: true }),
-      ]);
-
-      let chaptersData: CourseChapter[] = [];
-      if (
-        chaptersResult.status === "fulfilled" &&
-        !chaptersResult.value.error
-      ) {
-        chaptersData = chaptersResult.value.data || [];
-        setChapters(chaptersData);
-      } else if (chaptersResult.status === "rejected") {
-        console.error("Chapters fetch error:", chaptersResult.reason);
-      }
-      setLoading((prev) => ({ ...prev, chapters: false }));
-
-      let videosData: Video[] = [];
-      if (videosResult.status === "fulfilled" && !videosResult.value.error) {
-        // Filter videos by chapters if we have chapters
-        const chapterIds = chaptersData.map(
-          (chapter: CourseChapter) => chapter.id
-        );
-        videosData =
-          chapterIds.length > 0
-            ? (videosResult.value.data || []).filter((video: any) =>
-                chapterIds.includes(video.chapter)
+          .from("courses")
+          .select(
+            `
+            *,
+            plans (
+              *,
+              chapters (
+                *,
+                videos (
+                  id,
+                  title,
+                  description,
+                  views,
+                  thumbnail,
+                  created_at,
+                  chapter,
+                  urls (
+                    video_id
+                  )
+                )
               )
-            : videosResult.value.data || [];
-        setVideos(videosData);
-        if (videosData.length > 0) {
-          const { data: urlsData } = await supabase
-            .from("urls")
-            .select("video_id")
-            .in(
-              "video_id",
-              videosData.map((v) => v.id)
-            );
-          if (urlsData) {
-            setVideoUrls(urlsData);
-          }
-        }
-      } else if (videosResult.status === "rejected") {
-        console.error("Videos fetch error:", videosResult.reason);
-      }
-      setLoading((prev) => ({ ...prev, videos: false }));
-
-      // Fetch MCQ data in parallel
-      const [mcqResult, subscriptionResult] = await Promise.allSettled([
-        // Fetch MCQ rows
-        courseData?.id
-          ? supabase.from("MCQ").select("*").eq("course_id", courseData.id)
-          : Promise.resolve({ data: [], error: null }),
-        // Fetch subscription data
+            ),
+            MCQ (*),
+            resources (*)
+          `
+          )
+          .eq("id", id)
+          .single(),
+        // Subscription is user-specific → keep separate
         profile?.id
           ? supabase
               .from("subscriptions")
@@ -755,83 +712,130 @@ export default function CoursePage() {
           : Promise.resolve({ data: null, error: null }),
       ]);
 
-      let mcqRowsData: MCQ[] = [];
-      if (mcqResult.status === "fulfilled" && !mcqResult.value.error) {
-        mcqRowsData = mcqResult.value.data || [];
-        setMcqRows(mcqRowsData);
-      } else if (mcqResult.status === "rejected") {
-        console.error("MCQ fetch error:", mcqResult.reason);
-      }
-      setLoading((prev) => ({ ...prev, mcqRows: false }));
+      const { data: courseData, error: courseError } = mainResult;
 
-      setLoading((prev) => ({ ...prev, mcqsRows: false }));
-
-      // Handle subscription data
-      let subscriptionData: Subscription | null = null;
-      if (subscriptionResult.status === "fulfilled") {
-        if (
-          subscriptionResult.value.error &&
-          subscriptionResult.value.error.code !== "PGRST116"
-        ) {
-          console.error(
-            "Subscription fetch error:",
-            subscriptionResult.value.error
-          );
-        } else {
-          subscriptionData = subscriptionResult.value.data;
-          setSubscription(subscriptionData);
-        }
-      } else if (subscriptionResult.status === "rejected") {
-        console.error("Subscription fetch error:", subscriptionResult.reason);
-      }
-      setLoading((prev) => ({ ...prev, subscription: false }));
-
-      // Fetch plans data
-      const { data: resourcesData, error: resourcesError } = await supabase
-        .from("resources")
-        .select("*")
-        .eq("course_id", id);
-
-      if (resourcesError) {
-        console.error("Resources fetch error:", resourcesError);
-        setLoading((prev) => ({ ...prev, resources: false }));
+      if (courseError) {
+        console.error("Course fetch error:", courseError);
+        setLoading((prev) => ({
+          ...prev,
+          course: false,
+          plans: false,
+          chapters: false,
+          videos: false,
+          mcqRows: false,
+          mcqsRows: false,
+          resources: false,
+        }));
         return;
       }
-      setResources(resourcesData || []);
+
+      if (!isMounted) return;
+
+      const data = courseData as CourseQueryData | null;
+      if (!data) return;
+
+      // Course (strip nested relations)
+      setCourse({
+        id: data.id,
+        title: data.title,
+        description: data.description,
+        thumbnail: data.thumbnail,
+        category: data.category,
+        type: data.type,
+        created_at: data.created_at,
+      });
+      setLoading((prev) => ({ ...prev, course: false }));
+
+      // Flatten chapters from plans, sort by order
+      const chaptersData: CourseChapter[] = (data.plans || [])
+        .flatMap((p: NestedPlan) =>
+          (p.chapters || []).map((c: NestedChapter) => ({
+            id: c.id,
+            title: c.title,
+            plan_id: c.plan_id,
+            order: c.order,
+          }))
+        )
+        .sort((a, b) => a.order - b.order);
+      setChapters(chaptersData);
+      setLoading((prev) => ({ ...prev, chapters: false }));
+
+      // Flatten videos from chapters, attach chapter id, sort by created_at
+      const videosData: Video[] = (data.plans || [])
+        .flatMap((p: NestedPlan) =>
+          (p.chapters || []).flatMap((c: NestedChapter) =>
+            (c.videos || []).map((v: NestedVideo) => ({
+              id: v.id,
+              title: v.title,
+              description: v.description,
+              chapter: c.id,
+              views: v.views ?? 0,
+              created_at: v.created_at,
+              thumbnail: v.thumbnail,
+            }))
+          )
+        )
+        .sort(
+          (a, b) =>
+            new Date(a.created_at || 0).getTime() -
+            new Date(b.created_at || 0).getTime()
+        );
+      setVideos(videosData);
+
+      // Video URLs from nested urls
+      const urlsList = (data.plans || []).flatMap((p: NestedPlan) =>
+        (p.chapters || []).flatMap((c: NestedChapter) =>
+          (c.videos || []).flatMap((v: NestedVideo) =>
+            (v.urls || []).map((u) => ({ video_id: u.video_id }))
+          )
+        )
+      );
+      setVideoUrls(urlsList);
+      setLoading((prev) => ({ ...prev, videos: false }));
+
+      // MCQ and resources
+      setMcqRows(data.MCQ || []);
+      setLoading((prev) => ({ ...prev, mcqRows: false, mcqsRows: false }));
+
+      setResources(data.resources || []);
       setLoading((prev) => ({ ...prev, resources: false }));
 
-      // Process and set plans with included chapters and videos
-      const sortedPlans = [...(plansData || [])].sort(
-        (a, b) => a.price - b.price
+      // Processed plans: cumulative chapters + videos per plan (sorted by price)
+      const sortedPlans = [...(data.plans || [])].sort(
+        (a, b) => (a.price ?? 0) - (b.price ?? 0)
       );
+      const allChapters = chaptersData;
       setPlans(
-        sortedPlans.map((plan: Plan, idx: number) => {
+        sortedPlans.map((plan: NestedPlan, idx: number) => {
           const includedPlanIds = sortedPlans
             .slice(0, idx + 1)
-            .map((p: Plan) => p.id);
-          const includedChapters =
-            chaptersData?.filter((chapter: CourseChapter) =>
-              includedPlanIds.includes(chapter.plan_id)
-            ) || [];
-          const includedVideos =
-            videosData?.filter((video: Video) =>
-              includedChapters.some(
-                (chapter: CourseChapter) => chapter.id === video.chapter
-              )
-            ) || [];
+            .map((p: NestedPlan) => p.id);
+          const includedChapters = allChapters.filter((ch) =>
+            includedPlanIds.includes(ch.plan_id)
+          );
+          const includedVideos = videosData.filter((v) =>
+            includedChapters.some((ch) => ch.id === v.chapter)
+          );
           return {
             id: plan.id,
             title: plan.title,
-            price: plan.price,
+            price: plan.price ?? 0,
             course_id: plan.course_id,
             chapters: includedChapters,
             videos: includedVideos,
           };
         })
       );
+      setLoading((prev) => ({ ...prev, plans: false }));
+
+      // Subscription (user-specific)
+      if (subscriptionResult.error && subscriptionResult.error.code !== "PGRST116") {
+        console.error("Subscription fetch error:", subscriptionResult.error);
+      }
+      setSubscription(subscriptionResult.data ?? null);
+      setLoading((prev) => ({ ...prev, subscription: false }));
     } catch (error) {
       console.error("Unexpected error in fetchCourse:", error);
-      // Set all loading states to false on error
       setLoading({
         course: false,
         plans: false,
@@ -1005,7 +1009,7 @@ export default function CoursePage() {
                 {profile?.bookmark_courses.includes(id) ? "محفوظ" : "حفظ"}
               </CText>
             </TouchableOpacity>
-            {!isTester && (
+            {!profile?.is_tester && (
               <TouchableOpacity
                 className="bg-background-secondary rounded-lg p-sm flex-row items-center"
                 onPress={() =>
@@ -1110,7 +1114,7 @@ export default function CoursePage() {
               )}
             </View>
             <Tabs
-              tabs={tabs.filter((tab) => !isTester || tab.label !== "الحزم")}
+              tabs={tabs.filter((tab) => !profile?.is_tester || tab.label !== "الحزم")}
               activeTab={activeTab}
               setActiveTab={setActiveTab}
             />

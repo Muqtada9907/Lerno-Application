@@ -110,12 +110,24 @@ export default function LoginOTP({ navigation, route }: Props) {
     }
     setLoading(true);
     try {
+      // #region agent log
+      const beforePayload = { sessionId: "9caf09", location: "login-otp/index.tsx:resetPassword:before-verifyOtp", message: "Reset password attempt", data: { emailRedacted: route.params.email ? route.params.email.slice(0, 2) + "***@" + (route.params.email.split("@")[1] || "") : "", tokenLength: otp.trim().length, newPasswordLength: newPassword.trim().length }, timestamp: Date.now(), hypothesisId: "H3-H5" };
+      console.log("[DEBUG]", JSON.stringify(beforePayload));
+      fetch("http://127.0.0.1:7489/ingest/3113d20b-cc3a-4e60-bb7e-64a4f0846143", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "9caf09" }, body: JSON.stringify(beforePayload) }).catch(() => {});
+      // #endregion
+
       // First verify the OTP
       const { error: verifyError } = await supabase.auth.verifyOtp({
         email: route.params.email,
         token: otp.trim(),
         type: "recovery",
       });
+
+      // #region agent log
+      const verifyPayload = { sessionId: "9caf09", location: "login-otp/index.tsx:resetPassword:after-verifyOtp", message: "verifyOtp result", data: { verifyErrorMessage: verifyError?.message, verifyErrorStatus: verifyError?.status, verifyErrorCode: verifyError?.code }, timestamp: Date.now(), hypothesisId: "H3-H4" };
+      console.log("[DEBUG]", JSON.stringify(verifyPayload));
+      fetch("http://127.0.0.1:7489/ingest/3113d20b-cc3a-4e60-bb7e-64a4f0846143", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "9caf09" }, body: JSON.stringify(verifyPayload) }).catch(() => {});
+      // #endregion
 
       if (verifyError) {
         notify({
@@ -130,6 +142,13 @@ export default function LoginOTP({ navigation, route }: Props) {
       const { error } = await supabase.auth.updateUser({
         password: newPassword.trim(),
       });
+
+      // #region agent log
+      const updatePayload = { sessionId: "9caf09", location: "login-otp/index.tsx:resetPassword:after-updateUser", message: "updateUser result", data: { errorMessage: error?.message, errorStatus: error?.status, errorCode: error?.code }, timestamp: Date.now(), hypothesisId: "H4" };
+      console.log("[DEBUG]", JSON.stringify(updatePayload));
+      fetch("http://127.0.0.1:7489/ingest/3113d20b-cc3a-4e60-bb7e-64a4f0846143", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "9caf09" }, body: JSON.stringify(updatePayload) }).catch(() => {});
+      // #endregion
+
       if (error) {
         notify({
           id: Date.now(),

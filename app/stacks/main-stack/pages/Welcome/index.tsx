@@ -323,7 +323,7 @@ export default function Welcome() {
     {
       title: "chose-phone-number",
       component: (
-        <ChosePhoneNumber phone={phone} setPhone={setPhone} loading={loading} />
+        <ChosePhoneNumber phone={phone} is_tester={profile?.is_tester} setPhone={setPhone} loading={loading} />
       ),
       canPass: phoneValidation.isValid && !loading,
       onNext: updatePhone,
@@ -365,11 +365,11 @@ export default function Welcome() {
   }));
 
   const nextStep = async () => {
+
     if (!steps[currentStep].canPass) return;
 
     const currentStepData = steps[currentStep];
 
-    // If step has an onNext handler, call it and wait for result
     if (currentStepData.onNext) {
       const success = await currentStepData.onNext();
       if (!success) return; // Don't proceed if onNext failed

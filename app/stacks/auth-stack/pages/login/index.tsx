@@ -43,7 +43,6 @@ export default function LoginPage({
     setIsCompleteProfile,
     setProfile,
     deviceId,
-    setIsTester,
     setPhone,
     user,
     isVerified,
@@ -108,136 +107,16 @@ export default function LoginPage({
   };
 
   async function signInWithEmail() {
-    // Special tester account shortcut
-    if (email.trim().toLowerCase() === "muqtada7707@gmail.com") {
-      setLoading(true);
-      try {
-        const { error, data } = await supabase.auth.signInWithPassword({
-          email: "muqtada7707@gmail.com",
-          password: "lernoAcademy1234",
-        });
+    // #region agent log
+    const isTestPath = email.trim().toLowerCase() === "muqtada7707@gmail.com";
+    const e = email.trim().toLowerCase();
+    const emailForLog = e ? e.slice(0, 2) + "***@" + (e.split("@")[1] || "") : "";
+    const entryPayload = { sessionId: "9caf09", location: "login/index.tsx:signInWithEmail:entry", message: "Login attempt", data: { isTestPath, emailRedacted: emailForLog, passwordLength: password?.length }, timestamp: Date.now(), hypothesisId: "H1-H2" };
+    console.log("[DEBUG]", JSON.stringify(entryPayload));
+    fetch("http://127.0.0.1:7489/ingest/3113d20b-cc3a-4e60-bb7e-64a4f0846143", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "9caf09" }, body: JSON.stringify(entryPayload) }).catch(() => {});
+    // #endregion
 
-        if (error) {
-          notify({
-            id: Date.now(),
-            title: getLocalizedError(error),
-            type: "error",
-          });
-          setLoading(false);
-          return;
-        }
-
-        if (!data.user) {
-          notify({
-            id: Date.now(),
-            title: "فشل في تسجيل الدخول",
-            type: "error",
-          });
-          setLoading(false);
-          return;
-        }
-
-        const { data: profileData, error: profileError } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", data.user.id)
-          .single();
-
-        if (profileError || !profileData) {
-          notify({
-            id: Date.now(),
-            title: "فشل في جلب بيانات الحساب",
-            type: "error",
-          });
-          setLoading(false);
-          return;
-        }
-
-        const isSameDevice = profileData.device_id === deviceId;
-        const cooldownValue = profileData.cooldown;
-        if (cooldownValue == null && !isSameDevice) {
-          notify({
-            id: Date.now(),
-            title: "لا يمكنك تسجيل الدخول من هذا الجهاز حالياً",
-            type: "warning",
-          });
-          setLoading(false);
-          return;
-        }
-
-        const cooldownDate = cooldownValue ? new Date(cooldownValue) : null;
-        if (cooldownDate && Number.isNaN(cooldownDate.getTime())) {
-          notify({
-            id: Date.now(),
-            title: "بيانات الانتظار غير صالحة. يرجى المحاولة لاحقاً",
-            type: "error",
-          });
-          setLoading(false);
-          return;
-        }
-
-        if (cooldownDate && cooldownDate >= new Date() && !isSameDevice) {
-          notify({
-            id: Date.now(),
-            title:
-              "لا يمكنك تسجيل الدخول من هذا الجهاز حتى انتهاء فترة الانتظار",
-            type: "warning",
-          });
-          setLoading(false);
-          return;
-        }
-
-        // Bind to current device and clear cooldown
-        const appVersion = Constants.expoConfig?.version || "unknown";
-        console.log("appVersion", appVersion);
-        const { error: updateError, data: updatedProfile } = await supabase
-          .from("profiles")
-          .update({
-            device_id: deviceId,
-            cooldown: null,
-            app_version: appVersion,
-            oneSignal_id: oneSignal_id,
-          })
-          .eq("id", data.user.id)
-          .select("*")
-          .single();
-
-        if (updateError) {
-          notify({
-            id: Date.now(),
-            title: "فشل في تحديث بيانات الحساب",
-            type: "error",
-          });
-          setLoading(false);
-          return;
-        }
-
-        const normalizedProfile = updatedProfile ?? {
-          ...profileData,
-          device_id: deviceId,
-          cooldown: null,
-        };
-
-        setUser(data.user);
-        setPhone(data.user.user_metadata.phone);
-        setProfile(normalizedProfile);
-        setIsTester(normalizedProfile.is_tester);
-        router.replace("/stacks/main-stack");
-        setLoading(false);
-        return;
-      } catch (error) {
-        console.error("Login error:", error);
-        notify({
-          id: Date.now(),
-          title: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى",
-          type: "error",
-        });
-        setLoading(false);
-        return;
-      }
-    }
-
-    // Normal login for all other users:
+    // Single login path: use the email and password the user entered (no hardcoded test account).
     if (!validateForm()) return;
 
     setLoading(true);
@@ -245,8 +124,14 @@ export default function LoginPage({
     try {
       const { error, data } = await supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
-        password: password,
+        password: password.trim(),
       });
+
+      // #region agent log
+      const normalPayload = { sessionId: "9caf09", location: "login/index.tsx:signInWithPassword:normal-path", message: "Normal login result", data: { errorMessage: error?.message, errorStatus: error?.status, errorCode: error?.code, hasUser: !!data?.user?.id }, timestamp: Date.now(), hypothesisId: "H1" };
+      console.log("[DEBUG]", JSON.stringify(normalPayload));
+      fetch("http://127.0.0.1:7489/ingest/3113d20b-cc3a-4e60-bb7e-64a4f0846143", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "9caf09" }, body: JSON.stringify(normalPayload) }).catch(() => {});
+      // #endregion
 
       if (error) {
         notify({
@@ -353,7 +238,6 @@ export default function LoginPage({
 
       setUser(data.user);
       setProfile(normalizedProfile);
-      setIsTester(normalizedProfile.is_tester);
       setIsCompleteProfile(Boolean(normalizedProfile.username));
       router.replace("/stacks/main-stack");
       return;

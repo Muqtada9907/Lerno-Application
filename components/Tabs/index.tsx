@@ -47,31 +47,31 @@ export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
 
   return (
     <View>
-      {/* Tabs header */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        className="overflow-visible"
+        className="overflow-hidden rounded-lg bg-background-secondary"
         contentContainerStyle={{ 
           flexDirection: "row",
         }}
         style={{ direction: "rtl" }}
+        contentContainerClassName="p-sm"
       >
         {tabs.map((tab, index) => (
           <TouchableOpacity key={index} onPress={() => handleTabChange(index)}>
             <View
-              className={`flex-row items-center justify-center gap-sm ${
+              className={`flex-row rounded-md items-center justify-center gap-sm ${
                 activeTab === index
-                  ? "border-b-2 border-secondary"
-                  : "border-b-2 border-background-secondary"
+                  ? "bg-primary-500"
+                  : ""
               }`}
-              style={{ 
-                paddingVertical: isPad ? 16 : 12,
-                paddingHorizontal: isPad ? 24 : 32,
+              style={{
+                paddingVertical: isPad ? 16 : 6,
+                paddingHorizontal: isPad ? 24 : 16,
               }}
             >
               {tab.icon}
-              <CText className="font-fsalbert-bold" style={{ fontSize: isPad ? 18 : 16, color: activeTab === index ? getThemeColors().secondary : getThemeColors().text.primary }}>
+              <CText className="font-fsalbert-bold" style={{ fontSize: isPad ? 18 : 16, color: activeTab === index ? getThemeColors().white : getThemeColors().text.primary }}>
                 {tab.label}
               </CText>
             </View>
