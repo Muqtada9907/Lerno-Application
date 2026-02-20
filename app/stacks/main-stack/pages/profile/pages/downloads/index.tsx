@@ -15,11 +15,11 @@ import { useNavigation } from "expo-router";
 import { Download, HardDrive, Trash2 } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    RefreshControl,
+    ScrollView,
+    TouchableOpacity,
+    View,
 } from "react-native";
 
 interface DownloadedVideo {
@@ -119,7 +119,8 @@ export default function Downloads() {
 
       // Check internet connectivity before making network requests
       const netInfoState = await NetInfo.fetch();
-      const isOnline = !!(netInfoState.isConnected && netInfoState.isInternetReachable);
+      // Handle null values - if null, assume online (NetInfo still checking)
+      const isOnline = !!(netInfoState.isConnected && (netInfoState.isInternetReachable ?? true));
 
       // Find videos that don't have stored videoData (need to fetch from DB)
       const metadataWithoutVideoData = downloadedMetadata.filter(

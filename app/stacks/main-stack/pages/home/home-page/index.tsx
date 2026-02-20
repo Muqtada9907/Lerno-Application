@@ -1,3 +1,4 @@
+import { Logo } from "@/assets/custom-icons";
 import Card from "@/components/Cards/CourseCard";
 import VideoCard from "@/components/Cards/VideoCard";
 import { Carousel } from "@/components/carousel";
@@ -6,18 +7,26 @@ import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
-import { BookOpen, Brain, SearchIcon } from "lucide-react-native";
+import { BookOpen, Brain, SearchIcon, Star } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-    ActivityIndicator,
-    FlatList,
-    ListRenderItem,
-    RefreshControl,
-    TouchableOpacity,
-    useWindowDimensions,
-    View,
+  ActivityIndicator,
+  FlatList,
+  Linking,
+  ListRenderItem,
+  Platform,
+  RefreshControl,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
 } from "react-native";
 import { MainStackParamList } from "../../../index";
+
+const DEFAULT_STORE_URLS = {
+  android:
+    "https://play.google.com/store/apps/details?id=com.anonymous.lerno.academy",
+  ios: "https://apps.apple.com/iq/app/%D9%85%D9%86%D8%B5%D8%A9-%D9%84%D9%8A%D8%B1%D9%86%D9%88-%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85%D9%8A%D8%A9/id6754507454?l=ar",
+};
 
 export default function Home() {
   const navigation = useNavigation<NavigationProp<MainStackParamList>>();
@@ -26,7 +35,7 @@ export default function Home() {
   const [loadingCarousel, setLoadingCarousel] = useState(false);
   const [courses, setCourses] = useState<any[]>([]);
   const [carouselImages, setCarouselImages] = useState<string[]>([]);
-  const { type, setType, profile } = useStore();
+  const { type, setType, profile, ratedApp, setRatedApp } = useStore();
   const [lastVideoView, setLastVideoView] = useState<{
     video_id: string;
     video_title: string;
@@ -37,8 +46,16 @@ export default function Home() {
     video_duration: number;
   } | null>(null);
   const { width } = useWindowDimensions();
-  const isTablet = width >= 768;
   const numColumns = width >= 768 ? 3 : 1;
+
+  const handleRateApp = () => {
+    const storeUrl =
+      Platform.OS === "ios"
+        ? DEFAULT_STORE_URLS.ios
+        : DEFAULT_STORE_URLS.android;
+    Linking.openURL(storeUrl);
+    setRatedApp(true);
+  };
 
   const fetchLastVideo = useCallback(async () => {
     if (!profile?.id) {
@@ -196,6 +213,24 @@ export default function Home() {
         () => (
           <>
             <Carousel content={carouselImages} loading={loadingCarousel} />
+
+            {profile?.created_at && new Date(profile?.created_at) < new Date(Date.now() - 1000 * 60 * 60 * 24 * 14) && !ratedApp && (
+              <TouchableOpacity onPress={handleRateApp} className="bg-primary-800 m-md mb-0 p-md rounded-lg items-center justify-center gap-sm">
+                <View className="flex-row-reverse items-center gap-sm">
+                  <Logo size={30} color={getThemeColors().secondary} />
+                  <CText className="text-white text-xl font-fsalbert-bold">
+                    قيم تجربتك
+                  </CText>
+                </View>
+                <View className="flex-row items-center gap-sm">
+                  <Star size={24} color={getThemeColors().white} />
+                  <Star size={24} color={getThemeColors().white} />
+                  <Star size={24} color={getThemeColors().white} />
+                  <Star size={24} color={getThemeColors().white} />
+                  <Star size={24} color={getThemeColors().white} />
+                </View>
+              </TouchableOpacity>
+            )}
 
             {lastVideoView &&
               (() => {

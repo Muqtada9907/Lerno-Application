@@ -16,7 +16,11 @@ export async function queryWithConnectivity<T>(
   try {
     // Check connectivity first
     const netInfo = await NetInfo.fetch();
-    const isOnline = !!(netInfo.isConnected && netInfo.isInternetReachable);
+    // Handle null values - if null, assume online (NetInfo still checking)
+    const isOnline = !!(
+      netInfo.isConnected &&
+      (netInfo.isInternetReachable ?? true)
+    );
 
     if (!isOnline && requireOnline) {
       console.log("📴 Device offline - skipping query");
@@ -55,10 +59,12 @@ export async function queryWithConnectivity<T>(
 
 /**
  * Check if device is online
+ * Handles null values for isInternetReachable (assumes online when null)
  */
 export async function isDeviceOnline(): Promise<boolean> {
   const netInfo = await NetInfo.fetch();
-  return !!(netInfo.isConnected && netInfo.isInternetReachable);
+  // If isInternetReachable is null, assume online (NetInfo hasn't finished checking)
+  return !!(netInfo.isConnected && (netInfo.isInternetReachable ?? true));
 }
 
 /**

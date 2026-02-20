@@ -17,6 +17,7 @@ export class OfflineSessionManager {
   private static instance: OfflineSessionManager;
   private isOnline: boolean = true;
   private sessionCache: CachedSession | null = null;
+  private hasInitialized: boolean = false;
 
   private constructor() {
     this.initializeNetworkListener();
@@ -29,10 +30,37 @@ export class OfflineSessionManager {
     return OfflineSessionManager.instance;
   }
 
-  private initializeNetworkListener() {
+  private async initializeNetworkListener() {
+    // Fetch initial state immediately to avoid race condition
+    try {
+      const initialState = await NetInfo.fetch();
+      // If isInternetReachable is null, assume online (NetInfo hasn't checked yet)
+      // This prevents false negatives on first app launch
+      this.isOnline = !!(
+        initialState.isConnected &&
+        (initialState.isInternetReachable ?? true)
+      );
+      this.hasInitialized = true;
+      console.log(
+        `🌐 Initial network state: ${this.isOnline ? "online" : "offline"}`
+      );
+    } catch (error) {
+      console.warn(
+        "⚠️ Could not fetch initial network state, assuming online:",
+        error
+      );
+      this.isOnline = true; // Default to online to avoid false negatives
+      this.hasInitialized = true;
+    }
+
+    // Set up listener for future changes
     NetInfo.addEventListener((state) => {
       const wasOffline = !this.isOnline;
-      this.isOnline = !!(state.isConnected && state.isInternetReachable);
+      // Handle null values - if null, assume online (NetInfo still checking)
+      this.isOnline = !!(
+        state.isConnected &&
+        (state.isInternetReachable ?? true)
+      );
 
       if (wasOffline && this.isOnline) {
         console.log("📡 Back online - will refresh session on next auth check");
@@ -45,10 +73,18 @@ export class OfflineSessionManager {
 
   /**
    * Check if device is currently online
+   * Handles null values for isInternetReachable (assumes online when null)
    */
   async isDeviceOnline(): Promise<boolean> {
-    const state = await NetInfo.fetch();
-    return !!(state.isConnected && state.isInternetReachable);
+    try {
+      const state = await NetInfo.fetch();
+      // If isInternetReachable is null, assume online (NetInfo hasn't finished checking)
+      // This prevents false negatives, especially on first app launch
+      return !!(state.isConnected && (state.isInternetReachable ?? true));
+    } catch (error) {
+      console.warn("⚠️ Error checking network state, assuming online:", error);
+      return true; // Default to online to avoid false negatives
+    }
   }
 
   /**
@@ -64,7 +100,7 @@ export class OfflineSessionManager {
     if (isOnline) {
       try {
         // Online: Try to get fresh session from Supabase
-        const { data, error } = (await Promise.race([
+        const raced = (await Promise.race([
           supabase.auth.getSession(),
           new Promise<{ data: { session: null }; error: any }>((resolve) =>
             setTimeout(
@@ -77,8 +113,27 @@ export class OfflineSessionManager {
             )
           ),
         ])) as any;
+        const { data, error } = raced;
 
         if (error || !data.session) {
+          // First-load race: getSession() can resolve before Supabase has restored
+          // session from storage or finished token refresh. Retry once after a short
+          // delay so we get fresh session on cold start.
+          const { data: retryData, error: retryError } =
+            await supabase.auth.getSession();
+          if (!retryError && retryData?.session?.user) {
+            await this.cacheSession(retryData.session.user, null);
+            this.sessionCache = {
+              user: retryData.session.user,
+              profile: null,
+              cachedAt: new Date().toISOString(),
+              expiresAt: new Date(
+                Date.now() + SESSION_EXPIRY_DAYS * 24 * 60 * 60 * 1000
+              ).toISOString(),
+            };
+            await this.updateLastOnlineTime();
+            return { session: retryData.session, fromCache: false };
+          }
           console.log(
             "⚠️ Supabase session fetch failed, falling back to cache"
           );
@@ -98,7 +153,7 @@ export class OfflineSessionManager {
 
         await this.updateLastOnlineTime();
         return { session: data.session, fromCache: false };
-      } catch (error) {
+      } catch (error: any) {
         console.error("❌ Session fetch error:", error);
         return this.getCachedSession();
       }

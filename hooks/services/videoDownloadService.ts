@@ -1,9 +1,9 @@
 import * as FileSystem from "expo-file-system/legacy";
 import { supabase } from "../supabase";
 import {
-    ensureDirectoryExists,
-    getMetadataPath,
-    getVideoStoragePath,
+  ensureDirectoryExists,
+  getMetadataPath,
+  getVideoStoragePath,
 } from "./secureStorage";
 
 export interface DownloadProgress {
@@ -330,7 +330,9 @@ const SUPABASE_FUNCTIONS_URL =
  * Note: expiresAt is ignored - it's only for download token, not file expiration
  * Downloaded files should work indefinitely as long as they exist on disk
  */
-async function validateDownloadedFileExists(metadata: DownloadMetadata | null): Promise<boolean> {
+async function validateDownloadedFileExists(
+  metadata: DownloadMetadata | null
+): Promise<boolean> {
   if (!metadata || !metadata.filePath) return false;
   try {
     const fileInfo = await FileSystem.getInfoAsync(metadata.filePath);
@@ -472,7 +474,9 @@ export async function getDownloadedVideosBatch(
         })
     );
 
-    return validDownloads.filter((meta): meta is DownloadMetadata => meta !== null);
+    return validDownloads.filter(
+      (meta): meta is DownloadMetadata => meta !== null
+    );
   } catch (error) {
     console.error("Error loading downloads batch:", error);
     return [];
@@ -530,6 +534,8 @@ export async function downloadVideo(
   videoData?: DownloadMetadata["videoData"]
 ): Promise<void> {
   try {
+    console.log(`[Download] Starting download for video ${videoId}`);
+
     // Report starting - defer to next tick to avoid blocking
     if (onProgress) {
       setTimeout(() => {
@@ -551,13 +557,20 @@ export async function downloadVideo(
     let cdnHostname: string;
     let tokenExpires = Math.floor(Date.now() / 1000) + 7200;
 
+    // Add logging to token generation
     try {
+      console.log(`[Download] Generating token for ${videoId}`);
       const tokenResult = await generateVideoToken(videoId, libraryId, 7200);
+      console.log(`[Download] Token generated successfully for ${videoId}`);
       pathToken = tokenResult.token;
       pathExpires = tokenResult.expires;
       cdnHostname = tokenResult.cdnHostname;
       tokenExpires = pathExpires;
-    } catch {
+    } catch (error) {
+      console.error(
+        `[Download] Token generation failed for ${videoId}:`,
+        error
+      );
       throw new Error("Failed to generate download token");
     }
 
@@ -568,8 +581,11 @@ export async function downloadVideo(
     let fileSize = 0;
     let lastError: Error | null = null;
 
+    // Add logging to resolution attempts
     for (const resolution of resolutions) {
       try {
+        console.log(`[Download] Trying ${resolution}p for ${videoId}`);
+
         // Check if download was cancelled before starting next resolution
         const task = downloadManager.getTask(videoId);
         if (task && task.controller.signal.aborted) {
@@ -583,6 +599,11 @@ export async function downloadVideo(
           resolution,
           pathToken,
           pathExpires
+        );
+
+        // Log the download URL (truncated)
+        console.log(
+          `[Download] Download URL: ${downloadUrl.substring(0, 100)}...`
         );
 
         const fileName = `video_${resolution}p.mp4`;
@@ -639,6 +660,9 @@ export async function downloadVideo(
           fileSize = fileInfo.size || 0;
 
           if (fileSize > 0) {
+            console.log(
+              `[Download] Successfully downloaded ${resolution}p for ${videoId}`
+            );
             downloadSuccess = true;
             break; // Success, exit loop
           } else {
@@ -648,6 +672,11 @@ export async function downloadVideo(
           throw new Error(`Downloaded file not found (${resolution}p)`);
         }
       } catch (error) {
+        console.error(
+          `[Download] ${resolution}p failed for ${videoId}:`,
+          error
+        );
+
         // Check if error is due to cancellation
         const task = downloadManager.getTask(videoId);
         if (task && task.controller.signal.aborted) {
@@ -667,6 +696,10 @@ export async function downloadVideo(
     }
 
     if (!downloadSuccess) {
+      console.error(
+        `[Download] All resolutions failed for ${videoId}. Last error:`,
+        lastError
+      );
       throw (
         lastError ||
         new Error("Failed to download video in any available resolution")
@@ -706,6 +739,7 @@ export async function downloadVideo(
       }, 0);
     }
   } catch (error) {
+    console.error(`[Download] Fatal error for ${videoId}:`, error);
     // Clean up download manager task on error
     downloadManager.cancelDownload(videoId).catch(() => {});
 

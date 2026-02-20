@@ -94,10 +94,10 @@ export default function Notifications() {
   const fetchNotifications = async () => {
     try {
       const netInfoState = await NetInfo.fetch();
-      setIsConnected(
-        netInfoState.isInternetReachable
-      )
-      if (netInfoState.isInternetReachable) {
+      // Handle null values - if null, assume online (NetInfo still checking)
+      const isReachable = netInfoState.isInternetReachable ?? true;
+      setIsConnected(isReachable);
+      if (isReachable) {
         const { data, error } = await supabase.from("OneSignal_notifications").select("*");
         if (error) {
           console.error("Error fetching notifications", error);

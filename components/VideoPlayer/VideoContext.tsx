@@ -196,6 +196,7 @@ const VideoPlayerContext = ({
           autoQualityEnabled: false,
           currentSpeed: localPlayer.playbackRate || 1,
           availableSpeeds: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2],
+          chapters: [],
         };
       },
       setPlaybackRate: (rate: number) => {
@@ -234,6 +235,7 @@ const VideoPlayerContext = ({
       try {
         const refToUse = isLocal ? expoVideoAdapterRef : playerRef;
         const vInfo = await refToUse.current?.getVideoInfo();
+        console.log("vInfo", vInfo);
         if (vInfo && !isUnmounted) {
           if (vInfo.currentSpeed !== undefined && !hasLoggedSpeedRef.current) {
             hasLoggedSpeedRef.current = true;

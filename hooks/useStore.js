@@ -55,6 +55,7 @@ export const useStore = create(
         welcomeStep: 0,
         dismissedUpdateVersion: null,
         _hasHydrated: false,
+        ratedApp: false,
         // Video download state
         downloadingVideos: {}, // { videoId: { progress: number, status: string, error?: string } }
         setDownloadingVideos: (downloadingVideos) => set({ downloadingVideos }),
@@ -78,6 +79,7 @@ export const useStore = create(
         setIsGuest: (isGuest) => set({ isGuest }),
         setType: (type) => set({ type }),
         setIsTester: (isTester) => set({ isTester }),
+        setRatedApp: (ratedApp) => set({ ratedApp }),
         setDeviceId: (deviceId) => set({ deviceId }),
         setUser: (user) => {
           if (user == null) {
@@ -136,6 +138,7 @@ export const useStore = create(
         seenTutorials: state.seenTutorials,
         welcomeStep: state.welcomeStep,
         dismissedUpdateVersion: state.dismissedUpdateVersion,
+        ratedApp: state.ratedApp,
       }),
       version: 1,
       onRehydrateStorage: () => {
@@ -154,6 +157,7 @@ export const useStore = create(
               hasProfile: !!state?.profile,
               deviceId: state?.deviceId,
               phone: state?.phone,
+              ratedApp: state?.ratedApp,
             });
           }
 

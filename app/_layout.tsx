@@ -76,7 +76,8 @@ function RootLayoutContent() {
   // Manage Supabase auto-refresh based on connectivity
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state) => {
-      const isOnline = !!(state.isConnected && state.isInternetReachable);
+      // Handle null values - if null, assume online (NetInfo still checking)
+      const isOnline = !!(state.isConnected && (state.isInternetReachable ?? true));
       
       if (!isOnline) {
         // Stop auto-refresh when offline to prevent session invalidation

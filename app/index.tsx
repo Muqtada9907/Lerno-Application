@@ -3,6 +3,7 @@ import CText from "@/components/CustomTextCom";
 import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
+import NetInfo from "@react-native-community/netinfo";
 import Constants from "expo-constants";
 import { Image } from "expo-image";
 import * as Linking from "expo-linking";
@@ -10,7 +11,6 @@ import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Modal, Platform, View } from "react-native";
 import { LogLevel, OneSignal } from "react-native-onesignal";
-import NetInfo from "@react-native-community/netinfo";
 
 const DEFAULT_STORE_URLS = {
   android:
@@ -58,7 +58,8 @@ export default function Index() {
         // Check network connectivity first
         const netInfoState = await NetInfo.fetch();
         const isConnected = netInfoState.isConnected;
-        const isInternetReachable = netInfoState.isInternetReachable;
+        // Handle null values - if null, assume online (NetInfo still checking)
+        const isInternetReachable = netInfoState.isInternetReachable ?? true;
 
         // If device has no internet or WiFi but internet is not reachable, skip update check
         if (!isConnected || (netInfoState.type === "wifi" && !isInternetReachable)) {

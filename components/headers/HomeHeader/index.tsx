@@ -14,7 +14,7 @@ import { Bell } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 
-export default function Header({ guest }: { guest?: boolean }) {
+export default function Header() {
   const { user, streak } = useStore();
   const navigation = useNavigation();
   console.log(user);

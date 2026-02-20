@@ -4,12 +4,14 @@ import ProfileStack from "@/app/stacks/main-stack/pages/profile";
 import MainStackTabBar from "@/components/BottomTabBar/MainStackTabBar";
 import BackHeader from "@/components/headers/BackHeader";
 import { useNotify } from "@/components/Notifys";
+import { supabase } from "@/hooks/supabase";
 import { useStore } from "@/hooks/useStore";
 import { getThemeColors } from "@/theme";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import * as Network from "expo-network";
 import { useEffect, useState } from "react";
+import { AppState } from "react-native";
 import { OneSignal } from "react-native-onesignal";
 import CoursePage from "./pages/course-page";
 import MCQBankPage from "./pages/MCQ-bank";
@@ -128,16 +130,28 @@ function MainStack() {
     }
   }, [connected, notify, removeItem]);
 
+  useEffect(() => {
+    AppState.addEventListener('change',
+      (state) => {
+        if (state === 'active' ) {
+          supabase.auth.startAutoRefresh()
+        }
+        else {
+          supabase.auth.stopAutoRefresh()
+        }
+      })
+  }, [])
+
   return (
     <Stack.Navigator
       key={`stack-${themeName}`}
       initialRouteName={
         profile?.username === null ||
-        profile?.username === "" ||
-        phone === null ||
-        phone === "" ||
-        profile?.avatar_url === null ||
-        profile?.avatar_url === ""
+          profile?.username === "" ||
+          phone === null ||
+          phone === "" ||
+          profile?.avatar_url === null ||
+          profile?.avatar_url === ""
           ? "Welcome"
           : "MainTabs"
       }

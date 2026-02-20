@@ -48,8 +48,6 @@ export default function ProfilePage() {
     setUser,
     setProfile,
     setIsTester,
-    streak,
-    highestStreak,
   } = useStore();
   const [loadingViews, setLoadingViews] = useState(false);
   const [views, setViews] = useState<ViewWithVideoData[]>([]);
